@@ -84,6 +84,7 @@ ipcMain.handle('device:claim', async (_event, o) => {
   return r;
 });
 // Dùng thử toàn bộ nội dung: nhận khóa có hạn từ máy chủ, kích hoạt luôn, báo máy chủ và tải nội dung.
+ipcMain.handle('trial:offer', () => orders.trialOffer());
 ipcMain.handle('license:trial', async (_event, o) => {
   const r = await orders.startTrial(o);
   if (r.ok && r.data && r.data.key) {
