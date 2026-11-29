@@ -49,3 +49,13 @@ test('ẩn nhắc: mỗi giai đoạn một lần mỗi ngày', () => {
   assert.notEqual(T.dismissKey('active', at(2026, 11, 28)), T.dismissKey('active', at(2026, 11, 29)));
   assert.notEqual(T.dismissKey('active', at(2026, 11, 28)), T.dismissKey('last', at(2026, 11, 28)));
 });
+
+test('dòng ưu đãi: hiện % giảm và hạn; hết hạn hoặc không đủ điều kiện thì không hiện', () => {
+  const now = at(2026, 12, 1, 1);
+  const offer = { eligible: true, percent: 25, until: new Date(at(2026, 12, 3, 0)).toISOString() };
+  const t = T.offerLine(offer, now);
+  assert.match(t, /giảm 25%.*00:00 ngày 03\/12.*còn 47 giờ/);
+  assert.equal(T.offerLine(offer, at(2026, 12, 3, 1)), null);
+  assert.equal(T.offerLine({ eligible: false }, now), null);
+  assert.equal(T.offerLine(null, now), null);
+});

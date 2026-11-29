@@ -1,5 +1,5 @@
 ## Bản mới
-- Dùng thử: banner nhắc số ngày còn lại kèm kết quả học của con (số câu, % đúng, môn cần củng cố) và nút mua khóa; hết 3 ngày hiện tổng kết để phụ huynh quyết định mua
+- Dùng thử: banner nhắc kèm kết quả học của con và nút mua; hết 3 ngày được giảm 25% trong 48 giờ khi mua khóa (tự áp dụng, không cần nhập mã)
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước

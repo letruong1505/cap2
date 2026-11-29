@@ -792,6 +792,13 @@ function renderTrialOffer(license) {
   box.className = 'trial-offer trial-' + m.stage;
   box.replaceChildren(el('b', {}, m.title), ...m.lines.map((t) => el('div', {}, t)), el('div', { class: 'trial-actions' }, buy, later));
   box.hidden = false;
+  // Hết hạn: hỏi máy chủ xem còn ưu đãi giảm giá 48 giờ không (máy chủ tự quyết định, app chỉ hiển thị).
+  if (m.stage === 'ended' && window.vungBai && window.vungBai.trialOffer) {
+    window.vungBai.trialOffer().then((r) => {
+      const t = r && r.ok ? window.TrialOffer.offerLine(r.data) : null;
+      if (t && !box.hidden) box.insertBefore(el('div', { class: 'trial-deal' }, t), box.querySelector('.trial-actions'));
+    }).catch(() => {});
+  }
 }
 
 function renderLicense(license) {

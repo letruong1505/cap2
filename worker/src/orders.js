@@ -59,6 +59,31 @@ export async function findPartner(db, raw) {
   return p;
 }
 
+
+// Ưu đãi mua sau dùng thử: giảm TRIAL_OFFER_PERCENT% trong TRIAL_OFFER_HOURS giờ kể từ khi hết hạn dùng thử, mỗi lượt dùng thử một lần.
+// Máy chủ tự quyết định (khách không nhập mã, không làm giả được): cần có đơn dùng thử gắn đúng mã máy. Lưu như một mã giảm giá tên DUNGTHU
+// nên trang admin xem được số đơn đã dùng, và tắt/bật ngay ở danh sách mã đối tác. Không cộng dồn với mã đối tác khác.
+export const TRIAL_OFFER_CODE = 'DUNGTHU';
+export const TRIAL_OFFER_PERCENT = 25;
+export const TRIAL_OFFER_HOURS = 48;
+export async function trialOffer(db, machineRaw, now = new Date()) {
+  const machine = String(machineRaw || '').trim().toUpperCase();
+  if (!MACHINE_RE.test(machine)) return null;
+  const t = await db.prepare('SELECT code, phone, note FROM orders WHERE note LIKE \'TRIAL %\' AND machine = ?1 ORDER BY created_at DESC LIMIT 1').bind(machine).first();
+  const m = t && TRIAL_RE.exec(String(t.note || ''));
+  if (!m) return null;
+  const [y, mo, d] = m[1].split('-').map(Number);
+  const endsAt = Date.UTC(y, mo - 1, d, 23, 59, 59) - 7 * 3600e3 + 1000; // hết ngày cuối (giờ Việt Nam)
+  const until = endsAt + TRIAL_OFFER_HOURS * 3600e3;
+  if (now.getTime() < endsAt || now.getTime() >= until) return null;
+  const used = await db.prepare('SELECT 1 AS x FROM order_prices op JOIN orders o ON o.code = op.code WHERE op.partner_code = ?1 AND o.status = \'paid\' AND (o.machine = ?2 OR o.phone = ?3) LIMIT 1').bind(TRIAL_OFFER_CODE, machine, t.phone).first();
+  if (used) return null;
+  await db.prepare('INSERT OR IGNORE INTO partner_codes (code, partner, percent, active, created_at) VALUES (?1, \'Ưu đãi dùng thử\', ?2, 1, ?3)').bind(TRIAL_OFFER_CODE, TRIAL_OFFER_PERCENT, nowIso(now)).run();
+  const p = await db.prepare('SELECT code, partner, percent FROM partner_codes WHERE code = ?1 AND active = 1').bind(TRIAL_OFFER_CODE).first();
+  if (!p) return null; // admin đã tắt ưu đãi
+  return { code: p.code, partner: p.partner, percent: p.percent, items: [], max_machines: null, until: new Date(until).toISOString(), hoursLeft: Math.ceil((until - now.getTime()) / 3600e3) };
+}
+
 export async function createOrder(db, catalog, input, now = new Date(), rand) {
   const name = String(input.name || '').trim().replace(/\s+/g, ' ');
   const phone = String(input.phone || '').replace(/[\s.\-]/g, '');
@@ -77,7 +102,8 @@ export async function createOrder(db, catalog, input, now = new Date(), rand) {
   const recent = await db.prepare('SELECT COUNT(*) AS n FROM orders WHERE (machine = ?1 OR phone = ?2) AND created_at > ?3').bind(machine, phone, since).first();
   if (recent.n >= 10) throw new HttpError(429, 'Tạo quá nhiều đơn trong một giờ. Em vui lòng thử lại sau.');
 
-  const partner = await findPartner(db, input.partnerCode);
+  // Có mã đối tác thì dùng mã đó; không có thì tự áp ưu đãi dùng thử nếu máy này đủ điều kiện.
+  const partner = (await findPartner(db, input.partnerCode)) || (fcode ? null : await trialOffer(db, machine, now));
   // Mỗi mã đối tác chỉ dùng được trên một số máy nhất định (đếm máy khác nhau trong các đơn chưa hủy), tránh lạm dụng mã.
   if (partner && partner.max_machines) {
     const used = (await db.prepare('SELECT o.machine AS machine FROM orders o WHERE o.status != \'cancelled\' AND o.code IN (SELECT code FROM order_prices WHERE partner_code = ?1) UNION SELECT d.machine FROM order_devices d JOIN orders o ON o.code = d.code WHERE o.status != \'cancelled\' AND d.code IN (SELECT code FROM order_prices WHERE partner_code = ?1)').bind(partner.code).all()).results.map((r) => r.machine);
@@ -111,6 +137,10 @@ export async function createOrder(db, catalog, input, now = new Date(), rand) {
         ...lines.map((l) => db.prepare('INSERT INTO order_prices (code, item, list_price, paid_price, partner_code, percent) VALUES (?1,?2,?3,?4,?5,?6)')
           .bind(code, l.id, l.list, l.paid, l.discounted ? partner.code : null, l.discounted ? partner.percent : null)),
       ]);
+      if (partner && partner.code === TRIAL_OFFER_CODE) {
+        // Đơn chờ thanh toán cũ cùng ưu đãi bị hủy, để một lượt ưu đãi không thành hai đơn cùng được trả.
+        await db.prepare('UPDATE orders SET status = \'cancelled\', note = \'Thay bằng đơn mới (ưu đãi dùng thử)\' WHERE status = \'pending\' AND code != ?1 AND machine = ?2 AND code IN (SELECT code FROM order_prices WHERE partner_code = ?3)').bind(code, machine, TRIAL_OFFER_CODE).run();
+      }
       return {
         code, amount, content: 'NL ' + code, status: 'pending',
         partner: partner ? { code: partner.code, percent: partner.percent } : null,

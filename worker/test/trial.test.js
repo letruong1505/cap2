@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import catalog from '../../renderer/catalog.js';
 import { fakeD1, testEnv } from './helpers.js';
-import { createTrial, getOrder, approveOrder, issueKey, ping, revokeOrder, orderStatus } from '../src/orders.js';
+import { createTrial, createOrder, trialOffer, setPartnerActive, getOrder, approveOrder, issueKey, ping, revokeOrder, orderStatus } from '../src/orders.js';
 import { packKeys } from '../src/pack.js';
 
 const NOW = new Date('2026-11-27T15:00:00Z'); // 22:00 giờ Việt Nam ngày 27/11
@@ -73,4 +73,64 @@ test('máy gửi tín hiệu (ping) thì admin thấy máy dùng thử; trạng 
   const st = await orderStatus(db, env, catalog, r.code, M, NOW);
   assert.equal(st.key, r.key);
   assert.ok(st.lines.every((l) => l.paid === 0));
+});
+
+// --- Ưu đãi mua sau dùng thử: giảm 25% trong 48 giờ sau khi hết hạn ---
+// Dùng thử đăng ký 27/11 (hạn 30/11): ưu đãi mở từ 0h ngày 1/12 (giờ VN) đến 0h ngày 3/12.
+const AFTER = new Date('2026-11-30T18:00:00Z');   // 01:00 ngày 1/12 giờ VN
+const order = (db, o = {}, now = AFTER) => createOrder(db, catalog, { name: 'Nguyễn Văn A', phone: '0968646853', machineId: M, ids: ['van-hoa-9'], terms: { version: 'v1', at: now.toISOString() }, ...o }, now);
+
+test('ưu đãi dùng thử: chỉ có trong 48 giờ sau khi hết hạn, đúng máy đã dùng thử', async () => {
+  const db = fakeD1();
+  await trial(db);
+  assert.equal(await trialOffer(db, M, new Date('2026-11-30T16:00:00Z')), null);          // 23:00 ngày cuối: chưa hết hạn
+  const o = await trialOffer(db, M, AFTER);
+  assert.deepEqual([o.percent, o.until, o.hoursLeft], [25, '2026-12-02T17:00:00.000Z', 47]);
+  assert.equal(await trialOffer(db, M, new Date('2026-12-02T17:00:00Z')), null);          // đủ 48 giờ: hết
+  assert.equal(await trialOffer(db, 'AAAA-BBBB-CCCC', AFTER), null);                     // máy khác không có
+  assert.equal(await trialOffer(fakeD1(), M, AFTER), null);                              // chưa từng dùng thử
+});
+
+test('ưu đãi dùng thử: đơn tạo trong hạn được giảm 25% trên mọi khóa, máy chủ tự áp, ghi nhận như mã DUNGTHU', async () => {
+  const db = fakeD1();
+  await trial(db);
+  const r = await order(db, { ids: ['van-hoa-9', 'gia-su-ai'] });
+  assert.deepEqual(r.partner, { code: 'DUNGTHU', percent: 25 });
+  assert.deepEqual(r.items.map((l) => [l.id, l.list, l.paid]), [['van-hoa-9', 399000, 299250], ['gia-su-ai', 999000, 749250]]);
+  assert.equal(r.amount, 299250 + 749250);
+  const late = await order(db, { ids: ['van-hoa-9'] }, new Date('2026-12-02T17:30:00Z'));
+  assert.equal(late.partner, null); assert.equal(late.amount, 399000);                    // quá 48 giờ: giá niêm yết
+  const other = await order(fakeD1(), { ids: ['van-hoa-9'] });
+  assert.equal(other.partner, null);                                                     // chưa dùng thử: không giảm
+});
+
+test('ưu đãi dùng thử: dùng một lần (đơn đã thanh toán), đơn chờ cũ bị hủy, mã đối tác được ưu tiên', async () => {
+  const db = fakeD1();
+  await trial(db);
+  const a = await order(db);
+  const b = await order(db);                                                             // tạo lại đơn: đơn a bị hủy
+  assert.equal((await getOrder(db, a.code)).status, 'cancelled');
+  assert.equal((await getOrder(db, b.code)).status, 'pending');
+  await db.prepare('UPDATE orders SET status = \'paid\' WHERE code = ?1').bind(b.code).run();
+  assert.equal(await trialOffer(db, M, AFTER), null);                                    // đã dùng ưu đãi
+  assert.equal((await order(db)).partner, null);
+  // khách khác (SĐT khác) trên cùng máy cũng không dùng lại được
+  assert.equal((await order(db, { phone: '0912345678' })).partner, null);
+  // có mã đối tác thì dùng mã đó, không cộng dồn
+  const db2 = fakeD1();
+  await trial(db2);
+  await db2.prepare('INSERT INTO partner_codes (code, partner, percent, active, created_at) VALUES (\'DT10\', \'Đối tác\', 10, 1, \'2026-11-01T00:00:00Z\')').run();
+  const r = await order(db2, { partnerCode: 'dt10' });
+  assert.deepEqual(r.partner, { code: 'DT10', percent: 10 });
+});
+
+test('ưu đãi dùng thử: admin tắt mã DUNGTHU thì ngừng ưu đãi, bật lại thì có lại', async () => {
+  const db = fakeD1();
+  await trial(db);
+  assert.ok(await trialOffer(db, M, AFTER));
+  await setPartnerActive(db, 'DUNGTHU', false);
+  assert.equal(await trialOffer(db, M, AFTER), null);
+  assert.equal((await order(db)).partner, null);
+  await setPartnerActive(db, 'DUNGTHU', true);
+  assert.equal((await order(db)).partner.percent, 25);
 });
