@@ -1,8 +1,10 @@
 ## Bản mới
-- Dùng thử 3 ngày: nhập họ tên + số điện thoại để mở toàn bộ giáo trình và khóa kỹ năng; hết hạn hoặc bị thu hồi thì khóa tự đóng và nội dung đã tải được xóa khỏi máy
+- Dùng thử: banner nhắc số ngày còn lại kèm kết quả học của con (số câu, % đúng, môn cần củng cố) và nút mua khóa; hết 3 ngày hiện tổng kết để phụ huynh quyết định mua
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Dùng thử 3 ngày: nhập họ tên + số điện thoại để mở toàn bộ giáo trình và khóa kỹ năng; hết hạn hoặc bị thu hồi thì khóa tự đóng và nội dung đã tải được xóa khỏi máy
+- Android: bản này yêu cầu cài apk mới
 - Ôn thi THPT: thêm tab "Chọn trường" — điểm các môn tự tính từ kết quả luyện tập lớp 12 của em (không nhập tay), tính điểm xét tuyển theo khối có cộng điểm ưu tiên, gợi ý ngành An toàn / Cân nhắc / Thử sức theo điểm chuẩn 2026 của 22 trường, lọc theo miền Bắc - Trung - Nam
 - Android: bản này yêu cầu cài apk mới
 - Phụ huynh (Windows): thông báo "Bạn đang dùng bản mới nhất" tự ẩn sau 5 giây; bỏ nút "Kiểm tra bản mới" (app vẫn tự kiểm tra ngầm)
