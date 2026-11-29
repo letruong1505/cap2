@@ -55,5 +55,16 @@
   // Mỗi giai đoạn chỉ nhắc một lần mỗi ngày (khi người dùng bấm ẩn); giai đoạn mới thì nhắc lại.
   const dismissKey = (stg, now) => stg + '|' + key(now == null ? Date.now() : now);
 
-  return { stage, summary, message, dismissKey, TRIAL_DAYS };
+  // Dòng ưu đãi từ máy chủ ({ eligible, percent, until }); null nếu không còn.
+  function offerLine(offer, now) {
+    if (!offer || !offer.eligible || !offer.until) return null;
+    now = now == null ? Date.now() : now;
+    const end = new Date(offer.until).getTime();
+    if (!(end > now)) return null;
+    const hours = Math.ceil((end - now) / 3600000);
+    const d = new Date(end); const p = (n) => String(n).padStart(2, '0');
+    return `Ưu đãi riêng: giảm ${offer.percent}% khi mua trước ${p(d.getHours())}:${p(d.getMinutes())} ngày ${p(d.getDate())}/${p(d.getMonth() + 1)} (còn ${hours} giờ). Tự áp dụng khi tạo đơn, không cần nhập mã.`;
+  }
+
+  return { stage, summary, message, dismissKey, offerLine, TRIAL_DAYS };
 }));
