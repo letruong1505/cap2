@@ -83,3 +83,50 @@ test('buildReport (điện thoại): mỗi ngày có chi tiết theo môn', () =
   assert.deepEqual(day.subjects.map((s) => [s.subject, s.passed]), [['toan', true], ['anh', false]]);
   assert.equal(day.lessons, 3);
 });
+
+// --- Tóm tắt tuần cho phụ huynh ---
+const DAYMS = 86400000;
+const SUNDAY = new Date(2026, 10, 22).getTime(); // CN 22/11/2026 (tuần 22–28/11)
+const row = (offset, subject, correct, total, chapter = 'Chương 1', grade = 9) => ({ day: S.isoOf(SUNDAY + offset * DAYMS), subject, grade, chapter, correct, total, lessons: 1, seconds: 60 });
+const nameOf = (k) => ({ toan: 'Toán', ly: 'Vật lí', anh: 'Tiếng Anh' }[k] || k);
+
+test('buildReport chỉ tính các dòng nằm trong khoảng ngày được hỏi (để so sánh tuần trước không lẫn số liệu)', () => {
+  const rows = [row(-7, 'toan', 5, 10), row(0, 'toan', 9, 10), row(3, 'ly', 4, 10)];
+  const cur = S.buildReport(rows, { from: SUNDAY, to: SUNDAY + 6 * DAYMS });
+  const prev = S.buildReport(rows, { from: SUNDAY - 7 * DAYMS, to: SUNDAY - DAYMS });
+  assert.deepEqual([cur.total, cur.correct, cur.activeDays], [20, 13, 2]);
+  assert.deepEqual([prev.total, prev.correct, prev.activeDays], [10, 5, 1]);
+});
+
+test('tóm tắt tuần: số ngày, % đúng so với tuần trước, môn tốt nhất/cần củng cố, bài nên làm lại, thưởng', () => {
+  const rows = [
+    row(-6, 'toan', 5, 10), row(-5, 'ly', 5, 10),                                  // tuần trước: 10/20 = 50%
+    row(0, 'toan', 18, 20, 'Hàm số'), row(1, 'toan', 17, 20, 'Hàm số'), row(2, 'ly', 5, 10, 'Dao động'), row(4, 'anh', 3, 4), // tuần này: 43/54 ≈ 80%
+  ];
+  const cur = S.buildReport(rows, { from: SUNDAY, to: SUNDAY + 6 * DAYMS });
+  const prev = S.buildReport(rows, { from: SUNDAY - 7 * DAYMS, to: SUNDAY - DAYMS });
+  const d = S.weekDigest(cur, prev, nameOf, { reward: { count: 3, need: 5, text: 'Game 30 phút', pending: 0 } });
+  assert.equal(d.title, 'Tuần 22/11 – 28/11');
+  assert.equal(d.lines[0], 'Học 4/7 ngày.');
+  assert.match(d.lines[1], /Làm 54 câu, đúng 80% \(tăng 30% so với tuần trước\)/);
+  assert.deepEqual([d.best.name, d.best.pct, d.worst.name, d.worst.pct], ['Toán', 88, 'Vật lí', 50]);
+  assert.match(d.lines.join('\n'), /Nên làm lại: Dao động/);
+  assert.match(d.lines.join('\n'), /Thưởng tuần: 3\/5 ngày đạt\./);
+  assert.match(d.text, /^Báo cáo học tập · Tuần 22\/11 – 28\/11\n- Học 4\/7 ngày\./);
+  assert.ok(d.text.endsWith('(Nam Linh Educenter)'));
+});
+
+test('tóm tắt tuần: tuần chưa làm bài, tuần trước trống, thưởng chờ trao, tuần đang diễn ra', () => {
+  const empty = S.buildReport([], { from: SUNDAY, to: SUNDAY + 6 * DAYMS });
+  const d0 = S.weekDigest(empty, empty, nameOf, {});
+  assert.deepEqual(d0.lines, ['Học 0/7 ngày.', 'Tuần này con chưa làm câu nào.']);
+  const cur = S.buildReport([row(0, 'toan', 9, 10)], { from: SUNDAY, to: SUNDAY + 6 * DAYMS });
+  const d1 = S.weekDigest(cur, empty, nameOf, { ongoing: true, child: 'Bin', reward: { count: 5, need: 5, text: 'Đi chơi', pending: 1 } });
+  assert.match(d1.lines[0], /tuần đang diễn ra/);
+  assert.match(d1.lines[1], /đúng 90% \(tuần trước chưa làm bài\)/);
+  assert.match(d1.lines.join('\n'), /Con đạt thưởng \(Đi chơi\), chờ bố mẹ trao/);
+  assert.match(d1.text, /của Bin/);
+  assert.equal(d1.worst, null);                                                   // chỉ 10 câu một môn: không nêu môn yếu
+  const same = S.weekDigest(cur, cur, nameOf, {});
+  assert.match(same.lines[1], /bằng tuần trước/);
+});

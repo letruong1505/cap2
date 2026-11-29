@@ -369,13 +369,13 @@
   }
 
   /* ---------- Báo cáo cho phụ huynh ---------- */
-  const PERIODS = [['today', 'Hôm nay'], ['week', 'Tuần này (từ thứ hai)'], ['7', '7 ngày gần nhất'], ['month', 'Tháng này'], ['30', '30 ngày gần nhất'], ['custom', 'Chọn khoảng ngày']];
+  const PERIODS = [['today', 'Hôm nay'], ['week', 'Tuần này (CN – T7)'], ['lastweek', 'Tuần trước (CN – T7)'], ['7', '7 ngày gần nhất'], ['month', 'Tháng này'], ['30', '30 ngày gần nhất'], ['custom', 'Chọn khoảng ngày']];
 
   function rangeOf(kind, now, customFrom, customTo) {
     const t0 = new Date(now); t0.setHours(0, 0, 0, 0);
     const day = 86400000; const today = t0.getTime();
     if (kind === 'today') return { from: today, to: today };
-    if (kind === 'week') { const dow = (t0.getDay() + 6) % 7; return { from: today - dow * day, to: today - dow * day + 6 * day }; }
+    if (kind === 'week' || kind === 'lastweek') { const a = today - t0.getDay() * day - (kind === 'lastweek' ? 7 * day : 0); return { from: a, to: a + 6 * day }; } /* tuần Chủ nhật đến thứ Bảy, khớp với phần thưởng */
     if (kind === '30') return { from: today - 29 * day, to: today };
     if (kind === 'month') { const a = new Date(t0.getFullYear(), t0.getMonth(), 1); const b = new Date(t0.getFullYear(), t0.getMonth() + 1, 0); return { from: a.getTime(), to: b.getTime() }; }
     if (kind === 'custom') { const a = customFrom || today; const b = customTo || today; return a <= b ? { from: a, to: b } : { from: b, to: a }; }
@@ -504,7 +504,29 @@
     return wrap;
   }
 
-  const view = { period: '7', subject: '', from: null, to: null };
+
+  /* Tóm tắt tuần: chỉ hiện khi xem đúng một tuần (tuần này / tuần trước); so với tuần liền trước, có nút sao chép tin nhắn để gửi Zalo. */
+  const isWeekKind = (k) => k === 'week' || k === 'lastweek';
+  function digestBox(cur, prev, opts) {
+    const S0 = window.VungProgressSync;
+    if (!S0 || !S0.weekDigest) return null;
+    const dg = S0.weekDigest(cur, prev, subjName, opts);
+    const box = h('div', { class: 'goal-box week-digest' }, h('h2', {}, 'Tóm tắt ' + dg.title.toLowerCase()));
+    const ul = h('ul', { class: 'report-list' }); dg.lines.forEach((l) => ul.append(h('li', {}, l))); box.append(ul);
+    const msg = h('span', { class: 'meta', role: 'status' });
+    const btn = h('button', { type: 'button' }, 'Sao chép tin nhắn gửi Zalo');
+    btn.addEventListener('click', async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(dg.text); ok = true; } catch (e) {
+        try { const ta = h('textarea', {}); ta.value = dg.text; document.body.append(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) { ok = false; }
+      }
+      msg.textContent = ok ? ' Đã sao chép.' : ' Không sao chép được, hãy chụp màn hình.';
+    });
+    box.append(h('p', {}, btn, msg));
+    return box;
+  }
+
+  const view = { period: 'week', subject: '', from: null, to: null };
 
   function renderReport(body, grade) {
     body.replaceChildren();
@@ -513,6 +535,7 @@
     const data = P.load(store());
     const rg = rangeOf(view.period, now, view.from, view.to);
     const r = P.report(data, { from: rg.from, to: rg.to, subject: view.subject, grade }, now);
+    const prevR = isWeekKind(view.period) ? P.report(data, { from: rg.from - 7 * 86400000, to: rg.to - 7 * 86400000, subject: view.subject, grade }, now) : null;
     attachUsage(r, U ? U.list() : []);
     body.append(h('h1', {}, grade ? `Báo cáo cho phụ huynh · Lớp ${grade}` : 'Báo cáo cho phụ huynh'));
     body.append(h('p', { class: 'meta' }, `Hôm nay: ${fmtFull(now)} (theo ngày của máy tính)`));
@@ -536,6 +559,11 @@
     body.append(ctl);
     body.append(h('p', { class: 'meta' }, `${fmtFull(r.from)} → ${fmtFull(r.to)}${view.subject ? ' · ' + subjName(view.subject) : ''}`));
 
+    if (prevR) {
+      const st = P.rewardState(data, now);
+      const rw = st.on && view.period === 'week' ? { count: st.count, need: st.days, text: st.text, pending: st.pending } : null;
+      const db = digestBox(r, prevR, { ongoing: rg.to >= today, reward: rw }); if (db) body.append(db);
+    }
     body.append(h('div', { class: 'goal-box' }, h('h2', {}, 'Chất lượng làm bài'), qualityBar(r.correct, r.total, true)));
     const ub = usageBox(r); if (ub) body.append(ub);
     if (r.days.length > 1 || r.total) {
@@ -578,7 +606,7 @@
   const PV_KEY = 'vungbai.parentview.v1';
   const pvLoad = () => { try { return JSON.parse(store().getItem(PV_KEY) || '{}') || {}; } catch (e) { return {}; } };
   const pvSave = (v) => { try { v ? store().setItem(PV_KEY, JSON.stringify(v)) : store().removeItem(PV_KEY); } catch (e) { /* bỏ qua */ } };
-  const pvView = { period: '7', subject: '', grade: 0, from: null, to: null };
+  const pvView = { period: 'week', subject: '', grade: 0, from: null, to: null };
 
   function renderParentView(body, notice) {
     body.replaceChildren();
@@ -604,7 +632,7 @@
     body.append(msg);
     const now = Date.now(); const today = new Date(now).setHours(0, 0, 0, 0);
     const rg = rangeOf(pvView.period, now, pvView.from, pvView.to);
-    window.vungBai.progressView({ code: saved.code, phone: saved.phone, from: S.isoOf(rg.from), to: S.isoOf(rg.to), grade: pvView.grade }).then((res) => {
+    window.vungBai.progressView({ code: saved.code, phone: saved.phone, from: S.isoOf(isWeekKind(pvView.period) ? rg.from - 7 * 86400000 : rg.from), to: S.isoOf(rg.to), grade: pvView.grade }).then((res) => {
       if (!res.ok) {
         if (res.offline) { msg.textContent = 'Không có mạng. Vui lòng thử lại.'; body.append(h('button', { type: 'button' }, 'Thử lại')); body.lastChild.addEventListener('click', () => renderParentView(body)); return; }
         pvSave(null); renderParentView(body, res.error || 'Không xem được.'); return;
@@ -641,6 +669,12 @@
         const r = S.buildReport(d.rows, { from: rg.from, to: rg.to, subject: pvView.subject, grade: pvView.grade }, d.goals);
         body.append(h('p', { class: 'meta' }, `${fmtFull(r.from)} → ${fmtFull(r.to)}`));
         attachUsage(r, d.usage || []);
+        if (isWeekKind(pvView.period)) {
+          const prevR = S.buildReport(d.rows, { from: rg.from - 7 * 86400000, to: rg.to - 7 * 86400000, subject: pvView.subject, grade: pvView.grade }, d.goals);
+          const rw0 = (d.rewards || (d.reward && d.reward.on ? [d.reward] : [])).filter((x) => x.on)[0];
+          const rwArg = rw0 && pvView.period === 'week' ? { count: rw0.count, need: rw0.need, text: rw0.text, pending: rw0.pending } : null;
+          const db = digestBox(r, prevR, { ongoing: rg.to >= today, reward: rwArg }); if (db) body.append(db);
+        }
         /* Phần thưởng: mỗi bé (mỗi khóa/máy) một khối riêng; chọn khóa học ở trên thì chỉ hiện bé thuộc khóa đó. */
         const rws = (d.rewards || (d.reward && d.reward.on ? [d.reward] : [])).filter((x) => x.on && (!pvView.grade || !x.grades || !x.grades.length || x.grades.includes(pvView.grade)));
         rws.forEach((rw) => {
