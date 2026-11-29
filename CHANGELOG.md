@@ -1,5 +1,6 @@
 ## Bản mới
 - Dùng thử: banner nhắc kèm kết quả học của con và nút mua; hết 3 ngày được giảm 25% trong 48 giờ khi mua khóa (tự áp dụng, không cần nhập mã)
+- Phần thưởng tuần: tính từ Chủ nhật đến thứ Bảy; đủ số ngày thì thông báo thưởng ngay trong ngày thứ Bảy
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
