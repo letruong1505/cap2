@@ -771,7 +771,31 @@ async function refreshLicense() {
   for (const subject of Object.keys(manifestCache)) manifestCache[subject] = await window.vungBai.loadManifest(subject);
 }
 
+// Banner chuyển đổi dùng thử → mua: nhắc trong 3 ngày dùng thử và tổng kết khi hết hạn; bấm "Để sau" thì chỉ ẩn đến hết ngày.
+function renderTrialOffer(license) {
+  const box = document.getElementById('trial-offer');
+  if (!box || !window.TrialOffer) return;
+  let attempts = [];
+  try { attempts = (window.VungProgress && window.VungProgress.load(window.localStorage).attempts) || []; } catch { attempts = []; }
+  const m = window.TrialOffer.message(license, attempts);
+  const dkey = m ? 'nl-trial-offer-dismiss' : '';
+  let dismissed = '';
+  try { dismissed = window.localStorage.getItem('nl-trial-offer-dismiss') || ''; } catch { dismissed = ''; }
+  if (!m || dismissed === window.TrialOffer.dismissKey(m.stage)) { box.hidden = true; box.replaceChildren(); return; }
+  const buy = el('button', { type: 'button', class: 'primary' }, m.buy);
+  buy.addEventListener('click', () => { showPurchase(); });
+  const later = el('button', { type: 'button' }, 'Để sau');
+  later.addEventListener('click', () => {
+    try { window.localStorage.setItem(dkey, window.TrialOffer.dismissKey(m.stage)); } catch { /* bỏ qua */ }
+    box.hidden = true;
+  });
+  box.className = 'trial-offer trial-' + m.stage;
+  box.replaceChildren(el('b', {}, m.title), ...m.lines.map((t) => el('div', {}, t)), el('div', { class: 'trial-actions' }, buy, later));
+  box.hidden = false;
+}
+
 function renderLicense(license) {
+  renderTrialOffer(license);
   const info = document.getElementById('license-info');
   const status = document.getElementById('license-status');
   const children = [];
@@ -790,7 +814,8 @@ function renderLicense(license) {
       termSmall = 'Không giới hạn thời gian trên thiết bị này';
     } else {
       const left = licenseDaysLeft(license.expiresOn);
-      termBig = license.trial ? `Dùng thử · ${left} ngày` : `${left} ngày`;
+      const tl = license.trial && window.TrialOffer ? window.TrialOffer.stage(license).left : left;
+      termBig = license.trial ? (tl > 0 ? `Dùng thử · còn ${tl} ngày` : 'Dùng thử · hết hôm nay') : `${left} ngày`;
       termSmall = (license.trial ? 'Dùng thử toàn bộ nội dung, hết ngày ' : 'Hết hạn ngày ') + license.expiresOn.split('-').reverse().join('/') + (license.trial ? '. Hết hạn thì nội dung đã tải sẽ tự xóa khỏi máy.' : '');
     }
   } else {
