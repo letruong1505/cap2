@@ -52,7 +52,8 @@
     const from = startOfDay(opts.from); const to = startOfDay(opts.to);
     const subject = opts.subject || ''; const grade = opts.grade || 0;
     const pct = (x) => (x.total ? Math.round((100 * x.correct) / x.total) : 0);
-    const list = (rows || []).filter((r) => (!grade || r.grade === grade) && (!subject || r.subject === subject));
+    const dFrom = isoOf(from); const dTo = isoOf(to);
+    const list = (rows || []).filter((r) => (!grade || r.grade === grade) && (!subject || r.subject === subject) && (!r.day || (r.day >= dFrom && r.day <= dTo)));
     const byDay = new Map();
     list.forEach((r) => {
       const d = byDay.get(r.day) || { correct: 0, total: 0, lessons: 0, subj: {} };
@@ -92,7 +93,45 @@
     };
   }
 
-  const api = { KEY, DEFAULT_GOALS, goalFor, aggregate, buildReport, codeFromLicense, isoOf, fromIso };
+
+  /* Tóm tắt tuần cho phụ huynh từ báo cáo của tuần này (cur) và tuần trước (prev, có thể null).
+     nameOf(subject) đổi mã môn thành tên; opts: { child, reward: { count, need, text, pending }, ongoing }. Trả về các dòng hiển thị và tin nhắn để gửi Zalo. */
+  function weekDigest(cur, prev, nameOf, opts) {
+    opts = opts || {}; nameOf = nameOf || ((x) => x);
+    const dd = (t) => { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
+    const title = `Tuần ${dd(cur.from)} – ${dd(cur.to)}`;
+    const lines = [];
+    lines.push(`Học ${cur.activeDays}/${cur.days.length} ngày${opts.ongoing ? ' (tuần đang diễn ra)' : ''}.`);
+    if (!cur.total) {
+      lines.push('Tuần này con chưa làm câu nào.');
+    } else {
+      let cmp = '';
+      if (prev && prev.total > 0) {
+        const d = cur.pct - prev.pct;
+        cmp = d === 0 ? ' (bằng tuần trước)' : ` (${d > 0 ? 'tăng' : 'giảm'} ${Math.abs(d)}% so với tuần trước)`;
+      } else if (prev) cmp = ' (tuần trước chưa làm bài)';
+      lines.push(`Làm ${cur.total} câu, đúng ${cur.pct}%${cmp}.`);
+    }
+    const subj = (cur.subjects || []).filter((x) => x.total >= 10);
+    const per = {};
+    subj.forEach((x) => { const e = per[x.subject] || (per[x.subject] = { subject: x.subject, correct: 0, total: 0 }); e.correct += x.correct; e.total += x.total; });
+    const arr = Object.values(per).map((x) => ({ subject: x.subject, name: nameOf(x.subject), pct: Math.round((100 * x.correct) / x.total) })).sort((a, b) => b.pct - a.pct);
+    const best = arr.length ? arr[0] : null;
+    const worst = arr.length > 1 && arr[arr.length - 1].pct < 80 ? arr[arr.length - 1] : null;
+    if (best) lines.push(`Môn làm tốt nhất: ${best.name} (${best.pct}%).`);
+    if (worst) lines.push(`Môn cần củng cố: ${worst.name} (${worst.pct}%).`);
+    const redo = (cur.weak || []).slice(0, 3).map((w) => w.name).filter(Boolean);
+    if (redo.length) lines.push(`Nên làm lại: ${redo.join('; ')}.`);
+    const rw = opts.reward;
+    if (rw && rw.need) {
+      lines.push(rw.pending ? `Con đạt thưởng${rw.text ? ' (' + rw.text + ')' : ''}, chờ bố mẹ trao.` : `Thưởng tuần: ${rw.count}/${rw.need} ngày đạt${rw.count >= rw.need ? ' – đạt!' : ''}.`);
+    }
+    const who = opts.child ? ` của ${opts.child}` : '';
+    const text = `Báo cáo học tập${who} · ${title}\n` + lines.map((l) => '- ' + l).join('\n') + '\n(Nam Linh Educenter)';
+    return { title, lines, text, best, worst, redo };
+  }
+
+  const api = { KEY, weekDigest, DEFAULT_GOALS, goalFor, aggregate, buildReport, codeFromLicense, isoOf, fromIso };
   if (typeof window === 'undefined' || !window.document) return api;
 
   /* ---------- Phần chạy trên máy (cần giao diện) ---------- */
