@@ -128,7 +128,7 @@
     g.font = 'bold 26px sans-serif';
     g.textAlign = 'right'; g.fillText('Tổng đã thanh toán: ' + money(r.paidAmount || r.amount), 864, y + 10); g.textAlign = 'left';
     y += 50;
-    if (r.partner) { g.font = '22px sans-serif'; g.fillText('Mã đối tác ' + r.partner.code + ' · giảm ' + r.partner.percent + '% trên giá từng khóa', 36, y); y += 40; }
+    if (r.partner) { g.font = '22px sans-serif'; g.fillText((r.partner.code === 'DUNGTHU' ? 'Ưu đãi dùng thử' : 'Mã đối tác ' + r.partner.code) + ' · giảm ' + r.partner.percent + '% trên giá từng khóa', 36, y); y += 40; }
     g.font = '18px sans-serif'; g.fillStyle = '#5d6d80';
     g.fillText('Phiếu này không phải hóa đơn giá trị gia tăng.', 36, y + 20);
     g.fillText('Xem lại: ' + RECEIPT_URL + ' (nhập mã đơn và số điện thoại)', 36, y + 46);
@@ -199,7 +199,7 @@
       payEl.replaceChildren(
         h('h2', {}, 'Đơn miễn phí'),
         h('div', { class: 'buy-bank' },
-          o.partner ? row('Mã đối tác', o.partner.code + ' (giảm ' + o.partner.percent + '%)') : null,
+          o.partner ? row(o.partner.code === 'DUNGTHU' ? 'Ưu đãi' : 'Mã đối tác', (o.partner.code === 'DUNGTHU' ? 'Dùng thử' : o.partner.code) + ' (giảm ' + o.partner.percent + '%)') : null,
           row('Số tiền', money(0), true), row('Mã đơn', 'NL-' + o.code)),
         fs,
         h('div', { class: 'buy-actions' }, h('button', { type: 'button', class: 'primary', onclick: () => { fs.textContent = 'Đang kiểm tra...'; check(o, fs); } }, 'Kích hoạt lại')));
@@ -214,7 +214,7 @@
         P.bankName ? row('Ngân hàng', P.bankName) : null,
         P.accountNo ? row('Số tài khoản', P.accountNo, true) : null,
         P.accountName ? row('Chủ tài khoản', P.accountName) : null,
-        o.partner ? row('Mã đối tác', o.partner.code + ' (giảm ' + o.partner.percent + '%)') : null,
+        o.partner ? row(o.partner.code === 'DUNGTHU' ? 'Ưu đãi' : 'Mã đối tác', (o.partner.code === 'DUNGTHU' ? 'Dùng thử' : o.partner.code) + ' (giảm ' + o.partner.percent + '%)') : null,
         row('Số tiền', money(o.amount), true),
         row('Nội dung', 'NL ' + o.code, true),
         row('Mã đơn', 'NL-' + o.code)),
@@ -300,9 +300,15 @@
       showPay(o);
     } }, 'Tạo mã QR thanh toán');
 
+    // Ưu đãi sau dùng thử: máy chủ tự áp khi tạo đơn; ở đây chỉ báo cho phụ huynh biết.
+    const dealBox = h('p', { class: 'buy-deal', hidden: true });
+    if (window.vungBai && window.vungBai.trialOffer && window.TrialOffer) {
+      window.vungBai.trialOffer().then((r) => { const t = r && r.ok ? window.TrialOffer.offerLine(r.data) : null; if (t) { dealBox.textContent = t; dealBox.hidden = false; } }).catch(() => {});
+    }
     root.replaceChildren(
       h('h1', {}, 'Mua khóa học'),
       h('p', { class: 'screen-sub' }, 'Dành cho phụ huynh. Nhập thông tin, chọn khóa học của con, đồng ý điều khoản rồi quét mã QR để thanh toán.'),
+      dealBox,
       h('div', { class: 'buy-layout' },
         h('div', { class: 'buy-main' },
           h('section', { class: 'buy-card' }, h('h2', {}, h('span', { class: 'buy-n' }, '1'), 'Thông tin phụ huynh'),

@@ -1213,3 +1213,10 @@ button.tt-chip { cursor: pointer; }
 .sch-main { display: flex; flex-direction: column; min-width: 220px; flex: 1 1 260px; }
 .sch-nums { font-size: 14px; white-space: nowrap; align-self: center; }
 @media (max-width: 560px) { .sch-nums { white-space: normal; } }
+
+.trial-offer { margin: 10px 0; padding: 12px 16px; border: 1px solid #f0c36d; border-radius: 12px; background: #fff7e0; color: var(--ink, #1e293b); font-size: 14.5px; display: grid; gap: 4px; }
+.trial-offer.trial-last, .trial-offer.trial-ended { border-color: #ee9b5b; background: #ffeedd; }
+.trial-offer .trial-actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+
+.trial-offer .trial-deal, .buy-deal { font-weight: 600; color: #9a3412; }
+.buy-deal { margin: 8px 0; padding: 10px 14px; border: 1px dashed #ee9b5b; border-radius: 10px; background: #fff3e6; }

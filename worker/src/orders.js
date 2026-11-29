@@ -1,5 +1,5 @@
 // Nghiệp vụ đơn hàng: tạo đơn, tra trạng thái, nhận thanh toán, cấp key. Không phụ thuộc Cloudflare ngoài giao diện D1.
-import { payloadFor, signKey } from './keys.js';
+import { payloadFor, signKey, TRIAL_RE } from './keys.js';
 
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const MACHINE_RE = /^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/;
@@ -59,6 +59,31 @@ export async function findPartner(db, raw) {
   return p;
 }
 
+
+// Ưu đãi mua sau dùng thử: giảm TRIAL_OFFER_PERCENT% trong TRIAL_OFFER_HOURS giờ kể từ khi hết hạn dùng thử, mỗi lượt dùng thử một lần.
+// Máy chủ tự quyết định (khách không nhập mã, không làm giả được): cần có đơn dùng thử gắn đúng mã máy. Lưu như một mã giảm giá tên DUNGTHU
+// nên trang admin xem được số đơn đã dùng, và tắt/bật ngay ở danh sách mã đối tác. Không cộng dồn với mã đối tác khác.
+export const TRIAL_OFFER_CODE = 'DUNGTHU';
+export const TRIAL_OFFER_PERCENT = 25;
+export const TRIAL_OFFER_HOURS = 48;
+export async function trialOffer(db, machineRaw, now = new Date()) {
+  const machine = String(machineRaw || '').trim().toUpperCase();
+  if (!MACHINE_RE.test(machine)) return null;
+  const t = await db.prepare('SELECT code, phone, note FROM orders WHERE note LIKE \'TRIAL %\' AND machine = ?1 ORDER BY created_at DESC LIMIT 1').bind(machine).first();
+  const m = t && TRIAL_RE.exec(String(t.note || ''));
+  if (!m) return null;
+  const [y, mo, d] = m[1].split('-').map(Number);
+  const endsAt = Date.UTC(y, mo - 1, d, 23, 59, 59) - 7 * 3600e3 + 1000; // hết ngày cuối (giờ Việt Nam)
+  const until = endsAt + TRIAL_OFFER_HOURS * 3600e3;
+  if (now.getTime() < endsAt || now.getTime() >= until) return null;
+  const used = await db.prepare('SELECT 1 AS x FROM order_prices op JOIN orders o ON o.code = op.code WHERE op.partner_code = ?1 AND o.status = \'paid\' AND (o.machine = ?2 OR o.phone = ?3) LIMIT 1').bind(TRIAL_OFFER_CODE, machine, t.phone).first();
+  if (used) return null;
+  await db.prepare('INSERT OR IGNORE INTO partner_codes (code, partner, percent, active, created_at) VALUES (?1, \'Ưu đãi dùng thử\', ?2, 1, ?3)').bind(TRIAL_OFFER_CODE, TRIAL_OFFER_PERCENT, nowIso(now)).run();
+  const p = await db.prepare('SELECT code, partner, percent FROM partner_codes WHERE code = ?1 AND active = 1').bind(TRIAL_OFFER_CODE).first();
+  if (!p) return null; // admin đã tắt ưu đãi
+  return { code: p.code, partner: p.partner, percent: p.percent, items: [], max_machines: null, until: new Date(until).toISOString(), hoursLeft: Math.ceil((until - now.getTime()) / 3600e3) };
+}
+
 export async function createOrder(db, catalog, input, now = new Date(), rand) {
   const name = String(input.name || '').trim().replace(/\s+/g, ' ');
   const phone = String(input.phone || '').replace(/[\s.\-]/g, '');
@@ -77,7 +102,8 @@ export async function createOrder(db, catalog, input, now = new Date(), rand) {
   const recent = await db.prepare('SELECT COUNT(*) AS n FROM orders WHERE (machine = ?1 OR phone = ?2) AND created_at > ?3').bind(machine, phone, since).first();
   if (recent.n >= 10) throw new HttpError(429, 'Tạo quá nhiều đơn trong một giờ. Em vui lòng thử lại sau.');
 
-  const partner = await findPartner(db, input.partnerCode);
+  // Có mã đối tác thì dùng mã đó; không có thì tự áp ưu đãi dùng thử nếu máy này đủ điều kiện.
+  const partner = (await findPartner(db, input.partnerCode)) || (fcode ? null : await trialOffer(db, machine, now));
   // Mỗi mã đối tác chỉ dùng được trên một số máy nhất định (đếm máy khác nhau trong các đơn chưa hủy), tránh lạm dụng mã.
   if (partner && partner.max_machines) {
     const used = (await db.prepare('SELECT o.machine AS machine FROM orders o WHERE o.status != \'cancelled\' AND o.code IN (SELECT code FROM order_prices WHERE partner_code = ?1) UNION SELECT d.machine FROM order_devices d JOIN orders o ON o.code = d.code WHERE o.status != \'cancelled\' AND d.code IN (SELECT code FROM order_prices WHERE partner_code = ?1)').bind(partner.code).all()).results.map((r) => r.machine);
@@ -111,6 +137,10 @@ export async function createOrder(db, catalog, input, now = new Date(), rand) {
         ...lines.map((l) => db.prepare('INSERT INTO order_prices (code, item, list_price, paid_price, partner_code, percent) VALUES (?1,?2,?3,?4,?5,?6)')
           .bind(code, l.id, l.list, l.paid, l.discounted ? partner.code : null, l.discounted ? partner.percent : null)),
       ]);
+      if (partner && partner.code === TRIAL_OFFER_CODE) {
+        // Đơn chờ thanh toán cũ cùng ưu đãi bị hủy, để một lượt ưu đãi không thành hai đơn cùng được trả.
+        await db.prepare('UPDATE orders SET status = \'cancelled\', note = \'Thay bằng đơn mới (ưu đãi dùng thử)\' WHERE status = \'pending\' AND code != ?1 AND machine = ?2 AND code IN (SELECT code FROM order_prices WHERE partner_code = ?3)').bind(code, machine, TRIAL_OFFER_CODE).run();
+      }
       return {
         code, amount, content: 'NL ' + code, status: 'pending',
         partner: partner ? { code: partner.code, percent: partner.percent } : null,
@@ -131,6 +161,41 @@ export async function createOrderAuto(db, env, catalog, input, now = new Date(),
     return { ...r, status: 'paid' };
   }
   return r;
+}
+
+
+// Dùng thử toàn bộ nội dung trong TRIAL_DAYS ngày trọn vẹn sau ngày đăng ký (đăng ký buổi tối vẫn đủ 3 ngày). Là một đơn 0 đồng đã duyệt, ghi chú "TRIAL <ngày hết hạn>":
+// nhờ vậy khóa tự hết hạn, thu hồi sớm / theo dõi máy trên trang admin dùng chung với đơn thường. Mỗi máy và mỗi số điện thoại chỉ một lần.
+export const TRIAL_DAYS = 3;
+export async function createTrial(db, env, catalog, input, now = new Date(), rand) {
+  const machine = String(input && input.machineId || '').trim().toUpperCase();
+  const name = String(input && input.name || '').trim().replace(/\s+/g, ' ');
+  const phone = String(input && input.phone || '').replace(/[\s.\-]/g, '');
+  if (!MACHINE_RE.test(machine)) throw new HttpError(400, 'Không đọc được mã máy.');
+  if (name.length < 2 || name.length > 80) throw new HttpError(400, 'Vui lòng nhập họ tên.');
+  if (!PHONE_RE.test(phone)) throw new HttpError(400, 'Số điện thoại không hợp lệ.');
+  const dup = await db.prepare('SELECT 1 AS x FROM orders WHERE note LIKE \'TRIAL %\' AND (machine = ?1 OR phone = ?2) LIMIT 1').bind(machine, phone).first();
+  if (dup) throw new HttpError(409, 'Máy hoặc số điện thoại này đã dùng thử rồi. Liên hệ Nam Linh Educenter để được tư vấn mua khóa học.');
+  // Hạn tính theo ngày Việt Nam (UTC+7): hết ngày cuối cùng mới khóa.
+  const until = new Date(now.getTime() + 7 * 3600e3 + TRIAL_DAYS * 86400e3).toISOString().slice(0, 10);
+  const ids = Object.keys(catalog.byId);
+  for (let i = 0; i < 5; i++) {
+    const code = newCode(rand);
+    try {
+      await db.batch([
+        db.prepare('INSERT INTO orders (code, name, phone, machine, items, amount, status, paid_amount, terms_version, terms_at, created_at, paid_at, note) VALUES (?1,?2,?3,?4,?5,0,\'paid\',0,\'trial\',?6,?6,?6,?7)')
+          .bind(code, name, phone, machine, JSON.stringify(ids), nowIso(now), 'TRIAL ' + until + ' (dùng thử ' + TRIAL_DAYS + ' ngày)'),
+        db.prepare('INSERT INTO order_devices (code, platform, machine, key, issued_at) VALUES (?1,\'win\',?2,NULL,NULL)').bind(code, machine),
+        ...ids.map((id) => db.prepare('INSERT INTO order_prices (code, item, list_price, paid_price, partner_code, percent) VALUES (?1,?2,?3,0,NULL,NULL)').bind(code, id, catalog.byId[id].price)),
+      ]);
+      const o = await getOrder(db, code);
+      const key = await issueKey(db, env, catalog, o, now);
+      return { code, key, expires: until, days: TRIAL_DAYS };
+    } catch (e) {
+      if (!/UNIQUE|constraint/i.test(String(e.message))) throw e;
+    }
+  }
+  throw new HttpError(500, 'Không tạo được khóa dùng thử, vui lòng thử lại.');
 }
 
 // Cấp key cho đơn đã thanh toán (hoặc đổi sang máy khác nếu truyền machine).
@@ -346,6 +411,7 @@ export async function approveOrder(db, env, catalog, code, note, now = new Date(
   const o = await getOrder(db, code);
   if (!o) throw new HttpError(404, 'Không tìm thấy đơn.');
   if (o.status === 'cancelled') throw new HttpError(409, 'Đơn đã hủy.');
+  if (TRIAL_RE.test(String(o.note || ''))) throw new HttpError(409, 'Đây là đơn dùng thử, không duyệt tay được (sẽ thành khóa vĩnh viễn). Hãy tạo đơn mua riêng.');
   await db.prepare('UPDATE orders SET status = \'paid\', paid_at = COALESCE(paid_at, ?1), note = ?2 WHERE code = ?3').bind(nowIso(now), String(note || 'Duyệt tay').slice(0, 200), o.code).run();
   return issueKey(db, env, catalog, o, now);
 }
