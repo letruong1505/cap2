@@ -152,7 +152,25 @@
     return { title, lines, text, best, worst, redo, rows };
   }
 
-  const api = { KEY, weekDigest, subjectRows, weekTrend, DEFAULT_GOALS, goalFor, aggregate, buildReport, codeFromLicense, isoOf, fromIso };
+  /* Kế hoạch thông báo báo cáo tuần: mỗi tối thứ Bảy (giờ chọn) trong `weeks` tuần tới. Mã thông báo = yyyymmdd (nhỏ hơn mã nhắc thời khóa biểu).
+     Phần thưởng và báo cáo tuần tính đến hết thứ Bảy, nên nhắc vào tối thứ Bảy là lúc số liệu đã đủ. */
+  function weeklyPlan(now, opts) {
+    opts = opts || {};
+    if (opts.on === false) return [];
+    const hour = Number.isInteger(opts.hour) && opts.hour >= 0 && opts.hour <= 23 ? opts.hour : 20;
+    const weeks = opts.weeks || 4;
+    const out = [];
+    for (let k = 0; k <= weeks * 7 && out.length < weeks; k++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k);
+      if (d.getDay() !== 6) continue;
+      d.setHours(hour, 0, 0, 0);
+      if (d.getTime() <= now.getTime()) continue;
+      out.push({ id: Number(isoOf(d.getTime()).replace(/-/g, '')), at: d.getTime(), title: 'Nam Linh Educenter', body: 'Báo cáo học tập tuần này của con đã sẵn sàng. Mở app để xem và gửi Zalo cho người thân.', weekly: true });
+    }
+    return out;
+  }
+
+  const api = { KEY, weekDigest, weeklyPlan, subjectRows, weekTrend, DEFAULT_GOALS, goalFor, aggregate, buildReport, codeFromLicense, isoOf, fromIso };
   if (typeof window === 'undefined' || !window.document) return api;
 
   /* ---------- Phần chạy trên máy (cần giao diện) ---------- */

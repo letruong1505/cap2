@@ -33,6 +33,7 @@
     if (!LN) return null;
     return {
       request: function () { return LN.requestPermissions().then(function (r) { return r.display === 'granted'; }); },
+      onTap: function (cb) { try { LN.addListener('localNotificationActionPerformed', function (e) { cb(e && e.notification && e.notification.id); }); } catch (err) { /* bỏ qua */ } },
       schedule: function (items) {
         return LN.checkPermissions().then(function (p) {
           if (p.display !== 'granted') return false;

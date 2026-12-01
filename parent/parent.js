@@ -8,6 +8,8 @@
   const ls = () => { try { return window.localStorage; } catch (e) { return null; } };
   const PV_KEY = 'vungbai.parentview.v1'; // mã đơn + số điện thoại do màn hình "Xem con học" lưu
   const REMIND_KEY = 'nl-parent-remind';
+  const WEEKLY_KEY = 'nl-parent-weekly'; // nhắc báo cáo tuần tối thứ Bảy: mặc định bật
+  const WEEKLY_HOUR_KEY = 'nl-parent-weekly-hour';
 
   function h(tag, attrs, ...kids) {
     const e = document.createElement(tag);
@@ -17,10 +19,12 @@
   }
   const creds = () => { try { const v = JSON.parse(ls().getItem(PV_KEY) || '{}'); return v && v.code && v.phone ? v : null; } catch (e) { return null; } };
   const remindOn = () => { try { return ls().getItem(REMIND_KEY) !== '0'; } catch (e) { return true; } };
+  const weeklyOn = () => { try { return ls().getItem(WEEKLY_KEY) !== '0'; } catch (e) { return true; } };
+  const weeklyHour = () => { try { const n = Number(ls().getItem(WEEKLY_HOUR_KEY)); return Number.isInteger(n) && n >= 18 && n <= 21 ? n : 20; } catch (e) { return 20; } };
 
   function show(id) { SECTIONS.forEach((s) => { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
   function gradesOf() { return T ? Object.keys(T.load(ls()).grades).map(Number).sort((a, b) => a - b) : []; }
-  function home() { T.banner($('tt-banner-home'), { grades: gradesOf(), names: NAMES }); show('home'); syncTimetable(); }
+  function home() { T.banner($('tt-banner-home'), { grades: gradesOf(), names: NAMES }); show('home'); syncTimetable().then(() => applyReminders()); }
 
   /* Lấy thời khóa biểu con đã đồng bộ lên máy chủ, gộp các lớp lại và lưu để app nhắc học. Trả về { ok, list, error }. */
   async function syncTimetable() {
@@ -35,10 +39,22 @@
     await applyReminders();
     return { ok: true, list, enabled: !!(r.data && r.data.enabled) };
   }
+  /* Gộp lịch nhắc học (thời khóa biểu) và nhắc báo cáo tuần thành một danh sách: NLNotify.schedule thay toàn bộ thông báo đang hẹn. */
   async function applyReminders() {
     if (!window.NLNotify) return false;
-    if (!remindOn()) return window.NLNotify.schedule([]);
-    return T.sync(NAMES);
+    const S = window.VungProgressSync;
+    const items = (remindOn() ? T.plan(T.load(ls()), new Date(), NAMES) : []).concat(S && S.weeklyPlan ? S.weeklyPlan(new Date(), { on: weeklyOn() && !!creds(), hour: weeklyHour() }) : []);
+    return window.NLNotify.schedule(items);
+  }
+  function setupWeeklyRemind() {
+    const cb = $('weekly-remind'); const sel = $('weekly-hour');
+    cb.checked = weeklyOn(); sel.value = String(weeklyHour());
+    const save = async () => {
+      try { ls().setItem(WEEKLY_KEY, cb.checked ? '1' : '0'); ls().setItem(WEEKLY_HOUR_KEY, sel.value); } catch (e) { /* bỏ qua */ }
+      if (cb.checked && window.NLNotify) { try { await window.NLNotify.request(); } catch (e) { /* bỏ qua */ } }
+      await applyReminders();
+    };
+    cb.onchange = save; sel.onchange = save;
   }
 
   function renderTimetable(res) {
@@ -190,7 +206,10 @@
   }
 
   document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { if (b.closest('#buy')) openCourses(); else home(); }));
-  $('go-progress').addEventListener('click', () => { window.VungProgressUI.renderParentView($('parent-body')); show('parent-view'); });
+  const openProgress = () => { setupWeeklyRemind(); window.VungProgressUI.renderParentView($('parent-body')); show('parent-view'); };
+  $('go-progress').addEventListener('click', openProgress);
+  // Chạm vào thông báo báo cáo tuần (mã nhỏ hơn 100 triệu) thì mở thẳng báo cáo.
+  if (window.NLNotify && window.NLNotify.onTap) window.NLNotify.onTap((id) => { if (Number(id) > 0 && Number(id) < 100000000) openProgress(); });
   $('go-timetable').addEventListener('click', openTimetable);
   $('go-orient').addEventListener('click', openOrient);
   $('go-redo').addEventListener('click', openRedo);
