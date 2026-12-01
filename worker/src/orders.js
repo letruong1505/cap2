@@ -174,6 +174,7 @@ export async function createTrial(db, env, catalog, input, now = new Date(), ran
   if (!MACHINE_RE.test(machine)) throw new HttpError(400, 'Không đọc được mã máy.');
   if (name.length < 2 || name.length > 80) throw new HttpError(400, 'Vui lòng nhập họ tên.');
   if (!PHONE_RE.test(phone)) throw new HttpError(400, 'Số điện thoại không hợp lệ.');
+  const platform = input && input.platform === 'android' ? 'android' : 'win';
   const dup = await db.prepare('SELECT 1 AS x FROM orders WHERE note LIKE \'TRIAL %\' AND (machine = ?1 OR phone = ?2) LIMIT 1').bind(machine, phone).first();
   if (dup) throw new HttpError(409, 'Máy hoặc số điện thoại này đã dùng thử rồi. Liên hệ Nam Linh Educenter để được tư vấn mua khóa học.');
   // Hạn tính theo ngày Việt Nam (UTC+7): hết ngày cuối cùng mới khóa.
@@ -185,7 +186,7 @@ export async function createTrial(db, env, catalog, input, now = new Date(), ran
       await db.batch([
         db.prepare('INSERT INTO orders (code, name, phone, machine, items, amount, status, paid_amount, terms_version, terms_at, created_at, paid_at, note) VALUES (?1,?2,?3,?4,?5,0,\'paid\',0,\'trial\',?6,?6,?6,?7)')
           .bind(code, name, phone, machine, JSON.stringify(ids), nowIso(now), 'TRIAL ' + until + ' (dùng thử ' + TRIAL_DAYS + ' ngày)'),
-        db.prepare('INSERT INTO order_devices (code, platform, machine, key, issued_at) VALUES (?1,\'win\',?2,NULL,NULL)').bind(code, machine),
+        db.prepare('INSERT INTO order_devices (code, platform, machine, key, issued_at) VALUES (?1,?2,?3,NULL,NULL)').bind(code, platform, machine),
         ...ids.map((id) => db.prepare('INSERT INTO order_prices (code, item, list_price, paid_price, partner_code, percent) VALUES (?1,?2,?3,0,NULL,NULL)').bind(code, id, catalog.byId[id].price)),
       ]);
       const o = await getOrder(db, code);

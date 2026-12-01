@@ -134,3 +134,14 @@ test('ưu đãi dùng thử: admin tắt mã DUNGTHU thì ngừng ưu đãi, b�
   await setPartnerActive(db, 'DUNGTHU', true);
   assert.equal((await order(db)).partner.percent, 25);
 });
+
+test('dùng thử từ điện thoại ghi thiết bị là android; mặc định là win', async () => {
+  const db = fakeD1();
+  const a = await trial(db, { platform: 'android' });
+  const rows = await db.prepare('SELECT platform FROM order_devices WHERE code = ?1').bind(a.code).all();
+  assert.deepEqual((rows.results || rows).map((x) => x.platform), ['android']);
+  const db2 = fakeD1();
+  const w = await trial(db2);
+  const rows2 = await db2.prepare('SELECT platform FROM order_devices WHERE code = ?1').bind(w.code).all();
+  assert.deepEqual((rows2.results || rows2).map((x) => x.platform), ['win']);
+});
