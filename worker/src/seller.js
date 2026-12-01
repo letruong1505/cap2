@@ -73,7 +73,7 @@ const maskPhone = (p) => { const s = String(p || '').replace(/\D/g, ''); return 
 
 // Các khóa đã bán bằng mã này: đơn đã thanh toán, chưa thu hồi, khóa chưa bị thu hồi riêng (hoàn tiền thì không tính hoa hồng).
 async function soldLines(db, code) {
-  return (await db.prepare(`SELECT o.code AS ocode, o.phone, o.paid_at, o.created_at, op.item, op.paid_price
+  return (await db.prepare(`SELECT o.code AS ocode, o.phone, o.paid_at, o.created_at, op.item, op.list_price, op.paid_price
     FROM order_prices op JOIN orders o ON o.code = op.code
     WHERE op.partner_code = ?1 AND o.status = 'paid'
       AND NOT EXISTS (SELECT 1 FROM revocations r WHERE r.code = o.code AND r.restored_at IS NULL)
@@ -118,9 +118,13 @@ export async function sellerSummary(db, catalog, input, now = new Date()) {
   const pct = await commissionPercentOf(db, s.code);
   const months = (await monthsOf(db, s.code, now)).slice(0, 12);
   const recent = (await soldLines(db, s.code)).slice(0, 30).map((l) => ({ date: String(l.paid_at || l.created_at).slice(0, 10), phone: maskPhone(l.phone), item: catalog.byId[l.item] ? catalog.byId[l.item].name : l.item, paid: l.paid_price, commission: Math.round(l.paid_price * pct / 100) }));
+  // Chi tiết từng khóa để đối soát (tối đa 500 dòng gần nhất): mã đơn, ngày, khóa, giá niêm yết, khách trả, hoa hồng, tháng và tình trạng chi.
+  const paidMonths = new Set(months.filter((m) => m.payout).map((m) => m.month));
+  const closedNow = currentMonth(now);
+  const lines = (await soldLines(db, s.code)).slice(0, 500).map((l) => { const mo = monthOf(l.paid_at || l.created_at); return { month: mo, date: String(l.paid_at || l.created_at).slice(0, 10), order: 'NL-' + l.ocode, phone: maskPhone(l.phone), item: catalog.byId[l.item] ? catalog.byId[l.item].name : l.item, list: l.list_price, paid: l.paid_price, commission: Math.round(l.paid_price * pct / 100), status: paidMonths.has(mo) ? 'paid' : (mo < closedNow ? 'closed' : 'open') }; });
   const cur = currentMonth(now);
   const pending = months.filter((m) => m.closed && !m.payout).reduce((a, m) => a + m.commission, 0);
-  return { code: s.code, name: s.name, active, discountPercent: SELLER_DISCOUNT_PERCENT, commissionPercent: pct, currentMonth: cur, months, pendingPayout: pending, recent, note: 'Hoa hồng chốt vào cuối tháng, chưa trừ thuế (nếu có) theo quy định.' };
+  return { code: s.code, name: s.name, active, discountPercent: SELLER_DISCOUNT_PERCENT, commissionPercent: pct, currentMonth: cur, months, pendingPayout: pending, recent, lines, note: 'Hoa hồng chốt vào cuối tháng, chưa trừ thuế (nếu có) theo quy định.' };
 }
 
 // --- Quản trị ---
@@ -185,7 +189,15 @@ else fetch('/api/seller/summary',{method:'POST',headers:{'content-type':'applica
   [['Hoa hồng tháng này (tạm tính)',money(cur?cur.commission:0)],['Đã chốt, chờ chi',money(d.pendingPayout)]].forEach(function(x){g.append(el('div',{class:'card'},el('b',{},x[1]),el('span',{},x[0])))});
   body.append(g,el('h2',{},'Theo tháng'));
   body.append(d.months.length?table(['Tháng','Khóa bán','Khách trả','Hoa hồng','Tình trạng'],d.months.map(function(m){var p=m.month.split('-');return [p[1]+'/'+p[0],m.items,money(m.paid),money(m.commission),m.payout?'Đã chi '+String(m.payout.paidAt).slice(0,10).split('-').reverse().join('/'):(m.closed?'Chờ chi':'Chưa chốt')]})):el('p',{class:'muted'},'Chưa có khóa nào bán bằng mã này.'));
-  if(d.recent.length){body.append(el('h2',{},'Các khóa đã bán gần đây'),table(['Ngày','Khóa học','Khách','Khách trả','Hoa hồng'],d.recent.map(function(x){return [String(x.date).split('-').reverse().join('/'),x.item,x.phone,money(x.paid),money(x.commission)]})))}
+  var ST={paid:'Đã chi',closed:'Chờ chi',open:'Chưa chốt'};
+  var sel=el('select',{id:'mo'},el('option',{value:''},'Tất cả các tháng'));
+  d.months.forEach(function(m){var p=m.month.split('-');sel.append(el('option',{value:m.month},'Tháng '+p[1]+'/'+p[0]))});
+  var det=el('div',{});
+  function draw(){var mo=sel.value,rows=d.lines.filter(function(x){return !mo||x.month===mo});
+    var tp=0,tc=0;rows.forEach(function(x){tp+=x.paid;tc+=x.commission});
+    det.replaceChildren(rows.length?table(['Ngày','Mã đơn','Khóa học','Khách','Giá niêm yết','Khách trả','Hoa hồng','Tình trạng'],rows.map(function(x){return [String(x.date).split('-').reverse().join('/'),x.order,x.item,x.phone,money(x.list),money(x.paid),money(x.commission),ST[x.status]||x.status]}).concat([['Tổng','','','','',money(tp),money(tc),'']])):el('p',{class:'muted'},'Không có khóa nào trong lựa chọn này.'))}
+  sel.onchange=draw;
+  body.append(el('h2',{},'Chi tiết đối soát'),el('div',{class:'muted'},'Mỗi dòng là một khóa khách đã mua bằng mã của bạn. Khóa đã hoàn tiền hoặc bị thu hồi không hiện và không tính hoa hồng. Hoa hồng = '+d.commissionPercent+'% số tiền khách trả. Đối chiếu với tin nhắn Zalo hoặc sao kê nếu cần.'),el('div',{style:'margin:8px 0'},sel),det);draw();
 }).catch(function(e){msg.textContent=e.message==='Failed to fetch'?'Không kết nối được máy chủ.':e.message});
 })();
 </script></body></html>`;

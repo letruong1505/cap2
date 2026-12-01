@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { loadManifest, loadLesson, productInfo, setPackReader } = require('./content-loader');
@@ -165,6 +165,8 @@ function createWindow() {
     },
   });
   win.setMenuBarVisibility(false);
+  // Liên kết https (ví dụ trang đối soát của người bán) mở bằng trình duyệt của máy, không mở cửa sổ mới trong app.
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
   setupUpdater(win);
 }

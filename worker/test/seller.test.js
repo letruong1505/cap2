@@ -116,3 +116,19 @@ test('trang web xem doanh số: /ban-hang trả HTML có CSP; summary trả kèm
   const sum = await (await handle(new Request('https://x.test/api/seller/summary', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: reg1.code, token: reg1.token }) }), e, NOW)).json();
   assert.equal(sum.link, `https://x.test/ban-hang#${reg1.code}.${reg1.token}`);
 });
+
+test('đối soát: summary trả từng khóa với giá niêm yết, khách trả, hoa hồng và tình trạng chi theo tháng', async () => {
+  const { db, pay } = await setup();
+  const s = await registerSeller(db, reg(), NOW, rnd(0));
+  const a = await createOrder(db, catalog, mk('0988000111', 'BBBB-BBBB-BBBB', ['gia-su-ai', 'van-hoa-8'], s.code), NOW, rnd(10)); await pay(a);
+  const jan = new Date('2027-01-03T10:00:00Z');
+  let sum = await sellerSummary(db, catalog, s, jan);
+  assert.equal(sum.lines.length, 2);
+  const l = sum.lines.find((x) => x.item === catalog.byId['gia-su-ai'].name);
+  assert.deepEqual([l.month, l.order, l.list, l.paid, l.commission, l.status], ['2026-12', 'NL-' + a.code, catalog.byId['gia-su-ai'].price, Math.round(catalog.byId['gia-su-ai'].price * 0.85), Math.round(Math.round(catalog.byId['gia-su-ai'].price * 0.85) * 0.2), 'closed']);
+  await markPayout(db, s.code, { month: '2026-12' }, jan);
+  sum = await sellerSummary(db, catalog, s, jan);
+  assert.ok(sum.lines.every((x) => x.status === 'paid'));
+  await revokeItem(db, a.code, 'van-hoa-8', 'hoàn', new Date('2026-12-08T10:00:00Z'));
+  assert.equal((await sellerSummary(db, catalog, s, jan)).lines.length, 1);
+});

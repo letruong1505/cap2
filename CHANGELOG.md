@@ -1,7 +1,9 @@
 ## Bản mới
-- Quản trị: mỗi người bán có nút sao chép liên kết xem doanh số riêng (gửi lại khi phụ huynh làm mất)
+- Bán hàng: nút "Đối soát chi tiết" mở trang web xem từng khóa đã bán (mã đơn, giá niêm yết, khách trả, hoa hồng, tình trạng chi), lọc theo tháng; Windows mở bằng trình duyệt của máy
+- Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Quản trị: mỗi người bán có nút sao chép liên kết xem doanh số riêng (gửi lại khi phụ huynh làm mất)
 - Bán hàng: thêm liên kết xem doanh số và hoa hồng trên web trong màn Bán hàng (sao chép gửi cho phụ huynh), mở được trên mọi trình duyệt
 - Android: bản này yêu cầu cài apk mới
 - Bán hàng cùng Nam Linh: học sinh (được phụ huynh xác nhận) đăng ký bán hàng, nhận mã giảm giá riêng giảm 15% cho khách và hoa hồng 20% trên giá khách trả, chốt cuối tháng; xem mã, doanh số và hoa hồng ngay trong app học sinh và app Phụ huynh (Windows, Android)

@@ -68,7 +68,9 @@
       try { await navigator.clipboard.writeText(link); cp.textContent = 'Đã sao chép'; } catch (e) { cp.textContent = 'Không sao chép được'; }
       setTimeout(() => { cp.textContent = 'Sao chép liên kết'; }, 2500);
     });
-    return h('div', { class: 'trial-actions' }, cp);
+    const open = h('button', { type: 'button', class: 'primary' }, 'Đối soát chi tiết');
+    open.addEventListener('click', () => { try { window.open(link, '_blank'); } catch (e) { /* bỏ qua */ } });
+    return h('div', { class: 'trial-actions' }, open, cp);
   }
 
   async function dashboard(box, opts, reg) {
@@ -96,7 +98,7 @@
       d.active ? null : h('p', { class: 'trial-offer trial-ended' }, 'Mã này đang tạm ngưng. Liên hệ Zalo ' + ZALO + '.'),
       h('div', { class: 'seller-code' }, h('span', {}, 'Mã giảm giá của bạn'), h('b', {}, d.code), h('span', {}, `Khách giảm ${d.discountPercent}% · bạn nhận ${d.commissionPercent}% giá khách trả`)),
       copy,
-      d.link ? h('div', { class: 'seller-link' }, h('div', { class: 'meta' }, 'Liên kết xem doanh số trên web (giữ kín, gửi cho phụ huynh nếu cần):'), h('code', {}, d.link), linkBtns(d.link)) : null,
+      d.link ? h('div', { class: 'seller-link' }, h('div', { class: 'meta' }, 'Bấm "Đối soát chi tiết" để mở trang xem từng khóa đã bán, hoa hồng và tình trạng chi (giữ kín liên kết, gửi cho phụ huynh nếu cần):'), h('code', {}, d.link), linkBtns(d.link)) : null,
       h('div', { class: 'goal-box' }, h('h2', {}, 'Hoa hồng'),
         h('div', {}, `Tháng này (tạm tính): `, h('b', {}, money(cur ? cur.commission : 0))),
         h('div', {}, 'Đã chốt, chờ chi: ', h('b', {}, money(d.pendingPayout))),
