@@ -130,3 +130,14 @@ test('tóm tắt tuần: tuần chưa làm bài, tuần trước trống, thư�
   const same = S.weekDigest(cur, cur, nameOf, {});
   assert.match(same.lines[1], /bằng tuần trước/);
 });
+
+test('báo cáo tuần mở rộng: bảng từng môn kèm chênh so với tuần trước và xu hướng nhiều tuần', () => {
+  const rows = [row(-6, 'toan', 5, 10), row(0, 'toan', 9, 10), row(1, 'ly', 2, 10), row(2, 'anh', 2, 3)];
+  const cur = S.buildReport(rows, { from: SUNDAY, to: SUNDAY + 6 * DAYMS });
+  const prev = S.buildReport(rows, { from: SUNDAY - 7 * DAYMS, to: SUNDAY - DAYMS });
+  const t = S.subjectRows(cur, prev, nameOf);
+  assert.deepEqual(t.map((x) => [x.name, x.total, x.pct, x.delta, x.note]), [['Toán', 10, 90, 40, 'Tốt'], ['Vật lí', 10, 20, null, 'Cần ôn lại']]); // Tiếng Anh 3 câu: bỏ
+  const tr = S.weekTrend([S.buildReport(rows, { from: SUNDAY - 14 * DAYMS, to: SUNDAY - 8 * DAYMS }), prev, cur]);
+  assert.deepEqual(tr.map((x) => x.pct), [null, 50, 57]);
+  assert.match(S.weekDigest(cur, prev, nameOf, {}).text, /Theo môn: Toán 90% \(\+40\); Vật lí 20%\n/);
+});

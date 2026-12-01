@@ -1220,3 +1220,9 @@ button.tt-chip { cursor: pointer; }
 
 .trial-offer .trial-deal, .buy-deal { font-weight: 600; color: #9a3412; }
 .buy-deal { margin: 8px 0; padding: 10px 14px; border: 1px dashed #ee9b5b; border-radius: 10px; background: #fff3e6; }
+
+.report-table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 15px; }
+.report-table th, .report-table td { border-bottom: 1px solid #d9dee8; padding: 6px 8px; text-align: left; }
+.week-trend { display: flex; align-items: flex-end; gap: 14px; height: 150px; margin: 8px 0 12px; }
+.wt-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 48px; }
+.wt-bar { width: 32px; background: #2f6fdb; border-radius: 4px 4px 0 0; }

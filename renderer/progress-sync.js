@@ -96,6 +96,25 @@
 
   /* Tóm tắt tuần cho phụ huynh từ báo cáo của tuần này (cur) và tuần trước (prev, có thể null).
      nameOf(subject) đổi mã môn thành tên; opts: { child, reward: { count, need, text, pending }, ongoing }. Trả về các dòng hiển thị và tin nhắn để gửi Zalo. */
+
+  /* Từng môn trong tuần: số câu, % đúng, chênh so với tuần trước và nhận xét ngắn. Môn dưới 5 câu bị bỏ (ít quá, không đáng kể). */
+  function subjectRows(cur, prev, nameOf) {
+    nameOf = nameOf || ((x) => x);
+    const sum = (r) => { const m = {}; ((r && r.subjects) || []).forEach((x) => { const e = m[x.subject] || (m[x.subject] = { correct: 0, total: 0 }); e.correct += x.correct; e.total += x.total; }); return m; };
+    const a = sum(cur); const b = sum(prev);
+    return Object.keys(a).filter((k) => a[k].total >= 5).map((k) => {
+      const pct = Math.round((100 * a[k].correct) / a[k].total);
+      const pb = b[k] && b[k].total >= 5 ? Math.round((100 * b[k].correct) / b[k].total) : null;
+      return { subject: k, name: nameOf(k), total: a[k].total, pct, delta: pb == null ? null : pct - pb, note: pct >= 80 ? 'Tốt' : pct >= 60 ? 'Khá, nên luyện thêm' : 'Cần ôn lại' };
+    }).sort((x, y) => y.total - x.total);
+  }
+
+  /* Xu hướng nhiều tuần: nhận các báo cáo tuần theo thứ tự cũ → mới, trả về [{label, pct, total}] (pct null nếu tuần đó chưa làm bài). */
+  function weekTrend(reports) {
+    const dd = (t) => { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
+    return (reports || []).map((r) => ({ label: dd(r.from), pct: r.total ? r.pct : null, total: r.total || 0 }));
+  }
+
   function weekDigest(cur, prev, nameOf, opts) {
     opts = opts || {}; nameOf = nameOf || ((x) => x);
     const dd = (t) => { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
@@ -122,16 +141,18 @@
     if (worst) lines.push(`Môn cần củng cố: ${worst.name} (${worst.pct}%).`);
     const redo = (cur.weak || []).slice(0, 3).map((w) => w.name).filter(Boolean);
     if (redo.length) lines.push(`Nên làm lại: ${redo.join('; ')}.`);
+    const rows = subjectRows(cur, prev, nameOf);
     const rw = opts.reward;
     if (rw && rw.need) {
       lines.push(rw.pending ? `Con đạt thưởng${rw.text ? ' (' + rw.text + ')' : ''}, chờ bố mẹ trao.` : `Thưởng tuần: ${rw.count}/${rw.need} ngày đạt${rw.count >= rw.need ? ' – đạt!' : ''}.`);
     }
     const who = opts.child ? ` của ${opts.child}` : '';
-    const text = `Báo cáo học tập${who} · ${title}\n` + lines.map((l) => '- ' + l).join('\n') + '\n(Nam Linh Educenter)';
-    return { title, lines, text, best, worst, redo };
+    const per2 = rows.length ? '\nTheo môn: ' + rows.map((x) => `${x.name} ${x.pct}%${x.delta == null ? '' : (x.delta > 0 ? ' (+' : x.delta < 0 ? ' (' : ' (') + (x.delta === 0 ? '=' : x.delta) + (x.delta == null ? '' : ')')}`).join('; ') : '';
+    const text = `Báo cáo học tập${who} · ${title}\n` + lines.map((l) => '- ' + l).join('\n') + per2 + '\n(Nam Linh Educenter)';
+    return { title, lines, text, best, worst, redo, rows };
   }
 
-  const api = { KEY, weekDigest, DEFAULT_GOALS, goalFor, aggregate, buildReport, codeFromLicense, isoOf, fromIso };
+  const api = { KEY, weekDigest, subjectRows, weekTrend, DEFAULT_GOALS, goalFor, aggregate, buildReport, codeFromLicense, isoOf, fromIso };
   if (typeof window === 'undefined' || !window.document) return api;
 
   /* ---------- Phần chạy trên máy (cần giao diện) ---------- */
