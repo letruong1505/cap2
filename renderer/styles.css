@@ -1247,3 +1247,6 @@ button.tt-chip { cursor: pointer; }
 
 .seller-link { margin: 10px 0; padding: 10px 12px; border: 1px solid #d5dde8; border-radius: 10px; background: #f7f9fc; }
 .seller-link code { display: block; word-break: break-all; font-size: 12.5px; margin: 6px 0; }
+
+.seller-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.seller-actions button { flex: 1 1 200px; }
