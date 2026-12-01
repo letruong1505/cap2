@@ -7,7 +7,7 @@ const env = () => ({ ...testEnv().env, DB: fakeD1() });
 const req = (method, path, origin, extra = {}) => new Request('https://w.test' + path, { method, headers: { ...(origin ? { origin } : {}), ...extra.headers }, body: extra.body });
 
 test('ứng dụng Android (https://localhost) gọi được các đường dẫn của phần mềm khách: có CORS và preflight', async () => {
-  for (const path of ['/api/orders', '/api/orders/ABCDEF/status', '/api/pin-reset', '/api/claim-device', '/api/ping']) {
+  for (const path of ['/api/orders', '/api/orders/ABCDEF/status', '/api/pin-reset', '/api/claim-device', '/api/ping', '/api/trial', '/api/trial-offer']) {
     const pre = await handle(req('OPTIONS', path, 'https://localhost', { headers: { 'access-control-request-method': 'POST' } }), env());
     assert.equal(pre.status, 204, path);
     assert.equal(pre.headers.get('access-control-allow-origin'), 'https://localhost');
