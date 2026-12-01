@@ -88,6 +88,7 @@ test('chốt cuối tháng: chỉ chi tháng đã kết thúc, mỗi tháng mộ
   await assert.rejects(sellerSummary(db, catalog, { code: s.code, token: 'x'.repeat(32) }, jan), (e) => e.status === 401);
   await assert.rejects(sellerSummary(db, catalog, { code: 'NOPE-AAA', token: s.token }, jan), (e) => e.status === 401);
   const adm = await adminSellers(db, jan, '2026-12');
+  assert.equal(adm.sellers[0].link, `/ban-hang#${s.code}.${s.token}`);
   assert.equal(adm.sellers[0].bank.account, '0123456789'); assert.equal(adm.sellers[0].month.commission, sum.months[0].commission); assert.equal(adm.sellers[0].owed, 0);
 });
 
