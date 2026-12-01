@@ -150,3 +150,50 @@ export async function markPayout(db, code, input, now = new Date()) {
   await db.prepare('INSERT INTO seller_payouts (code, month, amount, paid_at, note) VALUES (?1,?2,?3,?4,?5)').bind(c, month, amount, now.toISOString(), clean(input && input.note, 200)).run();
   return { ok: true, code: c, month, amount };
 }
+
+// Trang web xem doanh số của người bán: liên kết /ban-hang#MÃ.MÃ-TRUY-CẬP (mã truy cập nằm sau dấu #, không gửi lên máy chủ khi mở trang).
+const PAGE = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bán hàng cùng Nam Linh Educenter</title>
+<style nonce="__N__">
+:root{--ink:#1c2733;--mut:#64748b;--line:#e2e8f0;--navy:#14304f;--bg:#f1f5f9}
+*{box-sizing:border-box}body{font:15px/1.55 "Segoe UI",system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#0f2a47,#1d4a7a);color:#fff;padding:14px 22px}header h1{margin:0;font-size:18px}header small{opacity:.8}
+main{max-width:860px;margin:0 auto;padding:18px 18px 48px}
+.code{margin:14px 0;padding:16px;border:2px dashed #e0b13a;border-radius:14px;background:#fffaf0;text-align:center}.code b{display:block;font-size:32px;letter-spacing:2px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}.card b{display:block;font-size:24px;color:var(--navy)}.card span{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{background:#f8fafc;color:var(--mut);font-size:12px;text-transform:uppercase}
+h2{font-size:16px;margin:24px 0 4px}.muted{color:var(--mut);font-size:13px}#msg{color:#b42318;font-weight:600;min-height:22px}
+</style></head><body>
+<header><h1>Bán hàng cùng Nam Linh Educenter</h1><small id="who"></small></header>
+<main><div id="msg"></div><div id="body"></div>
+<p class="muted">Trang chỉ để xem. Giữ kín liên kết này. Hoa hồng chốt vào cuối tháng, chưa trừ thuế (nếu có). Hỗ trợ: Zalo 0968 646 853.</p></main>
+<script nonce="__N__">
+(function(){
+var h=decodeURIComponent((location.hash||'').replace(/^#/,'')),i=h.indexOf('.'),msg=document.getElementById('msg'),body=document.getElementById('body');
+function el(t,a){var e=document.createElement(t);for(var k in(a||{}))e.setAttribute(k,a[k]);for(var j=2;j<arguments.length;j++){var c=arguments[j];if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+function money(n){return new Intl.NumberFormat('vi-VN').format(n)+' đ'}
+function table(head,rows){var t=el('table',{});t.append(el('tr',{},...head.map(function(x){return el('th',{},x)})));rows.forEach(function(r){t.append(el('tr',{},...r.map(function(c){return el('td',{},c)})))});return t}
+if(i<1){msg.textContent='Thiếu mã truy cập. Hãy mở đúng liên kết trong phần mềm Nam Linh Educenter.'}
+else fetch('/api/seller/summary',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:h.slice(0,i),token:h.slice(i+1)})})
+.then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'Lỗi');return d})}).then(function(d){
+  document.getElementById('who').textContent='Người bán: '+d.name;
+  var cur=d.months.filter(function(m){return m.month===d.currentMonth})[0];
+  body.append(el('div',{class:'code'},'Mã giảm giá của bạn',el('b',{},d.code),'Khách giảm '+d.discountPercent+'% · bạn nhận '+d.commissionPercent+'% giá khách trả'));
+  var g=el('div',{class:'grid'});
+  [['Hoa hồng tháng này (tạm tính)',money(cur?cur.commission:0)],['Đã chốt, chờ chi',money(d.pendingPayout)]].forEach(function(x){g.append(el('div',{class:'card'},el('b',{},x[1]),el('span',{},x[0])))});
+  body.append(g,el('h2',{},'Theo tháng'));
+  body.append(d.months.length?table(['Tháng','Khóa bán','Khách trả','Hoa hồng','Tình trạng'],d.months.map(function(m){var p=m.month.split('-');return [p[1]+'/'+p[0],m.items,money(m.paid),money(m.commission),m.payout?'Đã chi '+String(m.payout.paidAt).slice(0,10).split('-').reverse().join('/'):(m.closed?'Chờ chi':'Chưa chốt')]})):el('p',{class:'muted'},'Chưa có khóa nào bán bằng mã này.'));
+  if(d.recent.length){body.append(el('h2',{},'Các khóa đã bán gần đây'),table(['Ngày','Khóa học','Khách','Khách trả','Hoa hồng'],d.recent.map(function(x){return [String(x.date).split('-').reverse().join('/'),x.item,x.phone,money(x.paid),money(x.commission)]})))}
+}).catch(function(e){msg.textContent=e.message==='Failed to fetch'?'Không kết nối được máy chủ.':e.message});
+})();
+</script></body></html>`;
+
+export function sellerPage() {
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+  return new Response(PAGE.replaceAll('__N__', nonce), { headers: {
+    'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store',
+    'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+    'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' } });
+}

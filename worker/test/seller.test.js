@@ -104,3 +104,14 @@ test('đường dẫn HTTP: đăng ký và xem doanh số qua CORS của app, c�
   assert.equal(pre.status, 204);
   assert.deepEqual(await partnerLinks(db, e), []);
 });
+
+test('trang web xem doanh số: /ban-hang trả HTML có CSP; summary trả kèm liên kết đầy đủ', async () => {
+  const { env } = testEnv(); const db = fakeD1(); const e = { ...env, DB: db };
+  const page = await handle(new Request('https://x.test/ban-hang'), e, NOW);
+  assert.equal(page.status, 200);
+  assert.match(page.headers.get('content-security-policy'), /default-src 'none'/);
+  assert.match(await page.text(), /\/api\/seller\/summary/);
+  const reg1 = await (await handle(new Request('https://x.test/api/seller/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(reg()) }), e, NOW)).json();
+  const sum = await (await handle(new Request('https://x.test/api/seller/summary', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: reg1.code, token: reg1.token }) }), e, NOW)).json();
+  assert.equal(sum.link, `https://x.test/ban-hang#${reg1.code}.${reg1.token}`);
+});
