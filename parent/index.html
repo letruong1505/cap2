@@ -27,6 +27,7 @@
         <button type="button" id="go-timetable">Thời khóa biểu và nhắc học</button>
         <button type="button" id="go-redo">Môn con cần ôn lại</button>
         <button type="button" id="go-orient">Định hướng con đã chọn</button>
+        <button type="button" id="go-sell">Bán hàng cùng Nam Linh (nhận hoa hồng)</button>
         <button type="button" id="go-advice">Liên hệ Nam Linh</button>
         <button type="button" id="go-buy">Khóa học và giá</button>
       </div>
@@ -37,6 +38,11 @@
       <button class="back-link" type="button" data-back>← Quay lại</button>
       <div class="tt-remind-row"><label><input type="checkbox" id="weekly-remind" /> Nhắc xem báo cáo tuần vào tối thứ Bảy lúc <select id="weekly-hour" aria-label="Giờ nhắc báo cáo tuần"><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option></select></label></div>
       <div id="parent-body"></div>
+    </section>
+
+    <section id="seller" class="panel" hidden>
+      <button class="back-link" type="button" data-back>← Quay lại</button>
+      <div id="seller-body"></div>
     </section>
 
     <section id="timetable" class="panel" hidden>
@@ -119,6 +125,8 @@
   <script src="vietqr.js"></script>
   <script src="payment-config.js"></script>
   <script src="terms.js"></script>
+  <script src="seller-terms.js"></script>
+  <script src="seller.js"></script>
   <script src="catalog.js"></script>
   <script src="dhqg-data.js"></script>
   <script src="timetable.js"></script>

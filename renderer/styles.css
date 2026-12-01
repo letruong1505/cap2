@@ -1234,3 +1234,13 @@ button.tt-chip { cursor: pointer; }
 .badge-tier { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: #5d6d80; opacity: .55; }
 .badge-tier.on { opacity: 1; color: #15324e; font-weight: 600; }
 .badge-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #15324e; color: #fff; padding: 12px 18px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 9999; font-size: 15px; }
+
+.seller-form { display: grid; gap: 6px; margin: 10px 0; }
+.seller-form label { font-weight: 600; margin-top: 4px; }
+.seller-check { display: block; margin: 10px 0; font-weight: 400; }
+.seller-terms { margin: 10px 0; padding: 8px 12px; border: 1px solid #d5dde8; border-radius: 10px; background: #f7f9fc; }
+.seller-terms summary { cursor: pointer; font-weight: 600; }
+.seller-terms h3 { margin: 12px 0 4px; font-size: 15px; }
+.seller-code { display: grid; gap: 4px; justify-items: center; margin: 12px 0; padding: 16px; border: 2px dashed #e0b13a; border-radius: 14px; background: #fffaf0; text-align: center; }
+.seller-code b { font-size: 30px; letter-spacing: 2px; color: #15324e; }
+.seller-recent { padding-left: 18px; margin: 6px 0 0; font-size: 14px; }

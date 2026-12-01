@@ -1,7 +1,7 @@
 // Điều hướng app Phụ huynh: màn hình chính, xem con học, thời khóa biểu (đồng bộ từ máy của con), liên hệ, khóa học và giá.
 (function () {
   'use strict';
-  const SECTIONS = ['home', 'parent-view', 'timetable', 'orient', 'redo', 'advice', 'purchase', 'buy', 'digest'];
+  const SECTIONS = ['home', 'parent-view', 'timetable', 'orient', 'redo', 'advice', 'purchase', 'buy', 'digest', 'seller'];
   const NAMES = { toan: 'Toán', van: 'Ngữ văn', anh: 'Tiếng Anh', ly: 'Vật lí', hoa: 'Hoá học', sinh: 'Sinh học', lichsu: 'Lịch sử', diali: 'Địa lí', gdktpl: 'Giáo dục KT&PL', tin: 'Tin học' };
   const T = window.VungTimetable;
   const $ = (id) => document.getElementById(id);
@@ -214,6 +214,7 @@
   $('go-orient').addEventListener('click', openOrient);
   $('go-redo').addEventListener('click', openRedo);
   $('tt-refresh').addEventListener('click', openTimetable);
+  $('go-sell').addEventListener('click', () => { if (window.VungSeller) { window.VungSeller.render($('seller-body'), { guardian: async () => true }); show('seller'); } });
   $('go-advice').addEventListener('click', () => show('advice'));
   $('go-buy').addEventListener('click', openCourses);
   $('go-buy-now').addEventListener('click', () => openBuy());

@@ -448,7 +448,7 @@ function updateScore(lesson, attempt) {
 }
 
 function showOnly(id) {
-  for (const sec of ['launch', 'subjects', 'home', 'lesson', 'exam', 'games', 'game', 'national', 'aiwork', 'giasu', 'tuduy', 'examprep', 'thpt', 'purchase', 'review', 'report', 'parent-view', 'empty']) {
+  for (const sec of ['launch', 'subjects', 'home', 'lesson', 'exam', 'games', 'game', 'national', 'aiwork', 'giasu', 'tuduy', 'examprep', 'thpt', 'purchase', 'review', 'report', 'parent-view', 'seller', 'empty']) {
     document.getElementById(sec).hidden = sec !== id;
   }
 }
@@ -1270,6 +1270,17 @@ async function init() {
       });
       document.getElementById('btn-parent-back').addEventListener('click', () => showLaunch());
     }
+    // Bán hàng: đăng ký cần phụ huynh xác nhận bằng mã PIN phụ huynh (bắt buộc đã đặt PIN).
+    const openSeller = document.getElementById('open-seller');
+    if (window.vungBai.sellerRegister && window.VungSeller) {
+      const guardian = async () => {
+        const ls = window.localStorage;
+        if (!window.VungPin || !window.VungPin.isSet(ls)) { alert('Hãy nhờ phụ huynh đặt mã PIN ở mục "Báo cáo cho phụ huynh" trước, rồi quay lại đăng ký bán hàng.'); return false; }
+        return window.VungPinUI ? window.VungPinUI.ensureUnlocked() : false;
+      };
+      openSeller.addEventListener('click', () => { window.VungSeller.render(document.getElementById('seller-body'), { guardian }); showOnly('seller'); });
+      document.getElementById('btn-seller-back').addEventListener('click', () => showLaunch());
+    } else openSeller.hidden = true;
     document.getElementById('btn-review-back').addEventListener('click', backProg);
     document.getElementById('btn-report-back').addEventListener('click', backProg);
     document.getElementById('open-purchase').addEventListener('click', () => showPurchase());
