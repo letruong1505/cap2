@@ -513,6 +513,17 @@
     const dg = S0.weekDigest(cur, prev, subjName, opts);
     const box = h('div', { class: 'goal-box week-digest' }, h('h2', {}, 'Tóm tắt ' + dg.title.toLowerCase()));
     const ul = h('ul', { class: 'report-list' }); dg.lines.forEach((l) => ul.append(h('li', {}, l))); box.append(ul);
+    if (dg.rows.length) {
+      const tb = h('table', { class: 'report-table' }, h('tr', {}, h('th', {}, 'Môn'), h('th', {}, 'Câu'), h('th', {}, '% đúng'), h('th', {}, 'So tuần trước'), h('th', {}, 'Nhận xét')));
+      dg.rows.forEach((x) => tb.append(h('tr', {}, h('td', {}, x.name), h('td', {}, String(x.total)), h('td', {}, x.pct + '%'), h('td', {}, x.delta == null ? '–' : (x.delta > 0 ? '+' : '') + x.delta + '%'), h('td', {}, x.note))));
+      box.append(tb);
+    }
+    const tr = S0.weekTrend(((opts && opts.hist) || []).concat([cur])).filter(Boolean);
+    if (tr.length > 1 && tr.some((x) => x.pct != null)) {
+      const bars = h('div', { class: 'week-trend', role: 'img', 'aria-label': 'Tỉ lệ đúng các tuần gần đây' });
+      tr.forEach((x) => bars.append(h('div', { class: 'wt-col' }, h('div', { class: 'wt-bar', style: 'height:' + (x.pct == null ? 2 : Math.max(4, x.pct)) + 'px' }), h('div', { class: 'meta' }, x.pct == null ? '–' : x.pct + '%'), h('div', { class: 'meta' }, x.label))));
+      box.append(h('h3', {}, 'Xu hướng ' + tr.length + ' tuần gần nhất'), bars);
+    }
     const msg = h('span', { class: 'meta', role: 'status' });
     const btn = h('button', { type: 'button' }, 'Sao chép tin nhắn gửi Zalo');
     btn.addEventListener('click', async () => {
@@ -562,7 +573,8 @@
     if (prevR) {
       const st = P.rewardState(data, now);
       const rw = st.on && view.period === 'week' ? { count: st.count, need: st.days, text: st.text, pending: st.pending } : null;
-      const db = digestBox(r, prevR, { ongoing: rg.to >= today, reward: rw }); if (db) body.append(db);
+      const hist = [3, 2, 1].map((k) => P.report(data, { from: rg.from - 7 * k * 86400000, to: rg.to - 7 * k * 86400000, subject: view.subject, grade }, now));
+      const db = digestBox(r, prevR, { ongoing: rg.to >= today, reward: rw, hist }); if (db) body.append(db);
     }
     body.append(h('div', { class: 'goal-box' }, h('h2', {}, 'Chất lượng làm bài'), qualityBar(r.correct, r.total, true)));
     const ub = usageBox(r); if (ub) body.append(ub);
@@ -632,7 +644,7 @@
     body.append(msg);
     const now = Date.now(); const today = new Date(now).setHours(0, 0, 0, 0);
     const rg = rangeOf(pvView.period, now, pvView.from, pvView.to);
-    window.vungBai.progressView({ code: saved.code, phone: saved.phone, from: S.isoOf(isWeekKind(pvView.period) ? rg.from - 7 * 86400000 : rg.from), to: S.isoOf(rg.to), grade: pvView.grade }).then((res) => {
+    window.vungBai.progressView({ code: saved.code, phone: saved.phone, from: S.isoOf(isWeekKind(pvView.period) ? rg.from - 21 * 86400000 : rg.from), to: S.isoOf(rg.to), grade: pvView.grade }).then((res) => {
       if (!res.ok) {
         if (res.offline) { msg.textContent = 'Không có mạng. Vui lòng thử lại.'; body.append(h('button', { type: 'button' }, 'Thử lại')); body.lastChild.addEventListener('click', () => renderParentView(body)); return; }
         pvSave(null); renderParentView(body, res.error || 'Không xem được.'); return;
@@ -673,7 +685,8 @@
           const prevR = S.buildReport(d.rows, { from: rg.from - 7 * 86400000, to: rg.to - 7 * 86400000, subject: pvView.subject, grade: pvView.grade }, d.goals);
           const rw0 = (d.rewards || (d.reward && d.reward.on ? [d.reward] : [])).filter((x) => x.on)[0];
           const rwArg = rw0 && pvView.period === 'week' ? { count: rw0.count, need: rw0.need, text: rw0.text, pending: rw0.pending } : null;
-          const db = digestBox(r, prevR, { ongoing: rg.to >= today, reward: rwArg }); if (db) body.append(db);
+          const hist = [3, 2, 1].map((k) => S.buildReport(d.rows, { from: rg.from - 7 * k * 86400000, to: rg.to - 7 * k * 86400000, subject: pvView.subject, grade: pvView.grade }, d.goals));
+          const db = digestBox(r, prevR, { ongoing: rg.to >= today, reward: rwArg, hist }); if (db) body.append(db);
         }
         /* Phần thưởng: mỗi bé (mỗi khóa/máy) một khối riêng; chọn khóa học ở trên thì chỉ hiện bé thuộc khóa đó. */
         const rws = (d.rewards || (d.reward && d.reward.on ? [d.reward] : [])).filter((x) => x.on && (!pvView.grade || !x.grades || !x.grades.length || x.grades.includes(pvView.grade)));

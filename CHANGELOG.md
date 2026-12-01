@@ -1,8 +1,10 @@
 ## Bản mới
-- Báo cáo học tập (máy con và app Phụ huynh): mặc định xem theo tuần Chủ nhật – thứ Bảy, thêm "Tóm tắt tuần" (số ngày học, số câu, % đúng so với tuần trước, môn tốt nhất / cần củng cố, bài nên làm lại, phần thưởng), có mục "Tuần trước" và nút sao chép tin nhắn gửi Zalo
+- Báo cáo tuần (máy con và app Phụ huynh): thêm bảng từng môn (số câu, % đúng, chênh so với tuần trước, nhận xét), biểu đồ 4 tuần gần nhất; tin nhắn gửi Zalo có thêm phần "Theo môn"
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Báo cáo học tập (máy con và app Phụ huynh): mặc định xem theo tuần Chủ nhật – thứ Bảy, thêm "Tóm tắt tuần" (số ngày học, số câu, % đúng so với tuần trước, môn tốt nhất / cần củng cố, bài nên làm lại, phần thưởng), có mục "Tuần trước" và nút sao chép tin nhắn gửi Zalo
+- Android: bản này yêu cầu cài apk mới
 - Dùng thử: banner nhắc kèm kết quả học của con và nút mua; hết 3 ngày được giảm 25% trong 48 giờ khi mua khóa (tự áp dụng, không cần nhập mã)
 - Phần thưởng tuần: tính từ Chủ nhật đến thứ Bảy; đủ số ngày thì thông báo thưởng ngay trong ngày thứ Bảy
 - Android: bản này yêu cầu cài apk mới
