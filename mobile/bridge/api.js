@@ -19,11 +19,11 @@
         .then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (data) {
             if (r.ok) return { ok: true, data: data };
-            if (r.status >= 500) return { ok: false, offline: true };
+            if (r.status >= 500) return { ok: false, offline: true, detail: 'máy chủ lỗi ' + r.status + (data && data.error ? ': ' + String(data.error).slice(0, 80) : '') };
             return { ok: false, error: data.error || 'Không xử lý được yêu cầu.' };
           });
         })
-        .catch(function () { return { ok: false, offline: true }; })
+        .catch(function (e) { return { ok: false, offline: true, detail: e && e.name === 'AbortError' ? 'hết thời gian chờ' : 'không kết nối được (' + String((e && e.message) || 'lỗi mạng').slice(0, 60) + ')' }; })
         .then(function (res) { if (timer) clearTimeout(timer); return res; });
     }
     var s = function (v) { return String(v == null ? '' : v); };

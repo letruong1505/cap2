@@ -92,8 +92,8 @@ test('gọi máy chủ: lỗi 4xx trả thông báo, 5xx và lỗi mạng trả 
   const mk = (fetchFn, base = 'https://x.test') => MApi.makeClient({ baseUrl: () => base, fetchFn, machineId: () => 'AAAA-BBBB-CCCC' });
   const reply = (status, data) => async () => ({ status, ok: status < 400, json: async () => data });
   assert.deepStrictEqual(await mk(reply(400, { error: 'Sai' })).createOrder({}), { ok: false, error: 'Sai' });
-  assert.deepStrictEqual(await mk(reply(500, {})).createOrder({}), { ok: false, offline: true });
-  assert.deepStrictEqual(await mk(async () => { throw new Error('net'); }).orderStatus('ABCDEF'), { ok: false, offline: true });
+  assert.deepStrictEqual(await mk(reply(500, {})).createOrder({}), { ok: false, offline: true, detail: 'máy chủ lỗi 500' });
+  assert.deepStrictEqual(await mk(async () => { throw new Error('net'); }).orderStatus('ABCDEF'), { ok: false, offline: true, detail: 'không kết nối được (net)' });
   assert.deepStrictEqual(await mk(reply(200, {}), '').createOrder({}), { ok: false, offline: true });
 });
 

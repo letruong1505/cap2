@@ -23,8 +23,8 @@ test('gửi đơn: thêm mã máy từ tiến trình chính, bỏ trường lạ
 test('lỗi 4xx trả thông báo, lỗi 5xx và lỗi mạng trả offline', async () => {
   const mk = (fetchFn) => makeClient({ baseUrl: () => 'https://x.test', machineId: () => 'AAAA-BBBB-CCCC', fetchFn });
   assert.deepStrictEqual(await mk(reply(400, { error: 'Sai' })).createOrder({}), { ok: false, error: 'Sai' });
-  assert.deepStrictEqual(await mk(reply(500, {})).createOrder({}), { ok: false, offline: true });
-  assert.deepStrictEqual(await mk(async () => { throw new Error('net'); }).orderStatus('ABCDEF'), { ok: false, offline: true });
+  assert.deepStrictEqual(await mk(reply(500, {})).createOrder({}), { ok: false, offline: true, detail: 'máy chủ lỗi 500' });
+  assert.deepStrictEqual(await mk(async () => { throw new Error('net'); }).orderStatus('ABCDEF'), { ok: false, offline: true, detail: 'không kết nối được (net)' });
 });
 
 test('tín hiệu: gửi mã máy, mã đơn và số bản, bỏ trường lạ', async () => {
