@@ -46,8 +46,58 @@
       correct: right.length, total: right.length + wrong.length,
       seconds: (Date.now() - (attempt.started || Date.now())) / 1000,
     }), wrong, right);
+    const gained = updateBadges(data);
     P.save(store(), data);
+    if (gained.length) toastBadge(gained);
     if (window.VungProgressSync) window.VungProgressSync.schedule();
+  }
+
+  /* Huy hiệu "Học đều": tính lại sau mỗi lần làm bài (chỉ lần làm đầu mỗi bài được tính). Trả về các cấp vừa nhận. */
+  function updateBadges(data) {
+    const B = window.VungBadges; if (!B) return [];
+    let tt = null; try { tt = window.VungTimetable ? window.VungTimetable.load(store()) : null; } catch (e) { tt = null; }
+    return B.update(data, { now: Date.now(), timetable: tt }).gained;
+  }
+  function toastBadge(gained) {
+    const B = window.VungBadges; if (!B || !document.body) return;
+    const t = B.TIERS[gained[gained.length - 1]];
+    const el = h('div', { class: 'badge-toast', role: 'status' }, `Chúc mừng! Con nhận huy hiệu Học đều – ${t.name}`);
+    document.body.append(el);
+    setTimeout(() => { try { el.remove(); } catch (e) { /* bỏ qua */ } }, 6000);
+  }
+
+  const TIER_COLOR = ['#b87333', '#aab4c0', '#e0b13a', '#5fd0ea'];
+  function medal(tier, size) {
+    const NS = 'http://www.w3.org/2000/svg'; const s = size || 64;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', String(s)); svg.setAttribute('height', String(s)); svg.setAttribute('viewBox', '0 0 64 64'); svg.setAttribute('aria-hidden', 'true');
+    const color = tier >= 0 ? TIER_COLOR[tier] : '#d5dbe3';
+    const add = (tag, attrs) => { const e = document.createElementNS(NS, tag); Object.keys(attrs).forEach((k) => e.setAttribute(k, attrs[k])); svg.append(e); return e; };
+    add('path', { d: 'M20 4h10l4 18H24z', fill: tier >= 0 ? '#2a6db5' : '#c3cbd6' });
+    add('path', { d: 'M44 4H34l-4 18h10z', fill: tier >= 0 ? '#15324e' : '#b3bcc8' });
+    add('circle', { cx: '32', cy: '40', r: '19', fill: color, stroke: tier >= 0 ? '#15324e' : '#b3bcc8', 'stroke-width': '2' });
+    add('circle', { cx: '32', cy: '40', r: '14', fill: 'none', stroke: 'rgba(255,255,255,.7)', 'stroke-width': '2' });
+    if (tier === 3) add('path', { d: 'M32 30l8 8-8 12-8-12z', fill: '#ffffff', stroke: '#15324e', 'stroke-width': '1.6', 'stroke-linejoin': 'round' });
+    else add('path', { d: 'M24 41l6 6 11-12', fill: 'none', stroke: tier >= 0 ? '#15324e' : '#f4f6f9', 'stroke-width': '4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    return svg;
+  }
+  /* Khung huy hiệu: state = { items: [...] } (đã tính trên máy con, phụ huynh nhận qua máy chủ). */
+  function badgeBox(state, who) {
+    const B = window.VungBadges; if (!B || !state || !(state.items || []).length) return null;
+    const box = h('div', { class: 'goal-box badge-box' }, h('h2', {}, 'Huy hiệu' + (who ? ' · ' + who : '')));
+    state.items.forEach((it) => {
+      const d = B.describe(it);
+      const info = h('div', { class: 'badge-info' }, h('b', {}, `${d.name} – ${d.tierName}`));
+      info.append(h('div', { class: 'meta' }, d.tier >= 0 ? `Chuỗi dài nhất: ${d.best} ngày học · đang giữ ${d.current} ngày` : `Đang giữ chuỗi ${d.current} ngày`));
+      if (d.next) info.append(h('div', { class: 'meta' }, `Cấp ${d.next.name} (${d.next.unit}): đủ ${d.next.days} ngày học liên tiếp, còn ${Math.max(0, d.next.days - d.current)} ngày.`));
+      else info.append(h('div', { class: 'meta' }, 'Đã đạt cấp cao nhất. Giữ vững nhé!'));
+      info.append(h('div', { class: 'meta' }, `Ngày đạt: làm từ ${B.MIN_Q} câu trở lên, bài làm lần đầu đúng từ ${B.PASS_PCT}%.`));
+      const row = h('div', { class: 'badge-row' }, medal(d.tier, 64), info);
+      const tiers = h('div', { class: 'badge-tiers' });
+      B.TIERS.forEach((t, i) => { const c = h('span', { class: 'badge-tier' + (i <= d.tier ? ' on' : ''), title: `${t.name}: ${d.th[i]} ngày` }, medal(i <= d.tier ? i : -1, 28), h('span', {}, t.name)); tiers.append(c); });
+      box.append(row, tiers);
+    });
+    return box;
   }
 
   const DOW = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
@@ -570,6 +620,7 @@
     body.append(ctl);
     body.append(h('p', { class: 'meta' }, `${fmtFull(r.from)} → ${fmtFull(r.to)}${view.subject ? ' · ' + subjName(view.subject) : ''}`));
 
+    { const bb = badgeBox(data.badges); if (bb) body.append(bb); }
     if (prevR) {
       const st = P.rewardState(data, now);
       const rw = st.on && view.period === 'week' ? { count: st.count, need: st.days, text: st.text, pending: st.pending } : null;
@@ -681,6 +732,7 @@
         const r = S.buildReport(d.rows, { from: rg.from, to: rg.to, subject: pvView.subject, grade: pvView.grade }, d.goals);
         body.append(h('p', { class: 'meta' }, `${fmtFull(r.from)} → ${fmtFull(r.to)}`));
         attachUsage(r, d.usage || []);
+        (d.badges || []).forEach((b) => { const bb = badgeBox(b.state, (d.badges.length > 1 && b.label) || ''); if (bb) body.append(bb); });
         if (isWeekKind(pvView.period)) {
           const prevR = S.buildReport(d.rows, { from: rg.from - 7 * 86400000, to: rg.to - 7 * 86400000, subject: pvView.subject, grade: pvView.grade }, d.goals);
           const rw0 = (d.rewards || (d.reward && d.reward.on ? [d.reward] : [])).filter((x) => x.on)[0];
@@ -761,8 +813,19 @@
     renderGoals(document.getElementById('goal-box-grade'), g || 0);
     renderRedo(document.getElementById('redo-box-grade'), g || 0);
     if (g) set('open-review-grade', `Sổ câu sai lớp ${g}`, dueCount(g));
+    ensureBadges();
     checkReward();
   }
 
-  window.VungProgressUI = { scope: 0, renderGoals, record, renderReview, renderReport, renderParentView, refreshBadge, dueCount, checkReward };
+  /* Cấp ngược huy hiệu cho dữ liệu cũ và cập nhật chuỗi khi sang ngày mới (không cần làm bài). */
+  function ensureBadges() {
+    if (!P || !window.VungBadges || window.VungProgressUI.parentOnly) return;
+    const data = P.load(store());
+    const before = JSON.stringify([data.badges, data.badgeDays]);
+    const gained = updateBadges(data);
+    if (JSON.stringify([data.badges, data.badgeDays]) !== before) { P.save(store(), data); if (window.VungProgressSync) window.VungProgressSync.schedule(); }
+    if (gained.length) toastBadge(gained);
+  }
+
+  window.VungProgressUI = { scope: 0, renderGoals, record, badgeBox, renderReview, renderReport, renderParentView, refreshBadge, dueCount, checkReward };
 })();

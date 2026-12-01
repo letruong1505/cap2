@@ -1,9 +1,11 @@
 ## Bản mới
-- Máy chưa kích hoạt: màn chính có thông báo "Dùng thử miễn phí 3 ngày", bấm vào mở sẵn ô nhập họ tên và số điện thoại (trước đây nút nằm trong mục Bản quyền, khó thấy)
-- Dùng thử: khi không bật được, app báo rõ nguyên nhân (máy chủ lỗi hay chưa kết nối được) thay vì chỉ nhắc kiểm tra mạng
+- Huy hiệu "Học đều" cho con (máy con và app Phụ huynh đều xem được): chỉ tính lần làm đầu của mỗi bài, ngày đạt khi làm từ 10 câu và đúng từ 75%; chuỗi ngày học theo thời khóa biểu (mặc định thứ Hai – thứ Sáu) lên cấp Đồng (1 ngày), Bạc (1 tuần), Vàng (4 tuần), Kim cương (12 tuần)
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Máy chưa kích hoạt: màn chính có thông báo "Dùng thử miễn phí 3 ngày", bấm vào mở sẵn ô nhập họ tên và số điện thoại (trước đây nút nằm trong mục Bản quyền, khó thấy)
+- Dùng thử: khi không bật được, app báo rõ nguyên nhân (máy chủ lỗi hay chưa kết nối được) thay vì chỉ nhắc kiểm tra mạng
+- Android: bản này yêu cầu cài apk mới
 - App Phụ huynh (Android và Windows): thông báo nhắc xem báo cáo tuần vào tối thứ Bảy (mặc định 20:00, chọn 18–21 giờ, tắt được ở mục "Xem con học"); chạm vào thông báo mở thẳng báo cáo tuần
 - Android: bản này yêu cầu cài apk mới
 - Android: thêm dùng thử 3 ngày toàn bộ nội dung (nhập họ tên + số điện thoại ở màn hình Bản quyền); hết hạn hoặc bị thu hồi thì nội dung đã tải tự xóa khỏi điện thoại; có banner nhắc và ưu đãi 25% trong 48 giờ sau dùng thử như trên máy tính

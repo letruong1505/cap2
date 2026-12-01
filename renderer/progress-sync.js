@@ -203,6 +203,11 @@
         const g = await bridge().progressSettings({ code, reward: rs });
         if (g.ok) { st.reward = rs; writeState(st); }
       }
+      // Huy hiệu đã tính trên máy con: gửi lên để phụ huynh xem.
+      if (window.VungBadges && data.badges) {
+        const bs = JSON.stringify(window.VungBadges.slim(data.badges));
+        if (st.badges !== bs) { const g = await bridge().progressSettings({ code, badges: JSON.parse(bs) }); if (g.ok) { st.badges = bs; writeState(st); } }
+      }
       // Thời khóa biểu của con: gửi lên để phụ huynh xem và nhắc học trên điện thoại của mình.
       if (window.VungTimetable) {
         const tt = window.VungTimetable.load(store());
