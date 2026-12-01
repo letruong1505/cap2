@@ -1,9 +1,11 @@
 ## Bản mới
-- Android: sửa lỗi dùng thử báo không kết nối được máy chủ dù mạng bình thường (cần cập nhật máy chủ)
-- Số phiên bản trên điện thoại xếp dọc sát mép phải, không còn bị nút điều hướng che
+- Bán hàng cùng Nam Linh: học sinh (được phụ huynh xác nhận) đăng ký bán hàng, nhận mã giảm giá riêng giảm 15% cho khách và hoa hồng 20% trên giá khách trả, chốt cuối tháng; xem mã, doanh số và hoa hồng ngay trong app học sinh và app Phụ huynh (Windows, Android)
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Android: sửa lỗi dùng thử báo không kết nối được máy chủ dù mạng bình thường (cần cập nhật máy chủ)
+- Số phiên bản trên điện thoại xếp dọc sát mép phải, không còn bị nút điều hướng che
+- Android: bản này yêu cầu cài apk mới
 - Huy hiệu "Học đều" cho con (máy con và app Phụ huynh đều xem được): chỉ tính lần làm đầu của mỗi bài, ngày đạt khi làm từ 10 câu và đúng từ 75%; chuỗi ngày học theo thời khóa biểu (mặc định thứ Hai – thứ Sáu) lên cấp Đồng (1 ngày), Bạc (1 tuần), Vàng (4 tuần), Kim cương (12 tuần)
 - Android: bản này yêu cầu cài apk mới
 - Máy chưa kích hoạt: màn chính có thông báo "Dùng thử miễn phí 3 ngày", bấm vào mở sẵn ô nhập họ tên và số điện thoại (trước đây nút nằm trong mục Bản quyền, khó thấy)

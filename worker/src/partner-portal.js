@@ -1,6 +1,7 @@
 // Cổng đối tác (chỉ xem): đối tác mở liên kết riêng để xem số khóa/máy đang hoạt động trong kỳ, phục vụ đối soát hoa hồng.
 // Liên kết dùng mã truy cập tính từ ADMIN_TOKEN (+ PARTNER_SALT nếu có) và tên đối tác nên không cần bảng dữ liệu mới.
 import { listOrders } from './orders.js';
+import { SELLER_GROUP } from './seller.js';
 
 // Quy định hoa hồng: 25% trên số tiền khách thực trả cho từng khóa; tổng hoa hồng trong kỳ vượt 5 triệu thì khấu trừ 10% trên toàn bộ số đó (thuế).
 export const COMMISSION_PERCENT = 25;
@@ -29,7 +30,7 @@ function same(a, b) {
 // Danh sách liên kết để quản trị gửi cho từng đối tác.
 export async function partnerLinks(db, env) {
   if (!env.ADMIN_TOKEN) return [];
-  const names = (await db.prepare('SELECT DISTINCT partner FROM partner_codes ORDER BY partner').all()).results.map((r) => r.partner);
+  const names = (await db.prepare('SELECT DISTINCT partner FROM partner_codes WHERE partner != ?1 ORDER BY partner').bind(SELLER_GROUP).all()).results.map((r) => r.partner);
   const out = [];
   for (const partner of names) out.push({ partner, token: await partnerToken(env, partner) });
   return out;
@@ -37,7 +38,7 @@ export async function partnerLinks(db, env) {
 
 export async function partnerByToken(db, env, token) {
   if (!env.ADMIN_TOKEN || typeof token !== 'string' || token.length < 20 || token.length > 64) return null;
-  const names = (await db.prepare('SELECT DISTINCT partner FROM partner_codes').all()).results.map((r) => r.partner);
+  const names = (await db.prepare('SELECT DISTINCT partner FROM partner_codes WHERE partner != ?1').bind(SELLER_GROUP).all()).results.map((r) => r.partner);
   let found = null;
   for (const n of names) if (same(await partnerToken(env, n), token)) found = n;
   return found;

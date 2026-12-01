@@ -6,6 +6,7 @@ import { importLegacy } from './legacy.js';
 import { registerLegacy } from './register.js';
 import { progressSettings, progressPush, progressView } from './progress.js';
 import { receiptPage } from './receipt.js';
+import { registerSeller, sellerSummary, adminSellers, markPayout } from './seller.js';
 import { partnerLinks, partnerByToken, partnerSummary, partnerPage } from './partner-portal.js';
 import { packKeys, packIndex, packFile } from './pack.js';
 
@@ -111,6 +112,8 @@ async function route(req, env, now) {
       return json(o ? { eligible: true, percent: o.percent, until: o.until, hoursLeft: o.hoursLeft } : { eligible: false });
     }
     if (req.method === 'POST' && path === '/api/trial') return json(await createTrial(db, env, catalog, await body(req), now), 201);
+    if (req.method === 'POST' && path === '/api/seller/register') return json(await registerSeller(db, await body(req), now), 201);
+    if (req.method === 'POST' && path === '/api/seller/summary') return json(await sellerSummary(db, catalog, await body(req), now));
     if (req.method === 'POST' && path === '/api/register-legacy') return json(await registerLegacy(db, env, catalog, await body(req), now), 201);
     if (req.method === 'POST' && path === '/api/progress/settings') return json(await progressSettings(db, await body(req), now));
     if (req.method === 'POST' && path === '/api/progress/push') return json(await progressPush(db, await body(req), now));
@@ -151,6 +154,9 @@ async function route(req, env, now) {
       if (req.method === 'GET' && path === '/api/admin/orders') return json({ orders: await listOrders(db, { status: url.searchParams.get('status') || '', q: url.searchParams.get('q') || '', partner: url.searchParams.get('partner') || '', from: url.searchParams.get('from') || '', to: url.searchParams.get('to') || '' }, now), catalog: catalog.byId });
       if (req.method === 'POST' && path === '/api/admin/import-legacy') return json(await importLegacy(db, catalog, await body(req), now), 201);
       if (req.method === 'GET' && path === '/api/admin/transactions') return json({ transactions: await listUnmatched(db) });
+      if (req.method === 'GET' && path === '/api/admin/sellers') return json(await adminSellers(db, now, url.searchParams.get('month')));
+      m = /^\/api\/admin\/sellers\/([A-Za-z0-9-]{3,20})\/payout$/.exec(path);
+      if (req.method === 'POST' && m) return json(await markPayout(db, m[1], await body(req), now));
       if (req.method === 'GET' && path === '/api/admin/partner-links') return json({ links: await partnerLinks(db, env) });
       if (req.method === 'GET' && path === '/api/admin/partner-codes') return json({ partners: await listPartnerCodes(db), catalog: catalog.byId });
       if (req.method === 'POST' && path === '/api/admin/partner-codes') return json(await createPartnerCode(db, await body(req), now, catalog), 201);
@@ -171,7 +177,7 @@ async function route(req, env, now) {
       }
     }
     // Cho biết máy chủ đang chạy bản nào (mở trên trình duyệt để kiểm tra đã deploy chưa).
-    if (req.method === 'GET' && path === '/api/version') return json({ ok: true, features: ['timetable-pm', 'partner-portal'] });
+    if (req.method === 'GET' && path === '/api/version') return json({ ok: true, features: ['timetable-pm', 'partner-portal', 'seller'] });
     if (path === '/') return new Response('Nam Linh Educenter orders API', { status: 200 });
     return json({ error: 'Không tìm thấy.' }, 404);
   } catch (e) {
@@ -184,7 +190,7 @@ async function route(req, env, now) {
 // Ứng dụng Android chạy trong WebView ở địa chỉ https://localhost nên trình duyệt đòi CORS khi gọi sang máy chủ này.
 // Chỉ mở cho các địa chỉ của chính ứng dụng và chỉ cho các đường dẫn của phần mềm khách; trang quản trị và SePay không mở.
 export const APP_ORIGINS = ['https://localhost', 'http://localhost', 'capacitor://localhost'];
-const CLIENT_PATH = /^\/api\/(orders(\/[A-Za-z0-9]{6}\/status)?|trial(-offer)?|pin-reset|claim-device|family\/(create|sync)|register-legacy|ping|pack\/(keys|index|file\/(lop\d{1,2}|course-[a-z0-9-]{1,60})-[0-9a-f]{10}\.nlp)|progress\/(settings|push|view)|app\/(android\/(latest|ota\/\d{1,9})|parent\/latest))$/;
+const CLIENT_PATH = /^\/api\/(orders(\/[A-Za-z0-9]{6}\/status)?|trial(-offer)?|seller\/(register|summary)|pin-reset|claim-device|family\/(create|sync)|register-legacy|ping|pack\/(keys|index|file\/(lop\d{1,2}|course-[a-z0-9-]{1,60})-[0-9a-f]{10}\.nlp)|progress\/(settings|push|view)|app\/(android\/(latest|ota\/\d{1,9})|parent\/latest))$/;
 
 export async function handle(req, env, now = new Date()) {
   const origin = req.headers.get('origin');

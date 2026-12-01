@@ -61,6 +61,8 @@
       activateLicense: function (key) { return Promise.resolve(afterActivate(lic.activate(key))); },
       removeLicense: function () { lic.deactivate(); return Promise.resolve(lic.currentLicense()); },
       createOrder: function (order) { return client.createOrder(order); },
+      sellerRegister: function (x) { return client.sellerRegister(x); },
+      sellerSummary: function (x) { return client.sellerSummary(x); },
       trialOffer: function () { return client.trialOffer(); },
       // Dùng thử: nhận khóa có hạn từ máy chủ, kích hoạt luôn và tải nội dung (khớp license:trial trên Windows).
       startTrial: function (x) {

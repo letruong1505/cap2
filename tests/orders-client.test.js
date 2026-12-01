@@ -59,3 +59,22 @@ test('tiến độ cho phụ huynh: mã máy do tiến trình chính thêm, mã 
   assert.strictEqual(sent[1].body.days.length, 1);
   assert.strictEqual(sent[2].body.grade, 9);
 });
+
+test('người bán lẻ: gửi đăng ký kèm mã máy từ tiến trình chính, bỏ trường lạ; xem doanh số chỉ gửi mã và mã truy cập', async () => {
+  const MApi = require('../mobile/bridge/api.js');
+  const sent = [];
+  const fetchFn = async (url, opt) => { sent.push({ url, body: JSON.parse(opt.body) }); return { status: 200, ok: true, json: async () => ({}) }; };
+  const input = { name: 'An', guardian: 'Hoa', phone: '0912345678', bankName: 'VCB', bankAccount: '0123456789', bankHolder: 'HOA', guardianConfirmed: true, consent: true, terms: { version: 'BH', at: 't', x: 1 }, machineId: 'GIẢ', amount: 5 };
+  const win = makeClient({ baseUrl: () => 'https://x.test', machineId: () => 'AAAA-BBBB-CCCC', fetchFn });
+  const and = MApi.makeClient({ baseUrl: () => 'https://x.test', machineId: () => 'AAAA-BBBB-CCCC', fetchFn });
+  await win.sellerRegister(input); await and.sellerRegister(input);
+  await win.sellerSummary({ code: 'AN-SPA', token: 'tok', extra: 1 }); await and.sellerSummary({ code: 'AN-SPA', token: 'tok', extra: 1 });
+  assert.deepStrictEqual(sent[0], sent[1]);
+  assert.strictEqual(sent[0].url, 'https://x.test/api/seller/register');
+  assert.deepStrictEqual(sent[0].body, { name: 'An', guardian: 'Hoa', phone: '0912345678', bankName: 'VCB', bankAccount: '0123456789', bankHolder: 'HOA', guardianConfirmed: true, consent: true, terms: { version: 'BH', at: 't' }, machineId: 'AAAA-BBBB-CCCC' });
+  assert.deepStrictEqual(sent[2], sent[3]);
+  assert.deepStrictEqual(sent[2].body, { code: 'AN-SPA', token: 'tok' });
+  // Thiếu xác nhận của phụ huynh hoặc đồng ý điều khoản thì không gửi true
+  await win.sellerRegister({ ...input, guardianConfirmed: 'yes', consent: 1 });
+  assert.strictEqual(sent[4].body.guardianConfirmed, false); assert.strictEqual(sent[4].body.consent, false);
+});

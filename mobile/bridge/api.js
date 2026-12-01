@@ -38,6 +38,9 @@
       },
       // Dùng thử 3 ngày toàn bộ nội dung: họ tên + số điện thoại phụ huynh; máy chủ cấp khóa có hạn. Ưu đãi sau dùng thử xem theo mã máy.
       startTrial: function (x) { x = x || {}; return call('POST', '/api/trial', { name: s(x.name), phone: s(x.phone), machineId: machineId(), platform: PLATFORM }); },
+      // Người bán lẻ: đăng ký (phụ huynh xác nhận) và xem doanh số. Mã máy do ứng dụng tự thêm.
+      sellerRegister: function (x) { x = x || {}; var t = x.terms || {}; return call('POST', '/api/seller/register', { name: s(x.name), guardian: s(x.guardian), phone: s(x.phone), bankName: s(x.bankName), bankAccount: s(x.bankAccount), bankHolder: s(x.bankHolder), guardianConfirmed: x.guardianConfirmed === true, consent: x.consent === true, terms: { version: s(t.version), at: s(t.at) }, machineId: machineId() }); },
+      sellerSummary: function (x) { x = x || {}; return call('POST', '/api/seller/summary', { code: s(x.code), token: s(x.token) }); },
       trialOffer: function () { return call('GET', '/api/trial-offer?machine=' + encodeURIComponent(machineId())); },
       // Phụ huynh xin mã gia đình (app Phụ huynh); máy của con gọi familySync để nhận khóa các đơn phụ huynh mua cho gia đình.
       familyCreate: function (x) { x = x || {}; return call('POST', '/api/family/create', { phone: s(x.phone), machineId: machineId() }); },
