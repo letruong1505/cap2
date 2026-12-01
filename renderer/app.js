@@ -275,6 +275,12 @@ function renderTheory(lesson) {
       box.append(methodBlock(block));
     } else if (block.type === 'summary') {
       box.append(el('div', { class: 'g-summary' }, el('p', { class: 'g-sum-label' }, block.label || 'Tóm tắt'), el('p', { class: 'g-sum-text' }, richText(block.content))));
+    } else if (block.type === 'apply') {
+      // Ứng dụng thực tế: kiến thức bài này dùng vào việc gì ngoài đời.
+      box.append(el('section', { class: 'g-apply' },
+        el('p', { class: 'g-apply-label' }, block.title || 'Ứng dụng thực tế'),
+        el('p', { class: 'g-apply-text' }, richText(block.content)),
+        block.example ? el('p', { class: 'g-apply-ex' }, el('b', {}, 'Ví dụ: '), richText(block.example)) : ''));
     } else if (block.type === 'card') {
       box.append(grammarCard(block));
     } else {
