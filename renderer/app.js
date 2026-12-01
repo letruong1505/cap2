@@ -229,8 +229,8 @@ function grammarCard(c) {
   return card;
 }
 
-// Bản thử giao diện lý thuyết thoáng hơn: mới áp dụng cho Toán 8.
-function airyEligible(lesson) { return lesson.subject === 'toan' && Number(lesson.grade) === 8; }
+// Bản thử giao diện lý thuyết thoáng hơn: mới áp dụng cho các môn lớp 8.
+function airyEligible(lesson) { return Number(lesson.grade) === 8; }
 function airyPref() { try { return localStorage.getItem('nl-theory-ui') !== 'old'; } catch (e) { return true; } }
 function setAiryPref(on) { try { localStorage.setItem('nl-theory-ui', on ? 'new' : 'old'); } catch (e) { /* bỏ qua */ } }
 function airyTheory(lesson) { return airyEligible(lesson) && airyPref(); }
@@ -247,7 +247,7 @@ function renderTheory(lesson) {
   box.replaceChildren();
   const airy = airyTheory(lesson);
   box.classList.toggle('airy', airy);
-  // Toán 8: nút chuyển qua lại giữa giao diện mới (thoáng) và giao diện cũ.
+  // Lớp 8: nút chuyển qua lại giữa giao diện mới (thoáng) và giao diện cũ.
   const head = document.getElementById('theory-heading');
   let sw = document.getElementById('theory-ui-switch');
   if (airyEligible(lesson)) {

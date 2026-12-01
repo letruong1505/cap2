@@ -1,8 +1,10 @@
 ## Bản mới
-- Toán 8: giao diện phần Lý thuyết thoáng hơn (bản thử), có nút "Dùng giao diện cũ" để quay lại như trước
+- Giao diện phần Lý thuyết thoáng hơn (bản thử) cho tất cả các môn lớp 8; có nút "Dùng giao diện cũ" để quay lại như trước
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Toán 8: giao diện phần Lý thuyết thoáng hơn (bản thử), có nút "Dùng giao diện cũ" để quay lại như trước
+- Android: bản này yêu cầu cài apk mới
 - Bán hàng: nút "Đối soát chi tiết" nằm ngay cạnh nút "Sao chép lời mời gửi Zalo", luôn hiện; nếu máy chủ chưa cập nhật thì báo rõ thay vì ẩn nút
 - Android: bản này yêu cầu cài apk mới
 - Bán hàng: nút "Đối soát chi tiết" mở trang web xem từng khóa đã bán (mã đơn, giá niêm yết, khách trả, hoa hồng, tình trạng chi), lọc theo tháng; Windows mở bằng trình duyệt của máy
