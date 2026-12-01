@@ -124,7 +124,7 @@ export async function sellerSummary(db, catalog, input, now = new Date()) {
 }
 
 // --- Quản trị ---
-export async function adminSellers(db, now = new Date(), month) {
+export async function adminSellers(db, now = new Date(), month, origin = '') {
   const rows = (await db.prepare('SELECT s.*, p.active AS active FROM sellers s LEFT JOIN partner_codes p ON p.code = s.code ORDER BY s.created_at DESC LIMIT 1000').all()).results;
   const want = /^\d{4}-\d{2}$/.test(String(month || '')) ? month : '';
   const out = [];
@@ -132,7 +132,7 @@ export async function adminSellers(db, now = new Date(), month) {
     const months = await monthsOf(db, s.code, now);
     const m = want ? months.find((x) => x.month === want) || null : null;
     const owed = months.filter((x) => x.closed && !x.payout).reduce((a, x) => a + x.commission, 0);
-    out.push({ code: s.code, name: s.name, guardian: s.guardian, phone: s.phone, bank: { name: s.bank_name, account: s.bank_account, holder: s.bank_holder }, active: !!s.active, createdAt: s.created_at, termsVersion: s.terms_version, month: m, owed });
+    out.push({ code: s.code, name: s.name, guardian: s.guardian, phone: s.phone, bank: { name: s.bank_name, account: s.bank_account, holder: s.bank_holder }, active: !!s.active, createdAt: s.created_at, termsVersion: s.terms_version, month: m, owed, link: `${origin}/ban-hang#${s.code}.${s.token}` });
   }
   return { month: want, sellers: out };
 }

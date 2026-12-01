@@ -1,8 +1,9 @@
 ## Bản mới
-- Bán hàng: thêm liên kết xem doanh số và hoa hồng trên web trong màn Bán hàng (sao chép gửi cho phụ huynh), mở được trên mọi trình duyệt
-- Android: bản này yêu cầu cài apk mới
+- Quản trị: mỗi người bán có nút sao chép liên kết xem doanh số riêng (gửi lại khi phụ huynh làm mất)
 
 ## Các bản trước
+- Bán hàng: thêm liên kết xem doanh số và hoa hồng trên web trong màn Bán hàng (sao chép gửi cho phụ huynh), mở được trên mọi trình duyệt
+- Android: bản này yêu cầu cài apk mới
 - Bán hàng cùng Nam Linh: học sinh (được phụ huynh xác nhận) đăng ký bán hàng, nhận mã giảm giá riêng giảm 15% cho khách và hoa hồng 20% trên giá khách trả, chốt cuối tháng; xem mã, doanh số và hoa hồng ngay trong app học sinh và app Phụ huynh (Windows, Android)
 - Android: bản này yêu cầu cài apk mới
 - Android: sửa lỗi dùng thử báo không kết nối được máy chủ dù mạng bình thường (cần cập nhật máy chủ)

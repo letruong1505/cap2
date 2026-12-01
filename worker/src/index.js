@@ -159,7 +159,7 @@ async function route(req, env, now) {
       if (req.method === 'GET' && path === '/api/admin/orders') return json({ orders: await listOrders(db, { status: url.searchParams.get('status') || '', q: url.searchParams.get('q') || '', partner: url.searchParams.get('partner') || '', from: url.searchParams.get('from') || '', to: url.searchParams.get('to') || '' }, now), catalog: catalog.byId });
       if (req.method === 'POST' && path === '/api/admin/import-legacy') return json(await importLegacy(db, catalog, await body(req), now), 201);
       if (req.method === 'GET' && path === '/api/admin/transactions') return json({ transactions: await listUnmatched(db) });
-      if (req.method === 'GET' && path === '/api/admin/sellers') return json(await adminSellers(db, now, url.searchParams.get('month')));
+      if (req.method === 'GET' && path === '/api/admin/sellers') return json(await adminSellers(db, now, url.searchParams.get('month'), url.origin));
       m = /^\/api\/admin\/sellers\/([A-Za-z0-9-]{3,20})\/payout$/.exec(path);
       if (req.method === 'POST' && m) return json(await markPayout(db, m[1], await body(req), now));
       if (req.method === 'GET' && path === '/api/admin/partner-links') return json({ links: await partnerLinks(db, env) });

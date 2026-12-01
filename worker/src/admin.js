@@ -82,12 +82,12 @@ function loadSellers(){
     var box=document.getElementById('sellers');box.replaceChildren();
     if(!d.sellers.length){box.append(el('p',{},'Chưa có người bán.'));return}
     var money=function(n){return Number(n||0).toLocaleString('vi-VN')+' đ'};
-    var tb=el('table',{},el('tr',{},el('th',{},'Mã'),el('th',{},'Học sinh / phụ huynh'),el('th',{},'Điện thoại'),el('th',{},'Tài khoản nhận'),el('th',{},'Tháng '+d.month),el('th',{},'Còn nợ (các tháng đã chốt)'),el('th',{},'')));
+    var tb=el('table',{},el('tr',{},el('th',{},'Mã'),el('th',{},'Học sinh / phụ huynh'),el('th',{},'Điện thoại'),el('th',{},'Tài khoản nhận'),el('th',{},'Tháng '+d.month),el('th',{},'Còn nợ (các tháng đã chốt)'),el('th',{},'Liên kết xem'),el('th',{},'')));
     d.sellers.forEach(function(s){
       var m=s.month;var paid=m&&m.payout;
       var act=el('td',{});
       if(m&&m.closed&&!paid&&m.commission>0)act.append(el('button',{class:'sm',onclick:function(){var note=prompt('Ghi chú chuyển khoản (tùy chọn):','');if(note===null)return;api('POST','/api/admin/sellers/'+encodeURIComponent(s.code)+'/payout',{month:d.month,note:note}).then(loadSellers).catch(function(e){msg.textContent=e.message})}},'Đã chi'));
-      tb.append(el('tr',{},el('td',{},el('code',{},s.code),s.active?'':' (đã tắt)'),el('td',{},s.name+' / '+s.guardian),el('td',{},s.phone),el('td',{},s.bank.name+' · '+s.bank.account+' · '+s.bank.holder),el('td',{},m?(m.items+' khóa · khách trả '+money(m.paid)+' · hoa hồng '+money(m.commission)+(paid?' · đã chi '+paid.paidAt.slice(0,10):(m.closed?'':' · chưa chốt'))):'Không có'),el('td',{},money(s.owed)),act));
+      tb.append(el('tr',{},el('td',{},el('code',{},s.code),s.active?'':' (đã tắt)'),el('td',{},s.name+' / '+s.guardian),el('td',{},s.phone),el('td',{},s.bank.name+' · '+s.bank.account+' · '+s.bank.holder),el('td',{},m?(m.items+' khóa · khách trả '+money(m.paid)+' · hoa hồng '+money(m.commission)+(paid?' · đã chi '+paid.paidAt.slice(0,10):(m.closed?'':' · chưa chốt'))):'Không có'),el('td',{},money(s.owed)),el('td',{},el('button',{class:'sm',onclick:function(){(navigator.clipboard?navigator.clipboard.writeText(s.link):Promise.reject()).then(function(){msg.textContent='Đã sao chép liên kết của '+s.code}).catch(function(){prompt('Sao chép liên kết:',s.link)})}},'Sao chép')),act));
     });
     box.append(tb);
   }).catch(function(e){msg.textContent=e.message});
