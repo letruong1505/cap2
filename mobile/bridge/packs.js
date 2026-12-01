@@ -129,7 +129,38 @@
       }).then(function (b) { if (b.byteLength > MAX_PACK_BYTES) throw new Error('gói quá lớn'); return new Uint8Array(b); });
     }
 
-    function run() {
+    // Xóa nội dung đã tải mà bản quyền không còn mở (hết hạn, thu hồi, hoặc lớp/khóa bị thu hồi riêng): xóa gói và khóa giải mã đã nhớ.
+    // Chỉ xóa khi trạng thái chắc chắn: ok (bỏ phần không còn quyền), expired, revoked. Chưa có khóa, đồng hồ lùi, khóa lỗi... thì giữ nguyên
+    // để lỗi tạm thời không buộc khách tải lại. Không cần mạng (khớp pack-store.prune trên Windows). Trả về danh sách đã xóa.
+    function prune() {
+      if (!o.lic || typeof o.lic.currentLicense !== 'function') return Promise.resolve([]);
+      var l; try { l = o.lic.currentLicense(); } catch (e) { return Promise.resolve([]); }
+      if (!l || ['ok', 'expired', 'revoked'].indexOf(l.status) < 0) return Promise.resolve([]);
+      var okGrade = function (g) { return l.status === 'ok' && (l.grades === 'all' || (Array.isArray(l.grades) && l.grades.indexOf(Number(g)) >= 0)); };
+      var okCourse = function (c) { return l.status === 'ok' && (typeof o.lic.hasCourse === 'function' ? o.lic.hasCourse(l, c) : Array.isArray(l.courses) && l.courses.indexOf(c) >= 0); };
+      return store.get('state').then(function (st) {
+        st = st || {}; st.grades = st.grades || {}; st.courses = st.courses || {};
+        var drop = [];
+        ['grades', 'courses'].forEach(function (kind) {
+          Object.keys(st[kind]).forEach(function (id) { if (!(kind === 'grades' ? okGrade(id) : okCourse(id))) drop.push({ kind: kind, id: id }); });
+        });
+        if (!drop.length) return [];
+        return Promise.all(drop.map(function (d) {
+          var ck = (d.kind === 'grades' ? 'g' : 'c:') + d.id;
+          delete st[d.kind][d.id]; delete cache[ck];
+          return store.remove('data:' + ck).catch(function () {});
+        })).then(function () { return store.set('state', st); }).then(function () {
+          have = Object.keys(st.grades).map(Number).sort(function (a, b) { return a - b; });
+          haveCourses = Object.keys(st.courses).sort();
+          setStatus({});
+          return drop.map(function (d) { return (d.kind === 'grades' ? 'lop:' : 'khoa:') + d.id; });
+        });
+      }).catch(function () { return []; });
+    }
+
+    function run() { return prune().then(runMain); }
+
+    function runMain() {
       var keys = o.lic.rawKeys();
       if (!keys.length) { setStatus({ state: 'idle', error: '' }); return Promise.resolve({ ok: true, downloaded: 0 }); }
       var base = String(o.baseUrl() || '').replace(/\/+$/, '');
@@ -209,7 +240,7 @@
       (setIntervalFn || setInterval)(function () { sync(); }, 6 * 60 * 60 * 1000);
     }
 
-    return { read: read, readCourse: readCourse, sync: sync, start: start, enabled: enabled, status: function () { return loaded.then(function () { return JSON.parse(JSON.stringify(Object.assign({}, status, { enabled: enabled, grades: have.slice(), courses: haveCourses.slice() }))); }); } };
+    return { read: read, readCourse: readCourse, sync: sync, prune: function () { return loaded.then(prune); }, start: start, enabled: enabled, status: function () { return loaded.then(function () { return JSON.parse(JSON.stringify(Object.assign({}, status, { enabled: enabled, grades: have.slice(), courses: haveCourses.slice() }))); }); } };
   }
 
   return { create: create, idbStore: idbStore, gunzipBrowser: gunzipBrowser };

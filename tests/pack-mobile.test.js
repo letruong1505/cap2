@@ -161,3 +161,29 @@ test('điện thoại: gói khóa Kỹ năng tải về, chỉ trả cho khóa �
   const old = mk(false); old.license.activate(issue(old.api.machineId, ['gia-su-ai']));
   assert.deepEqual(await old.api.courseContent('gia-su-ai'), { ok: true, files: {} });
 });
+
+test('điện thoại: hết hạn hoặc thu hồi thì xóa nội dung đã tải; chưa có khóa hoặc đồng hồ lùi thì giữ nguyên', async () => {
+  for (const [status, removed] of [['expired', true], ['revoked', true], ['missing', false], ['clock', false], ['invalid', false]]) {
+    const w0 = world();
+    await w0.packs.sync();
+    assert.ok(await w0.packs.read('toan7/tap1/b3.json'));
+    let cur = { status: 'ok', grades: [7], courses: [] };
+    const lic = { rawKeys: () => ['NL1-x'], currentLicense: () => cur };
+    const p = Packs.create({ client: { packKeys: async () => ({ ok: false, offline: true }) }, lic, baseUrl: () => 'https://x.test', fetchFn: async () => { throw new Error('offline'); }, store: w0.store, subtle: crypto.webcrypto.subtle, gunzip, enabled: true });
+    assert.deepEqual(await p.prune(), [], 'còn quyền lớp 7 thì không xóa');
+    cur = { status, grades: [7], courses: [] };
+    const gone = await p.prune();
+    assert.equal(gone.length, removed ? 1 : 0, status);
+    assert.equal(await p.read('toan7/tap1/b3.json') === null, removed, status);
+    assert.equal((await w0.store.get('data:g7')) == null, removed, status);
+  }
+});
+
+test('điện thoại: khóa chỉ còn lớp khác thì xóa gói lớp không còn quyền (phần còn lại giữ)', async () => {
+  const w0 = world();
+  await w0.packs.sync();
+  const lic = { rawKeys: () => ['NL1-x'], currentLicense: () => ({ status: 'ok', grades: [8], courses: [] }) };
+  const p = Packs.create({ client: { packKeys: async () => ({ ok: false, offline: true }) }, lic, baseUrl: () => 'https://x.test', fetchFn: async () => { throw new Error('offline'); }, store: w0.store, subtle: crypto.webcrypto.subtle, gunzip, enabled: true });
+  assert.deepEqual(await p.prune(), ['lop:7']);
+  assert.equal(await p.read('toan7/tap1/b3.json'), null);
+});

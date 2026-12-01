@@ -51,6 +51,7 @@
     if (!r.ok) return { status: 'invalid', reason: r.reason };
     var p = r.payload;
     var info = { owner: p.owner || '', id: p.id || '', grades: p.grades, courses: Array.isArray(p.courses) ? p.courses.filter(function (c) { return typeof c === 'string'; }) : [], expiresOn: p.expires };
+    if (p.trial === true) info.trial = true;
     if (p.machine !== '*' && p.machine !== machineId) return Object.assign({ status: 'wrong-machine' }, info);
     if (p.expires !== NEVER && today(now) > p.expires) return Object.assign({ status: 'expired' }, info);
     return Object.assign({ status: 'ok' }, info);
@@ -65,8 +66,13 @@
     var all = ok.some(function (r) { return r.grades === 'all'; });
     var grades = all ? 'all' : uniq(flat(ok.map(function (r) { return r.grades; }))).sort(function (a, b) { return a - b; });
     var courses = uniq(flat(ok.map(function (r) { return r.courses || []; })));
-    var dated = ok.map(function (r) { return r.expiresOn; }).filter(function (e) { return e !== NEVER; }).sort();
-    return Object.assign({}, ok[0], { status: 'ok', grades: grades, courses: courses, expiresOn: dated.length ? dated[0] : NEVER, id: ok.map(function (r) { return r.id; }).filter(Boolean).join(', '), owner: ok[0].owner });
+    // Khóa dùng thử chỉ để mở nội dung: có khóa mua thì hạn, chủ khóa và mã hiển thị lấy theo khóa mua (khớp main/license).
+    var paid = ok.filter(function (r) { return !r.trial; });
+    var shown = paid.length ? paid : ok;
+    var dated = shown.map(function (r) { return r.expiresOn; }).filter(function (e) { return e !== NEVER; }).sort();
+    var out = Object.assign({}, shown[0], { status: 'ok', grades: grades, courses: courses, expiresOn: dated.length ? dated[0] : NEVER, id: shown.map(function (r) { return r.id; }).filter(Boolean).join(', '), owner: shown[0].owner });
+    if (paid.length) delete out.trial; else out.trial = true;
+    return out;
   }
 
   function applyRevocation(e, revokedCodes, revokedItems) {

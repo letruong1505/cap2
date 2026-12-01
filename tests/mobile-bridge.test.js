@@ -214,3 +214,48 @@ test('gói www cho Android: nạp cầu nối trước persist-shim, cho phép g
   assert.ok(!out.includes('../core/rational.js'));
   assert.strictEqual(Buffer.from(rawPublicKey(path.join(__dirname, '..', 'main', 'license', 'public-key.pem')), 'base64').length, 32);
 });
+
+test('dùng thử trên điện thoại: khóa có trial giống bản Windows; có khóa mua thì hạn và mã theo khóa mua', () => {
+  const k1 = issue({ id: 'NL-TTTTTT', grades: [6, 7], courses: ['gia-su-ai'], expires: '2026-11-12', trial: true });
+  const k2 = issue({ id: 'NL-PPPPPP', grades: [9], expires: '2027-01-01' });
+  const k3 = issue({ id: 'NL-QQQQQQ', grades: [9], expires: '2026-12-31', trial: false });
+  for (const k of [k1, k2, k3]) assert.deepStrictEqual(ML.evaluateKey(k, MACHINE, NOW, verify), evaluateKey(k, MACHINE, NOW, publicKey), k.slice(0, 30));
+  assert.strictEqual(ML.evaluateKey(k3, MACHINE, NOW, verify).trial, undefined);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mob-'));
+  const lic = ML.create({ storage: memStorage(), machineId: MACHINE, verify });
+  const node = nodeLic;
+  const seq = [k1, k2];
+  const out = [];
+  for (const k of seq) { out.push(strip(lic.activate(k, NOW))); out.push(strip(lic.currentLicense(NOW))); }
+  const outN = [];
+  for (const k of seq) { outN.push(strip(node.activate(dir, k, NOW, publicKey))); outN.push(strip(node.currentLicense(dir, NOW, publicKey))); }
+  assert.deepStrictEqual(out, outN);
+  assert.strictEqual(out[1].trial, true);
+  assert.strictEqual(out[3].trial, undefined);
+  assert.strictEqual(out[3].id, 'NL-PPPPPP');
+});
+
+test('cầu nối: startTrial gửi họ tên, số điện thoại, mã máy và platform android, rồi kích hoạt khóa nhận được', async () => {
+  let mid; const sent = [];
+  const { b, calls } = boot({ fetch: async (url, opt) => {
+    if (url.endsWith('/api/trial')) { sent.push(JSON.parse(opt.body)); return { status: 201, ok: true, json: async () => ({ code: 'TTTTTT', expires: '2026-11-12', days: 3, key: issue({ id: 'NL-TTTTTT', machine: mid, grades: [6, 7], expires: '2099-12-31', trial: true }) }) }; }
+    if (url.includes('/api/trial-offer')) return { status: 200, ok: true, json: async () => ({ eligible: false }) };
+    return { status: 200, ok: true, json: async () => ({ revoked: [] }) };
+  } });
+  mid = b.api.machineId;
+  const r = await b.api.startTrial({ name: 'Nguyễn Văn A', phone: '0968646853' });
+  assert.strictEqual(r.ok, true);
+  assert.deepStrictEqual(sent[0], { name: 'Nguyễn Văn A', phone: '0968646853', machineId: mid, platform: 'android' });
+  assert.strictEqual(r.license.status, 'ok');
+  assert.strictEqual(r.license.trial, true);
+  assert.strictEqual((await b.api.loadLicense()).trial, true);
+  assert.strictEqual((await b.api.trialOffer()).data.eligible, false);
+  assert.ok(calls.some((c) => /\/api\/trial-offer\?machine=/.test(c.url)));
+});
+
+test('cầu nối: máy chủ từ chối dùng thử (đã dùng rồi) thì không kích hoạt gì', async () => {
+  const { b } = boot({ fetch: async (url) => (url.endsWith('/api/trial') ? { status: 409, ok: false, json: async () => ({ error: 'Máy hoặc số điện thoại này đã dùng thử rồi.' }) } : { status: 200, ok: true, json: async () => ({ revoked: [] }) }) });
+  const r = await b.api.startTrial({ name: 'A B', phone: '0968646853' });
+  assert.strictEqual(r.ok, false); assert.match(r.error, /đã dùng thử/);
+  assert.strictEqual((await b.api.loadLicense()).status, 'missing');
+});
