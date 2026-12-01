@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('vungBai', {
   activateLicense: (key) => ipcRenderer.invoke('license:activate', key),
   createOrder: (order) => ipcRenderer.invoke('order:create', order),
   familySync: (o) => ipcRenderer.invoke('family:sync', o),
+  sellerRegister: (o) => ipcRenderer.invoke('seller:register', o),
+  sellerSummary: (o) => ipcRenderer.invoke('seller:summary', o),
   trialOffer: () => ipcRenderer.invoke('trial:offer'),
   startTrial: (o) => ipcRenderer.invoke('license:trial', o),
   claimDevice: (o) => ipcRenderer.invoke('device:claim', o),

@@ -24,6 +24,8 @@
     orderStatus: function (c) { return client.orderStatus(c); },
     familyCreate: function (x) { return client.familyCreate(x); },
     progressView: function (x) { return client.progressView(x); },
+    sellerRegister: function (x) { return client.sellerRegister(x); },
+    sellerSummary: function (x) { return client.sellerSummary(x); },
     progressSettings: function (x) { return client.progressSettings(x); },
     storeAll: function () { return {}; }, storeSet: function () {},
   };
