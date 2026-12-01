@@ -1,8 +1,10 @@
 ## Bản mới
-- Bán hàng: nút "Đối soát chi tiết" mở trang web xem từng khóa đã bán (mã đơn, giá niêm yết, khách trả, hoa hồng, tình trạng chi), lọc theo tháng; Windows mở bằng trình duyệt của máy
+- Bán hàng: nút "Đối soát chi tiết" nằm ngay cạnh nút "Sao chép lời mời gửi Zalo", luôn hiện; nếu máy chủ chưa cập nhật thì báo rõ thay vì ẩn nút
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Bán hàng: nút "Đối soát chi tiết" mở trang web xem từng khóa đã bán (mã đơn, giá niêm yết, khách trả, hoa hồng, tình trạng chi), lọc theo tháng; Windows mở bằng trình duyệt của máy
+- Android: bản này yêu cầu cài apk mới
 - Quản trị: mỗi người bán có nút sao chép liên kết xem doanh số riêng (gửi lại khi phụ huynh làm mất)
 - Bán hàng: thêm liên kết xem doanh số và hoa hồng trên web trong màn Bán hàng (sao chép gửi cho phụ huynh), mở được trên mọi trình duyệt
 - Android: bản này yêu cầu cài apk mới

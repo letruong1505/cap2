@@ -68,9 +68,7 @@
       try { await navigator.clipboard.writeText(link); cp.textContent = 'Đã sao chép'; } catch (e) { cp.textContent = 'Không sao chép được'; }
       setTimeout(() => { cp.textContent = 'Sao chép liên kết'; }, 2500);
     });
-    const open = h('button', { type: 'button', class: 'primary' }, 'Đối soát chi tiết');
-    open.addEventListener('click', () => { try { window.open(link, '_blank'); } catch (e) { /* bỏ qua */ } });
-    return h('div', { class: 'trial-actions' }, open, cp);
+    return h('div', { class: 'trial-actions' }, cp);
   }
 
   async function dashboard(box, opts, reg) {
@@ -86,6 +84,13 @@
     const d = r.data;
     const text = `Mua khóa học Nam Linh Educenter giảm ${d.discountPercent}% với mã ${d.code}. Nhập mã này ở mục "Mã đối tác" khi mua khóa học trong app. Hỗ trợ: Zalo ${ZALO}.`;
     const copy = h('button', { type: 'button', class: 'primary' }, 'Sao chép lời mời gửi Zalo');
+    // Nút đối soát luôn hiện cạnh nút gửi Zalo; liên kết do máy chủ trả về, máy chủ cũ chưa có thì báo cần cập nhật.
+    const auditMsg = h('div', { class: 'muted', role: 'status' });
+    const audit = h('button', { type: 'button', class: 'primary' }, 'Đối soát chi tiết');
+    audit.addEventListener('click', () => {
+      if (!d.link) { auditMsg.textContent = 'Máy chủ chưa cập nhật trang đối soát. Vui lòng thử lại sau hoặc liên hệ Zalo ' + ZALO + '.'; return; }
+      try { window.open(d.link, '_blank'); } catch (e) { auditMsg.textContent = 'Không mở được trang, hãy sao chép liên kết bên dưới.'; }
+    });
     copy.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(text); copy.textContent = 'Đã sao chép'; } catch (e) { copy.textContent = 'Không sao chép được, hãy chép tay mã ' + d.code; }
       setTimeout(() => { copy.textContent = 'Sao chép lời mời gửi Zalo'; }, 2500);
@@ -97,8 +102,9 @@
     body.replaceChildren(...[
       d.active ? null : h('p', { class: 'trial-offer trial-ended' }, 'Mã này đang tạm ngưng. Liên hệ Zalo ' + ZALO + '.'),
       h('div', { class: 'seller-code' }, h('span', {}, 'Mã giảm giá của bạn'), h('b', {}, d.code), h('span', {}, `Khách giảm ${d.discountPercent}% · bạn nhận ${d.commissionPercent}% giá khách trả`)),
-      copy,
-      d.link ? h('div', { class: 'seller-link' }, h('div', { class: 'meta' }, 'Bấm "Đối soát chi tiết" để mở trang xem từng khóa đã bán, hoa hồng và tình trạng chi (giữ kín liên kết, gửi cho phụ huynh nếu cần):'), h('code', {}, d.link), linkBtns(d.link)) : null,
+      h('div', { class: 'seller-actions' }, copy, audit),
+      auditMsg,
+      d.link ? h('div', { class: 'seller-link' }, h('div', { class: 'meta' }, 'Liên kết đối soát chi tiết (giữ kín, gửi cho phụ huynh nếu cần):'), h('code', {}, d.link), linkBtns(d.link)) : null,
       h('div', { class: 'goal-box' }, h('h2', {}, 'Hoa hồng'),
         h('div', {}, `Tháng này (tạm tính): `, h('b', {}, money(cur ? cur.commission : 0))),
         h('div', {}, 'Đã chốt, chờ chi: ', h('b', {}, money(d.pendingPayout))),
