@@ -771,19 +771,31 @@ async function refreshLicense() {
   for (const subject of Object.keys(manifestCache)) manifestCache[subject] = await window.vungBai.loadManifest(subject);
 }
 
+// Máy sạch (chưa có khóa, chưa dùng thử): mời dùng thử ngay ở màn chính, không bắt phụ huynh đi tìm trong mục Bản quyền.
+function startOffer(license) {
+  if (!license || license.status !== 'missing' || !window.vungBai || !window.vungBai.startTrial) return null;
+  return { stage: 'start', title: 'Dùng thử miễn phí 3 ngày', lines: ['Mở toàn bộ nội dung để con học thử. Chỉ cần họ tên và số điện thoại phụ huynh, cần có mạng.'], buy: 'Dùng thử 3 ngày' };
+}
+function openTrialForm() {
+  const det = document.querySelector('#license-info details');
+  if (det) det.open = true;
+  const name = document.getElementById('trial-name');
+  if (name) { name.scrollIntoView({ block: 'center' }); name.focus(); }
+}
+
 // Banner chuyển đổi dùng thử → mua: nhắc trong 3 ngày dùng thử và tổng kết khi hết hạn; bấm "Để sau" thì chỉ ẩn đến hết ngày.
 function renderTrialOffer(license) {
   const box = document.getElementById('trial-offer');
   if (!box || !window.TrialOffer) return;
   let attempts = [];
   try { attempts = (window.VungProgress && window.VungProgress.load(window.localStorage).attempts) || []; } catch { attempts = []; }
-  const m = window.TrialOffer.message(license, attempts);
+  const m = window.TrialOffer.message(license, attempts) || startOffer(license);
   const dkey = m ? 'nl-trial-offer-dismiss' : '';
   let dismissed = '';
   try { dismissed = window.localStorage.getItem('nl-trial-offer-dismiss') || ''; } catch { dismissed = ''; }
   if (!m || dismissed === window.TrialOffer.dismissKey(m.stage)) { box.hidden = true; box.replaceChildren(); return; }
   const buy = el('button', { type: 'button', class: 'primary' }, m.buy);
-  buy.addEventListener('click', () => { showPurchase(); });
+  buy.addEventListener('click', () => { if (m.stage === 'start') openTrialForm(); else showPurchase(); });
   const later = el('button', { type: 'button' }, 'Để sau');
   later.addEventListener('click', () => {
     try { window.localStorage.setItem(dkey, window.TrialOffer.dismissKey(m.stage)); } catch { /* bỏ qua */ }
@@ -860,7 +872,9 @@ function renderLicense(license) {
   if (window.vungBai.familySync) children.push(familyBox());
   if (window.vungBai.claimDevice) children.push(claimDeviceBox());
   // Thu gọn phần kích hoạt như hộp thời hạn: dòng tiêu đề cho biết trạng thái, bấm mới xổ ra khoá, mã máy, mã gia đình.
-  const infoWasOpen = !!info.querySelector('details[open]');
+  // Máy chưa kích hoạt: lần đầu mở sẵn để thấy ngay ô nhập khoá và nút dùng thử.
+  const infoWasOpen = !!info.querySelector('details[open]') || (license.status !== 'ok' && !info.dataset.shown);
+  info.dataset.shown = '1';
   const infoDet = el('details', { class: 'license-fold' },
     el('summary', {}, el('span', { class: 'license-fold-title' }, 'Kích hoạt & mã máy'), el('b', { class: 'license-fold-term' }, license.status === 'ok' ? 'Đã kích hoạt' : 'Chưa kích hoạt')),
     el('div', { class: 'license-fold-body' }, ...children));
