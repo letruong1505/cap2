@@ -202,3 +202,37 @@ CREATE TABLE IF NOT EXISTS progress_orientation (
   data TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
+
+-- Người bán lẻ (học sinh đăng ký bán hàng, có phụ huynh xác nhận). code là mã giảm giá, cũng là một dòng trong partner_codes.
+CREATE TABLE IF NOT EXISTS sellers (
+  code TEXT PRIMARY KEY,
+  token TEXT NOT NULL,
+  name TEXT NOT NULL,
+  guardian TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  machine TEXT NOT NULL,
+  bank_name TEXT NOT NULL,
+  bank_account TEXT NOT NULL,
+  bank_holder TEXT NOT NULL,
+  terms_version TEXT NOT NULL,
+  terms_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sellers_phone ON sellers (phone);
+CREATE INDEX IF NOT EXISTS idx_sellers_machine ON sellers (machine);
+
+-- Tỉ lệ hoa hồng riêng của từng mã (mã không có dòng này dùng mức mặc định của cổng đối tác).
+CREATE TABLE IF NOT EXISTS partner_commission (
+  code TEXT PRIMARY KEY,
+  percent INTEGER NOT NULL
+);
+
+-- Hoa hồng đã chi cho người bán, mỗi tháng đã chốt một lần.
+CREATE TABLE IF NOT EXISTS seller_payouts (
+  code TEXT NOT NULL,
+  month TEXT NOT NULL,
+  amount INTEGER NOT NULL,
+  paid_at TEXT NOT NULL,
+  note TEXT,
+  PRIMARY KEY (code, month)
+);

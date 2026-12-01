@@ -3,7 +3,7 @@ import { payloadFor, signKey, TRIAL_RE } from './keys.js';
 
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const MACHINE_RE = /^[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/;
-const PHONE_RE = /^(0|\+84)\d{9}$/;
+export const PHONE_RE = /^(0|\+84)\d{9}$/;
 export const CODE_RE = /(?:^|[^A-Z0-9])NL[\s\-]*([ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6})/;
 
 // Máy được coi là đang online nếu có tín hiệu trong 10 phút (phần mềm gửi mỗi 5 phút khi đang mở).
@@ -84,6 +84,12 @@ export async function trialOffer(db, machineRaw, now = new Date()) {
   return { code: p.code, partner: p.partner, percent: p.percent, items: [], max_machines: null, until: new Date(until).toISOString(), hoursLeft: Math.ceil((until - now.getTime()) / 3600e3) };
 }
 
+// Người bán dùng mã của chính mình (cùng số điện thoại phụ huynh hoặc cùng thiết bị) thì không được hưởng giảm giá và hoa hồng.
+export async function assertNotSelfBuy(db, partnerCode, phone, machine) {
+  const s = await db.prepare('SELECT phone, machine FROM sellers WHERE code = ?1').bind(partnerCode).first();
+  if (s && (s.phone === phone || s.machine === machine)) throw new HttpError(400, 'Không dùng được mã bán hàng của chính mình.');
+}
+
 export async function createOrder(db, catalog, input, now = new Date(), rand) {
   const name = String(input.name || '').trim().replace(/\s+/g, ' ');
   const phone = String(input.phone || '').replace(/[\s.\-]/g, '');
@@ -109,6 +115,7 @@ export async function createOrder(db, catalog, input, now = new Date(), rand) {
     const used = (await db.prepare('SELECT o.machine AS machine FROM orders o WHERE o.status != \'cancelled\' AND o.code IN (SELECT code FROM order_prices WHERE partner_code = ?1) UNION SELECT d.machine FROM order_devices d JOIN orders o ON o.code = d.code WHERE o.status != \'cancelled\' AND d.code IN (SELECT code FROM order_prices WHERE partner_code = ?1)').bind(partner.code).all()).results.map((r) => r.machine);
     if (!used.includes(machine) && used.length >= partner.max_machines) throw new HttpError(403, 'Mã đối tác đã dùng hết số máy được phép. Em liên hệ đối tác hoặc Nam Linh Educenter để được hỗ trợ.');
   }
+    if (partner) await assertNotSelfBuy(db, partner.code, phone, machine);
   // Mã chỉ áp dụng cho các khóa được chọn khi tạo mã (không chọn thì áp cho mọi khóa); khóa khác trong đơn tính giá niêm yết.
   const applies = (id) => !!partner && (!partner.items.length || partner.items.includes(id));
   if (partner && !ids.some(applies)) throw new HttpError(400, 'Mã đối tác này không áp dụng cho khóa học đã chọn.');

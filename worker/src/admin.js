@@ -43,7 +43,7 @@ h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--b
 <header><h1>Quản trị đơn - Nam Linh Educenter</h1><div class="row"><input id="tok" type="password" placeholder="Mật khẩu quản trị" autocomplete="off"><button class="p" id="go">Vào</button></div></header>
 <main><div class="bar"><select id="st"><option value="">Tất cả trạng thái</option><option value="pending">Chờ thanh toán</option><option value="underpaid">Chuyển thiếu</option><option value="paid">Đã thanh toán</option><option value="cancelled">Đã hủy</option></select>
 <input id="q" placeholder="Tìm tên, SĐT, mã đơn, mã máy"><select id="fp"><option value="">Tất cả đối tác</option></select><label class="inl">Từ ngày <input id="fd" type="date"></label><label class="inl">Đến ngày <input id="td" type="date"></label><button id="rf">Tải lại</button></div><div id="recon"></div><div id="msg" role="status"></div>
-<div id="orders"></div><h2>Mã đối tác</h2><div class="card"><div class="row"><label>Mã<input id="pc" class="w180" placeholder="Ví dụ DT-HOAI" maxlength="20"></label><label>Đối tác<select id="pps" class="w180"><option value="">Chọn đối tác</option><option value="__new">+ Thêm đối tác mới…</option></select></label><label id="ppl" style="display:none">Tên đối tác mới<input id="pp" class="w180" placeholder="Tên đối tác" maxlength="60"></label><label>Giảm (%)<input id="pn" class="w90" type="number" value="20" min="1" max="100"></label><label>Số máy tối đa<input id="pm" class="w90" type="number" value="10" min="1" max="1000"></label><button class="p" id="pcAdd">Tạo mã</button></div><div style="margin-top:10px"><b>Áp dụng cho khóa học</b> <span class="muted">(không tick = áp dụng mọi khóa; mã giảm 100% bắt buộc tick ít nhất một khóa)</span><div id="pi" style="margin-top:6px"></div></div></div><div id="partners"></div><h2>Giao dịch chưa khớp đơn hoặc cần xử lý</h2><div id="tx"></div></main>
+<div id="orders"></div><h2>Mã đối tác</h2><div class="card"><div class="row"><label>Mã<input id="pc" class="w180" placeholder="Ví dụ DT-HOAI" maxlength="20"></label><label>Đối tác<select id="pps" class="w180"><option value="">Chọn đối tác</option><option value="__new">+ Thêm đối tác mới…</option></select></label><label id="ppl" style="display:none">Tên đối tác mới<input id="pp" class="w180" placeholder="Tên đối tác" maxlength="60"></label><label>Giảm (%)<input id="pn" class="w90" type="number" value="20" min="1" max="100"></label><label>Số máy tối đa<input id="pm" class="w90" type="number" value="10" min="1" max="1000"></label><button class="p" id="pcAdd">Tạo mã</button></div><div style="margin-top:10px"><b>Áp dụng cho khóa học</b> <span class="muted">(không tick = áp dụng mọi khóa; mã giảm 100% bắt buộc tick ít nhất một khóa)</span><div id="pi" style="margin-top:6px"></div></div></div><div id="partners"></div><h2>Người bán lẻ</h2><div class="muted">Hoa hồng chốt vào cuối tháng. Chọn tháng đã kết thúc rồi bấm "Đã chi" sau khi chuyển khoản cho phụ huynh.</div><div class="row" style="margin:8px 0"><label>Tháng<input id="sm" type="month" class="w180"></label><button id="smGo">Xem</button></div><div id="sellers"></div><h2>Giao dịch chưa khớp đơn hoặc cần xử lý</h2><div id="tx"></div></main>
 <script nonce="__N__">
 (function(){
 var T=document.getElementById('tok'),msg=document.getElementById('msg'),CAT={};
@@ -76,6 +76,23 @@ function showKey(k){window.prompt('Khóa kích hoạt (sao chép):',k)}
 function refundOpen(o){return !!o.paid_at&&Date.now()-new Date(o.paid_at).getTime()<=7*864e5}
 function fillSel(sel,names,first,extra){var cur=sel.value;sel.replaceChildren(el('option',{value:''},first));names.forEach(function(n){sel.append(el('option',{value:n},n))});extra.forEach(function(x){sel.append(el('option',{value:x[0]},x[1]))});if(Array.prototype.some.call(sel.options,function(o){return o.value===cur}))sel.value=cur}
 function syncNew(){document.getElementById('ppl').style.display=document.getElementById('pps').value==='__new'?'':'none'}
+function loadSellers(){
+  var mi=document.getElementById('sm');if(!mi.value){var d0=new Date();d0.setMonth(d0.getMonth()-1);mi.value=d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0')}
+  api('GET','/api/admin/sellers?month='+encodeURIComponent(mi.value)).then(function(d){
+    var box=document.getElementById('sellers');box.replaceChildren();
+    if(!d.sellers.length){box.append(el('p',{},'Chưa có người bán.'));return}
+    var money=function(n){return Number(n||0).toLocaleString('vi-VN')+' đ'};
+    var tb=el('table',{},el('tr',{},el('th',{},'Mã'),el('th',{},'Học sinh / phụ huynh'),el('th',{},'Điện thoại'),el('th',{},'Tài khoản nhận'),el('th',{},'Tháng '+d.month),el('th',{},'Còn nợ (các tháng đã chốt)'),el('th',{},'')));
+    d.sellers.forEach(function(s){
+      var m=s.month;var paid=m&&m.payout;
+      var act=el('td',{});
+      if(m&&m.closed&&!paid&&m.commission>0)act.append(el('button',{class:'sm',onclick:function(){var note=prompt('Ghi chú chuyển khoản (tùy chọn):','');if(note===null)return;api('POST','/api/admin/sellers/'+encodeURIComponent(s.code)+'/payout',{month:d.month,note:note}).then(loadSellers).catch(function(e){msg.textContent=e.message})}},'Đã chi'));
+      tb.append(el('tr',{},el('td',{},el('code',{},s.code),s.active?'':' (đã tắt)'),el('td',{},s.name+' / '+s.guardian),el('td',{},s.phone),el('td',{},s.bank.name+' · '+s.bank.account+' · '+s.bank.holder),el('td',{},m?(m.items+' khóa · khách trả '+money(m.paid)+' · hoa hồng '+money(m.commission)+(paid?' · đã chi '+paid.paidAt.slice(0,10):(m.closed?'':' · chưa chốt'))):'Không có'),el('td',{},money(s.owed)),act));
+    });
+    box.append(tb);
+  }).catch(function(e){msg.textContent=e.message});
+}
+document.getElementById('smGo').addEventListener('click',loadSellers);
 function loadPartners(){
   api('GET','/api/admin/partner-codes').then(function(d){
     var box=document.getElementById('partners');box.replaceChildren();
@@ -105,7 +122,7 @@ document.getElementById('pcAdd').onclick=function(){
 };
 function load(){
   msg.textContent='';
-  loadPartners();
+  loadPartners();loadSellers();
   try{sessionStorage.setItem('nl-admin',T.value)}catch(e){}
   var u='/api/admin/orders?status='+encodeURIComponent(document.getElementById('st').value)+'&q='+encodeURIComponent(document.getElementById('q').value)+'&partner='+encodeURIComponent(document.getElementById('fp').value)+'&from='+encodeURIComponent(document.getElementById('fd').value)+'&to='+encodeURIComponent(document.getElementById('td').value);
   api('GET',u).then(function(d){
