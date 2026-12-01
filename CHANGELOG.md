@@ -1,8 +1,10 @@
 ## Bản mới
-- Mục "Ứng dụng thực tế" có thêm trong tất cả bài lý thuyết Toán, Lý (KHTN), Hóa, Sinh lớp 7
+- Mục "Ứng dụng thực tế" có thêm trong tất cả bài lý thuyết Toán, Lý, Hóa, Sinh lớp 9
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Mục "Ứng dụng thực tế" có thêm trong tất cả bài lý thuyết Toán, Lý (KHTN), Hóa, Sinh lớp 7
+- Android: bản này yêu cầu cài apk mới
 - Mục "Ứng dụng thực tế" có thêm trong tất cả bài lý thuyết Toán, Lý (KHTN), Hóa, Sinh lớp 6
 - Android: bản này yêu cầu cài apk mới
 - Mục "Ứng dụng thực tế" (kiến thức dùng vào việc gì ngoài đời) có trong tất cả bài lý thuyết Toán, Lý, Hóa, Sinh lớp 8
