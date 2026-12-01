@@ -1250,3 +1250,28 @@ button.tt-chip { cursor: pointer; }
 
 .seller-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
 .seller-actions button { flex: 1 1 200px; }
+
+/* Giao diện lý thuyết thoáng hơn (đang thử ở Toán 8) */
+#theory.airy { max-width: 720px; }
+#theory.airy .g-summary { background: #eef5ff; border: 0; border-radius: 18px; padding: 18px 22px; margin: 0 0 32px; }
+#theory.airy .g-sum-text { font-size: 18px; line-height: 1.7 !important; font-weight: 500; }
+#theory.airy .g-card { border: 0; box-shadow: none; padding: 0; margin: 0 0 40px; max-width: none; background: none; }
+#theory.airy .g-title { font-size: 21px; margin: 0 0 14px; }
+#theory.airy .g-n { width: 30px; height: 30px; }
+#theory.airy .g-text, #theory.airy .g-points { font-size: 17px; line-height: 1.8 !important; }
+#theory.airy .g-points { padding-left: 0; list-style: none; margin: 0 0 14px; }
+#theory.airy .g-points li { margin: 0 0 12px; line-height: 1.8; }
+#theory.airy .g-formula { background: #f1f5fa; border-left: 0; border-radius: 14px; padding: 14px 18px; font-size: 18px; margin: 14px 0; }
+#theory.airy .g-try { background: #f6f9fd; border-radius: 18px; padding: 18px 20px; margin: 20px 0 0; }
+#theory.airy .g-try-opts { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
+#theory.airy .g-try-opt { min-height: 52px; text-align: left; padding: 0 18px; border-radius: 14px; font-size: 17px; }
+#theory.airy .g-more { max-width: none; margin: 0 0 12px; border: 1px solid var(--rule); border-radius: 16px; background: #fff; }
+#theory.airy .g-more > summary { min-height: 56px; box-sizing: border-box; padding: 0 20px; display: flex; align-items: center; color: var(--ink); font-size: 17px; list-style: none; }
+#theory.airy .g-more > summary::-webkit-details-marker { display: none; }
+#theory.airy .g-more > summary::after { content: '▾'; margin-left: auto; color: var(--mute); }
+#theory.airy .g-more[open] > summary::after { content: '▴'; }
+#theory.airy .g-more > .g-card { padding: 4px 20px 20px; margin: 0; }
+#theory.airy .g-more > .g-card .g-title { display: none; }
+
+.theory-ui-switch { margin: -6px 0 14px; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 10px; background: #fff; color: var(--sky); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.theory-ui-switch:hover { background: var(--paper); }
