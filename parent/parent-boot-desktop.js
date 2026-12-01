@@ -50,15 +50,16 @@
   // Nhắc học bài: hẹn giờ trong tiến trình đang chạy (app thu nhỏ xuống khay vẫn nhắc được).
   window.NLNotify = (function () {
     if (typeof Notification === 'undefined') return null;
-    var timers = [];
+    var timers = []; var tapCb = null;
     return {
+      onTap: function (cb) { tapCb = cb; },
       request: function () { return Promise.resolve(Notification.permission === 'granted' ? true : Notification.requestPermission().then(function (p) { return p === 'granted'; })); },
       schedule: function (items) {
         timers.forEach(clearTimeout); timers = [];
         var now = Date.now();
         (items || []).forEach(function (i) {
           var ms = new Date(i.at).getTime() - now;
-          if (ms > 0 && ms < 2147483000) timers.push(setTimeout(function () { try { new Notification(i.title, { body: i.body }); } catch (e) { /* bỏ qua */ } }, ms));
+          if (ms > 0 && ms < 2147483000) timers.push(setTimeout(function () { try { var n = new Notification(i.title, { body: i.body }); n.onclick = function () { try { window.focus(); if (tapCb) tapCb(i.id); } catch (e2) { /* bỏ qua */ } }; } catch (e) { /* bỏ qua */ } }, ms));
         });
         return Promise.resolve(true);
       },

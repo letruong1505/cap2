@@ -141,3 +141,21 @@ test('báo cáo tuần mở rộng: bảng từng môn kèm chênh so với tu�
   assert.deepEqual(tr.map((x) => x.pct), [null, 50, 57]);
   assert.match(S.weekDigest(cur, prev, nameOf, {}).text, /Theo môn: Toán 90% \(\+40\); Vật lí 20%\n/);
 });
+
+test('thông báo báo cáo tuần: mỗi tối thứ Bảy trong 4 tuần tới, đúng giờ chọn, bỏ giờ đã qua, tắt thì rỗng', () => {
+  const at2 = (y, m, d, h, mi = 0) => new Date(y, m - 1, d, h, mi).getTime();
+  const sat = (p) => p.map((x) => { const d = new Date(x.at); return [d.getDay(), d.getHours(), S.isoOf(x.at)]; });
+  // Thứ Tư 25/11/2026 → các thứ Bảy 28/11, 5/12, 12/12, 19/12 lúc 20:00
+  const p = S.weeklyPlan(new Date(at2(2026, 11, 25, 9)), {});
+  assert.deepEqual(sat(p), [[6, 20, '2026-11-28'], [6, 20, '2026-12-05'], [6, 20, '2026-12-12'], [6, 20, '2026-12-19']]);
+  assert.deepEqual(p.map((x) => x.id), [20261128, 20261205, 20261212, 20261219]);
+  assert.ok(p.every((x) => x.id < 100000000 && /báo cáo/i.test(x.body) && x.weekly));
+  // Đúng tối thứ Bảy nhưng đã quá giờ nhắc → bắt đầu từ thứ Bảy sau
+  assert.equal(S.isoOf(S.weeklyPlan(new Date(at2(2026, 11, 28, 20, 30)), {})[0].at), '2026-12-05');
+  // Còn trước giờ nhắc trong cùng ngày thì vẫn nhắc hôm nay, giờ tùy chọn 18h
+  const q = S.weeklyPlan(new Date(at2(2026, 11, 28, 10)), { hour: 18 });
+  assert.deepEqual([S.isoOf(q[0].at), new Date(q[0].at).getHours()], ['2026-11-28', 18]);
+  assert.deepEqual(S.weeklyPlan(new Date(at2(2026, 11, 25, 9)), { on: false }), []);
+  assert.equal(S.weeklyPlan(new Date(at2(2026, 11, 25, 9)), { hour: 99 })[0].at, p[0].at); // giờ sai → mặc định 20h
+  assert.equal(S.weeklyPlan(new Date(at2(2026, 11, 25, 9)), { weeks: 2 }).length, 2);
+});
