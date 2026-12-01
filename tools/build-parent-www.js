@@ -9,7 +9,7 @@ const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 &
 // Không truyền --version thì lấy số bản của package.json (workflow Windows đặt 1.0.<số lần chạy> trước khi đóng gói).
 const pkgVersion = () => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version || '1.0.0'; } catch (e) { return '1.0.0'; } };
 
-const FROM_RENDERER = ['styles.css', 'fonts.css', 'progress.js', 'usage.js', 'progress-sync.js', 'progress-ui.js', 'catalog.js', 'timetable.js', 'vietqr.js', 'payment-config.js', 'terms.js'];
+const FROM_RENDERER = ['styles.css', 'fonts.css', 'progress.js', 'usage.js', 'progress-sync.js', 'badges.js', 'progress-ui.js', 'catalog.js', 'timetable.js', 'vietqr.js', 'payment-config.js', 'terms.js'];
 
 function build({ out, version, api, versionCode = 1, desktop = false }) {
   fs.rmSync(out, { recursive: true, force: true });

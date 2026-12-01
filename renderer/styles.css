@@ -1226,3 +1226,10 @@ button.tt-chip { cursor: pointer; }
 .week-trend { display: flex; align-items: flex-end; gap: 14px; height: 150px; margin: 8px 0 12px; }
 .wt-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 48px; }
 .wt-bar { width: 32px; background: #2f6fdb; border-radius: 4px 4px 0 0; }
+
+.badge-row { display: flex; align-items: center; gap: 14px; margin: 6px 0 10px; }
+.badge-info { display: flex; flex-direction: column; gap: 2px; }
+.badge-tiers { display: flex; flex-wrap: wrap; gap: 14px; }
+.badge-tier { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: #5d6d80; opacity: .55; }
+.badge-tier.on { opacity: 1; color: #15324e; font-weight: 600; }
+.badge-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #15324e; color: #fff; padding: 12px 18px; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 9999; font-size: 15px; }

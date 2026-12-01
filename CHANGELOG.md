@@ -1,8 +1,10 @@
 ## Bản mới
-- App Phụ huynh (Android và Windows): thông báo nhắc xem báo cáo tuần vào tối thứ Bảy (mặc định 20:00, chọn 18–21 giờ, tắt được ở mục "Xem con học"); chạm vào thông báo mở thẳng báo cáo tuần
+- Huy hiệu "Học đều" cho con (máy con và app Phụ huynh đều xem được): chỉ tính lần làm đầu của mỗi bài, ngày đạt khi làm từ 10 câu và đúng từ 75%; chuỗi ngày học theo thời khóa biểu (mặc định thứ Hai – thứ Sáu) lên cấp Đồng (1 ngày), Bạc (1 tuần), Vàng (4 tuần), Kim cương (12 tuần)
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- App Phụ huynh (Android và Windows): thông báo nhắc xem báo cáo tuần vào tối thứ Bảy (mặc định 20:00, chọn 18–21 giờ, tắt được ở mục "Xem con học"); chạm vào thông báo mở thẳng báo cáo tuần
+- Android: bản này yêu cầu cài apk mới
 - Android: thêm dùng thử 3 ngày toàn bộ nội dung (nhập họ tên + số điện thoại ở màn hình Bản quyền); hết hạn hoặc bị thu hồi thì nội dung đã tải tự xóa khỏi điện thoại; có banner nhắc và ưu đãi 25% trong 48 giờ sau dùng thử như trên máy tính
 - Android: bản này yêu cầu cài apk mới
 - Báo cáo tuần (máy con và app Phụ huynh): thêm bảng từng môn (số câu, % đúng, chênh so với tuần trước, nhận xét), biểu đồ 4 tuần gần nhất; tin nhắn gửi Zalo có thêm phần "Theo môn"

@@ -12,7 +12,7 @@
 
   const DEFAULT_PASS = 80; // ngưỡng đạt mặc định: dưới 80% câu đúng thì báo không đạt
   const DEFAULT_GOALS = { daily: 50, weekend: 80, weekly: 5, pass: DEFAULT_PASS, passBy: {} }; // T2–T6: 50 câu/ngày; T7, CN: 80 câu/ngày; 5 ngày học/tuần
-  function empty() { return { attempts: [], notebook: [], reviews: [], goals: Object.assign({}, DEFAULT_GOALS, { passBy: {} }), reward: cleanReward({}) }; }
+  function empty() { return { attempts: [], notebook: [], reviews: [], goals: Object.assign({}, DEFAULT_GOALS, { passBy: {} }), reward: cleanReward({}), badgeDays: {}, badges: null, seen: {} }; }
 
   /* Điểm thang 10 của một bài (làm tròn 1 chữ số). */
   function score10(correct, total) { return total ? Math.round((correct / total) * 100) / 10 : 0; }
@@ -163,6 +163,9 @@
         reviews: Array.isArray(d.reviews) ? d.reviews : [],
         goals: setGoals({}, d.goals || {}).goals,
         reward: cleanReward(d.reward),
+        badgeDays: d.badgeDays && typeof d.badgeDays === 'object' && !Array.isArray(d.badgeDays) ? d.badgeDays : {},
+        badges: d.badges && typeof d.badges === 'object' ? d.badges : null,
+        seen: d.seen && typeof d.seen === 'object' && !Array.isArray(d.seen) ? d.seen : {},
       };
     } catch (e) { return empty(); }
   }
@@ -183,8 +186,14 @@
      wrong: mảng item làm sai; right: mảng item làm đúng (để nâng hộp nếu đang trong sổ) */
   function recordAttempt(data, meta, wrong, right, now) {
     now = now || Date.now();
+    // Huy hiệu chỉ tính lần làm đầu của mỗi bài: nhớ các bài đã làm (kể cả khi nhật ký cũ đã bị cắt bớt).
+    const seen = data.seen || (data.seen = {});
+    const first = !seen[meta.lessonId] && !data.attempts.some((a) => a.lessonId === meta.lessonId);
+    seen[meta.lessonId] = 1;
+    const seenKeys = Object.keys(seen);
+    if (seenKeys.length > 4000) seenKeys.slice(0, seenKeys.length - 4000).forEach((k) => { delete seen[k]; });
     data.attempts.push({
-      t: now, subject: meta.subject, grade: meta.grade, lessonId: meta.lessonId,
+      first, t: now, subject: meta.subject, grade: meta.grade, lessonId: meta.lessonId,
       lesson: meta.lesson, chapter: meta.chapter || '',
       correct: meta.correct, total: meta.total, pts: points(meta.correct, meta.total), seconds: Math.max(0, Math.round(meta.seconds || 0)),
     });

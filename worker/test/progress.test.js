@@ -269,3 +269,18 @@ test('bài cần ôn lại và các lần con làm lại: máy con gửi, phụ 
   await progressSettings(db, { ...dev(code), purge: true }, NOW);
   assert.equal((await view(db, code)).redos.length, 0);
 });
+
+test('huy hiệu: máy con gửi, phụ huynh xem; số liệu lạ bị chặn, giữ nguyên hướng đã chọn', async () => {
+  const { db, code } = await setup();
+  await progressSettings(db, { ...dev(code), enabled: true }, NOW);
+  await progressSettings(db, { ...dev(code), orientation: ['so'] }, NOW);
+  await progressSettings(db, { ...dev(code), badges: { v: 1, items: [
+    { id: 'hoc-deu', tier: 9, best: 99999, current: 3, w: 9, at: '2026-11-27', x: 1 },
+    { id: '<b>', tier: 1 }] } }, NOW);
+  const v = await view(db, code);
+  assert.equal(v.badges.length, 1);
+  assert.deepEqual(v.badges[0].state.items, [{ id: 'hoc-deu', tier: 3, best: 10000, current: 3, w: 6, at: '2026-11-27' }]);
+  assert.deepEqual(v.orientations[0].ids, ['so']);
+  await progressSettings(db, { ...dev(code), purge: true }, NOW);
+  assert.equal((await view(db, code)).badges.length, 0);
+});
