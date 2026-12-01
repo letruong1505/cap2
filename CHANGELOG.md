@@ -1,8 +1,11 @@
 ## Bản mới
-- Huy hiệu "Học đều" cho con (máy con và app Phụ huynh đều xem được): chỉ tính lần làm đầu của mỗi bài, ngày đạt khi làm từ 10 câu và đúng từ 75%; chuỗi ngày học theo thời khóa biểu (mặc định thứ Hai – thứ Sáu) lên cấp Đồng (1 ngày), Bạc (1 tuần), Vàng (4 tuần), Kim cương (12 tuần)
+- Android: sửa lỗi dùng thử báo không kết nối được máy chủ dù mạng bình thường (cần cập nhật máy chủ)
+- Số phiên bản trên điện thoại xếp dọc sát mép phải, không còn bị nút điều hướng che
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Huy hiệu "Học đều" cho con (máy con và app Phụ huynh đều xem được): chỉ tính lần làm đầu của mỗi bài, ngày đạt khi làm từ 10 câu và đúng từ 75%; chuỗi ngày học theo thời khóa biểu (mặc định thứ Hai – thứ Sáu) lên cấp Đồng (1 ngày), Bạc (1 tuần), Vàng (4 tuần), Kim cương (12 tuần)
+- Android: bản này yêu cầu cài apk mới
 - Máy chưa kích hoạt: màn chính có thông báo "Dùng thử miễn phí 3 ngày", bấm vào mở sẵn ô nhập họ tên và số điện thoại (trước đây nút nằm trong mục Bản quyền, khó thấy)
 - Dùng thử: khi không bật được, app báo rõ nguyên nhân (máy chủ lỗi hay chưa kết nối được) thay vì chỉ nhắc kiểm tra mạng
 - Android: bản này yêu cầu cài apk mới
