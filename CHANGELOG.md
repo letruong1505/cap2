@@ -1,5 +1,6 @@
 ## Bản mới
 - Máy chưa kích hoạt: màn chính có thông báo "Dùng thử miễn phí 3 ngày", bấm vào mở sẵn ô nhập họ tên và số điện thoại (trước đây nút nằm trong mục Bản quyền, khó thấy)
+- Dùng thử: khi không bật được, app báo rõ nguyên nhân (máy chủ lỗi hay chưa kết nối được) thay vì chỉ nhắc kiểm tra mạng
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước

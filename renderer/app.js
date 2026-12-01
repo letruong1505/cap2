@@ -947,7 +947,7 @@ function trialBox() {
       } else if (r.ok) {
         msg.textContent = LICENSE_MESSAGES[r.license && r.license.status] || 'Không bật được dùng thử. Liên hệ Zalo 0968 646 853.';
       } else {
-        msg.textContent = r.offline ? 'Cần kết nối mạng để bật dùng thử. Hãy kiểm tra mạng rồi thử lại.' : (r.error || 'Không bật được dùng thử.');
+        msg.textContent = r.offline ? (r.detail && /^máy chủ/.test(r.detail) ? `Máy chủ đang gặp sự cố (${r.detail}). Hãy thử lại sau hoặc liên hệ Zalo 0968 646 853.` : `Chưa kết nối được máy chủ${r.detail ? ' (' + r.detail + ')' : ''}. Hãy kiểm tra mạng rồi thử lại.`) : (r.error || 'Không bật được dùng thử.');
       }
     } catch {
       msg.textContent = 'Không bật được dùng thử. Hãy thử lại.';

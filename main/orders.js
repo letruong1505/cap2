@@ -15,10 +15,10 @@ function makeClient({ baseUrl = readBaseUrl, fetchFn = (...a) => fetch(...a), ma
       const r = await fetchFn(base + route, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(10000) });
       const data = await r.json().catch(() => ({}));
       if (r.ok) return { ok: true, data };
-      if (r.status >= 500) return { ok: false, offline: true };
+      if (r.status >= 500) return { ok: false, offline: true, detail: `máy chủ lỗi ${r.status}${data && data.error ? ': ' + String(data.error).slice(0, 80) : ''}` };
       return { ok: false, error: data.error || 'Không xử lý được yêu cầu.' };
-    } catch {
-      return { ok: false, offline: true };
+    } catch (e) {
+      return { ok: false, offline: true, detail: e && e.name === 'TimeoutError' ? 'hết thời gian chờ' : `không kết nối được (${String(e && (e.cause && e.cause.code || e.message) || 'lỗi mạng').slice(0, 60)})` };
     }
   }
   return {
