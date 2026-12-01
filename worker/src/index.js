@@ -6,7 +6,7 @@ import { importLegacy } from './legacy.js';
 import { registerLegacy } from './register.js';
 import { progressSettings, progressPush, progressView } from './progress.js';
 import { receiptPage } from './receipt.js';
-import { registerSeller, sellerSummary, adminSellers, markPayout } from './seller.js';
+import { registerSeller, sellerSummary, sellerPage, adminSellers, markPayout } from './seller.js';
 import { partnerLinks, partnerByToken, partnerSummary, partnerPage } from './partner-portal.js';
 import { packKeys, packIndex, packFile } from './pack.js';
 
@@ -113,7 +113,12 @@ async function route(req, env, now) {
     }
     if (req.method === 'POST' && path === '/api/trial') return json(await createTrial(db, env, catalog, await body(req), now), 201);
     if (req.method === 'POST' && path === '/api/seller/register') return json(await registerSeller(db, await body(req), now), 201);
-    if (req.method === 'POST' && path === '/api/seller/summary') return json(await sellerSummary(db, catalog, await body(req), now));
+    if (req.method === 'GET' && path === '/ban-hang') return sellerPage();
+    if (req.method === 'POST' && path === '/api/seller/summary') {
+      const b = await body(req);
+      const out = await sellerSummary(db, catalog, b, now);
+      return json({ ...out, link: `${url.origin}/ban-hang#${out.code}.${String(b.token)}` });
+    }
     if (req.method === 'POST' && path === '/api/register-legacy') return json(await registerLegacy(db, env, catalog, await body(req), now), 201);
     if (req.method === 'POST' && path === '/api/progress/settings') return json(await progressSettings(db, await body(req), now));
     if (req.method === 'POST' && path === '/api/progress/push') return json(await progressPush(db, await body(req), now));
