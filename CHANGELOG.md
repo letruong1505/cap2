@@ -1,8 +1,10 @@
 ## Bản mới
-- Mục "Ứng dụng thực tế" (kiến thức dùng vào việc gì ngoài đời) có trong tất cả bài lý thuyết Toán, Lý, Hóa, Sinh lớp 8
+- Mục "Ứng dụng thực tế" có thêm trong tất cả bài lý thuyết Toán, Lý (KHTN), Hóa, Sinh lớp 6
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Mục "Ứng dụng thực tế" (kiến thức dùng vào việc gì ngoài đời) có trong tất cả bài lý thuyết Toán, Lý, Hóa, Sinh lớp 8
+- Android: bản này yêu cầu cài apk mới
 - Thêm mục "Ứng dụng thực tế" (kiến thức dùng vào việc gì ngoài đời) vào bài lý thuyết; bản thử ở 4 bài lớp 8: Đơn thức, Lực đẩy Archimedes, Dung dịch và nồng độ, Hệ hô hấp
 - Android: bản này yêu cầu cài apk mới
 - Giao diện phần Lý thuyết thoáng hơn (bản thử) cho tất cả các môn lớp 8; có nút "Dùng giao diện cũ" để quay lại như trước
