@@ -229,10 +229,44 @@ function grammarCard(c) {
   return card;
 }
 
+// Bản thử giao diện lý thuyết thoáng hơn: mới áp dụng cho Toán 8.
+function airyEligible(lesson) { return lesson.subject === 'toan' && Number(lesson.grade) === 8; }
+function airyPref() { try { return localStorage.getItem('nl-theory-ui') !== 'old'; } catch (e) { return true; } }
+function setAiryPref(on) { try { localStorage.setItem('nl-theory-ui', on ? 'new' : 'old'); } catch (e) { /* bỏ qua */ } }
+function airyTheory(lesson) { return airyEligible(lesson) && airyPref(); }
+function shortCardTitle(t) {
+  const s = String(t || '');
+  if (!/…$/.test(s)) return s;
+  if (/^Để cộng \(trừ\)/.test(s)) return 'Cộng, trừ đơn thức đồng dạng';
+  const m = s.match(/^(.+?)\s+(là|có)\s/);
+  return m ? m[1] : s.replace(/…$/, '').trim();
+}
+
 function renderTheory(lesson) {
   const box = document.getElementById('theory');
   box.replaceChildren();
-  for (const block of lesson.theory) {
+  const airy = airyTheory(lesson);
+  box.classList.toggle('airy', airy);
+  // Toán 8: nút chuyển qua lại giữa giao diện mới (thoáng) và giao diện cũ.
+  const head = document.getElementById('theory-heading');
+  let sw = document.getElementById('theory-ui-switch');
+  if (airyEligible(lesson)) {
+    if (!sw) {
+      sw = el('button', { type: 'button', id: 'theory-ui-switch', class: 'theory-ui-switch' });
+      head.insertAdjacentElement('afterend', sw);
+    }
+    sw.textContent = airy ? 'Dùng giao diện cũ' : 'Dùng giao diện mới (thoáng hơn)';
+    sw.onclick = () => { setAiryPref(!airy); renderTheory(lesson); };
+    sw.hidden = false;
+  } else if (sw) {
+    sw.hidden = true;
+  }
+  for (let block of lesson.theory) {
+    if (airy && block.type === 'card') {
+      block = Object.assign({}, block, { title: shortCardTitle(block.title) });
+      // Hai thẻ đầu mở sẵn; các thẻ sau thu gọn thành dòng bấm để mở.
+      if (block.n >= 3 && !block.collapse) block.collapse = block.n + '. ' + block.title;
+    }
     if (block.type === 'figure') {
       box.append(figureBlock(block.figureSvg, block.caption));
     } else if (block.type === 'formula') {
