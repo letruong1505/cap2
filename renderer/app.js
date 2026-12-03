@@ -1152,6 +1152,37 @@ function ttBanner(slotId, grades) {
   if (!T || !slot) return;
   T.banner(slot, { grades, names: SUBJECT_BASE, open: ttOpen });
 }
+function ttSubjects(grade) { return (GRADE_SUBJECTS[grade] || []).map((x) => ({ id: x.replace(/\d+$/, ''), name: SUBJECT_LABELS[x] })); }
+/* Thẻ "Học theo thời khóa biểu": các môn của ngày học kế tiếp, môn đã làm bài hôm nay có dấu ✓. */
+function ttStudy(grade) {
+  const T = window.VungTimetable; const slot = document.getElementById('tt-study');
+  if (!T || !slot) return;
+  let attempts = [];
+  try { attempts = (window.VungProgress && window.VungProgress.load(window.localStorage).attempts) || []; } catch { attempts = []; }
+  T.studyCard(slot, { grade, names: SUBJECT_BASE, attempts, open: ttOpen });
+}
+/* Bắt buộc cập nhật: vào lớp mà thời khóa biểu chưa nhập cho tuần này thì hiện hộp thoại có sẵn bảng nhập.
+   "Để sau" chỉ bỏ qua trong lần mở app này; lần sau vào lớp hoặc mở lại app, hộp thoại hiện lại. */
+const ttSkipped = new Set();
+function ttRequireUpdate(grade) {
+  const T = window.VungTimetable;
+  if (!T || ttSkipped.has(grade) || document.getElementById('tt-require')) return;
+  let data; try { data = T.load(window.localStorage); } catch { return; }
+  if (!T.isStale(data, grade, new Date())) return;
+  const ov = el('div', { class: 'tt-require', id: 'tt-require', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Cập nhật thời khóa biểu' });
+  const card = el('div', { class: 'tt-require-card' });
+  const slot = el('div', {});
+  const first = !data.grades[grade];
+  const day = new Date().getDay();
+  card.append(el('h2', {}, first ? `Nhập thời khóa biểu lớp ${grade}` : 'Cập nhật thời khóa biểu tuần mới'),
+    el('p', {}, day === 0
+      ? 'Tối nay là lúc nhập thời khóa biểu cho tuần mới. Mỗi tối, app sẽ xếp sẵn các môn của ngày hôm sau để bạn ôn bài và làm bài trước (tối Chủ nhật là các môn thứ hai).'
+      : 'Mỗi tuần bạn cần nhập lại thời khóa biểu. Mỗi tối, app sẽ xếp sẵn các môn của ngày hôm sau để bạn ôn bài và làm bài trước.'), slot);
+  const later = el('button', { type: 'button', class: 'tt-later' }, 'Để sau');
+  later.addEventListener('click', () => { ttSkipped.add(grade); ov.remove(); });
+  card.append(later); ov.append(card); document.body.append(ov);
+  T.editor(slot, { grade, open: true, subjects: ttSubjects(grade), onSaved: () => { ov.remove(); ttStudy(grade); const c = document.getElementById('tt-card'); if (c) T.editor(c, { grade, subjects: ttSubjects(grade), onSaved: () => ttStudy(grade) }); } });
+}
 function ttSyncNotifications() { if (window.VungTimetable) window.VungTimetable.sync(SUBJECT_BASE); }
 
 function showLaunch() {
@@ -1174,12 +1205,13 @@ function showSubjects(grade) {
     window.VungProgressUI.refreshBadge();
   }
   document.getElementById('breadcrumb').textContent = '';
-  ttBanner('tt-banner', [grade]);
+  { const old = document.getElementById('tt-banner'); if (old) old.replaceChildren(); }
+  ttStudy(grade);
   if (window.VungTimetable) {
     window.VungTimetable.editor(document.getElementById('tt-card'), {
       grade,
-      subjects: (GRADE_SUBJECTS[grade] || []).map((x) => ({ id: x.replace(/\d+$/, ''), name: SUBJECT_LABELS[x] })),
-      onSaved: () => ttBanner('tt-banner', [grade]),
+      subjects: ttSubjects(grade),
+      onSaved: () => ttStudy(grade),
     });
   }
   const box = document.getElementById('subject-list');
@@ -1198,6 +1230,7 @@ function showSubjects(grade) {
     box.append(ex);
   }
   showOnly('subjects');
+  ttRequireUpdate(grade);
 }
 
 // Thanh thông báo cập nhật: luôn hỏi trước khi tải và trước khi cài.

@@ -77,6 +77,32 @@
     return { grade: Number(grade), date: tomorrow, dow, dayName: DOW_NAME[dow], items, sang: ses.s, chieu: ses.c, stale: t.week !== weekKey(tomorrow) };
   }
 
+  /* Ngày học kế tiếp có môn (bỏ Chủ nhật, nhìn tối đa 7 ngày): tối Chủ nhật là các môn thứ hai, thứ bảy cũng vậy.
+     stale: bảng chưa được nhập cho tuần hiện tại (Chủ nhật tính là tuần tới) nên các môn chỉ là gợi ý từ bảng cũ. */
+  function nextStudyDay(data, grade, now) {
+    const t = data.grades[grade];
+    if (isEmptyTT(t)) return null;
+    for (let k = 1; k <= 7; k++) {
+      const D = addDays(now, k); const dow = D.getDay();
+      if (dow === 0) continue;
+      const ses = sessionsOf(t, dow); const items = once(ses.s.concat(ses.c));
+      if (items.length) return { grade: Number(grade), date: D, dow, dayName: DOW_NAME[dow], sang: ses.s, chieu: ses.c, items, tomorrow: k === 1, stale: t.week !== weekKey(now) };
+    }
+    return null;
+  }
+  /* Các môn (mã gốc: toan, ly...) của lớp grade đã làm ít nhất một bài kiểm tra trong ngày now. */
+  function studiedToday(attempts, grade, now) {
+    const a = day0(now).getTime(); const b = a + 86400000; const out = new Set();
+    (attempts || []).forEach((x) => { if (x && Number(x.grade) === Number(grade) && x.t >= a && x.t < b && x.subject) out.add(String(x.subject).replace(/\d+$/, '')); });
+    return out;
+  }
+  /* Số môn đã học / cần học (chỉ tính môn của app; môn tự gõ không đo được). */
+  function studyProgress(next, studied) {
+    if (!next) return { done: 0, total: 0 };
+    const mine = next.items.filter((e) => !custom(e));
+    return { done: mine.filter((e) => studied.has(e)).length, total: mine.length };
+  }
+
   /* Kế hoạch thông báo điện thoại cho HORIZON ngày tới: mỗi ngày học một thông báo vào giờ nhắc của tối hôm trước. */
   function plan(data, now, names) {
     if (!data.remindOn) return [];
@@ -141,6 +167,13 @@
     slot.replaceChildren();
     const data = load(store()); const now = new Date();
     (opts.grades || []).forEach((g) => {
+      if (opts.warn) {
+        const t = data.grades[g];
+        if (t && !isEmptyTT(t) && now.getDay() !== 0 && t.week !== weekKey(now)) {
+          slot.append(h('div', { class: 'tt-banner tt-late', role: 'alert' }, h('b', {}, `Lớp ${g}: con chưa cập nhật thời khóa biểu tuần này`),
+            h('p', {}, 'Hãy nhắc con vào app học, mục Thời khóa biểu để nhập lại, nhờ vậy app nhắc đúng các môn của ngày hôm sau.')));
+        }
+      }
       const r = reminderFor(data, g, now); if (!r) return;
       const chips = h('div', { class: 'tt-chips' });
       const addChips = (label, list) => {
@@ -162,6 +195,35 @@
     });
   }
 
+  /* Thẻ "Học theo thời khóa biểu": các môn của ngày học kế tiếp, môn nào hôm nay đã làm bài thì có dấu ✓.
+     opts = { grade, names, attempts, open(grade, môn), now }. */
+  function studyCard(slot, opts) {
+    slot.replaceChildren();
+    const data = load(store()); const now = opts.now || new Date(); const g = opts.grade;
+    const next = nextStudyDay(data, g, now);
+    if (!next) {
+      slot.append(h('div', { class: 'tt-study' }, h('b', {}, 'Học theo thời khóa biểu'),
+        h('p', { class: 'meta' }, 'Nhập thời khóa biểu tuần này để app xếp sẵn các môn cần học cho ngày hôm sau.')));
+      return;
+    }
+    const studied = studiedToday(opts.attempts, g, now); const pr = studyProgress(next, studied);
+    const when = next.tomorrow ? `Ngày mai (${next.dayName})` : next.dayName;
+    const chips = h('div', { class: 'tt-chips' });
+    next.items.forEach((e) => {
+      const name = labelOf(e, opts.names); const done = !custom(e) && studied.has(e);
+      if (custom(e) || !opts.open) { chips.append(h('span', { class: 'tt-chip' }, name)); return; }
+      const b = h('button', { type: 'button', class: 'tt-chip go' + (done ? ' done' : '') }, (done ? '✓ ' : '') + name);
+      b.addEventListener('click', () => opts.open(g, e));
+      chips.append(b);
+    });
+    const all = pr.total > 0 && pr.done === pr.total;
+    slot.append(h('div', { class: 'tt-study' + (all ? ' all' : ''), role: 'status' },
+      h('b', {}, 'Học theo thời khóa biểu'),
+      h('p', {}, `${when} học ${next.items.length} môn. Hôm nay ôn bài và làm bài trước các môn này:`), chips,
+      pr.total ? h('p', { class: 'meta' }, all ? 'Hôm nay bạn đã làm bài đủ các môn của ngày học tới. Giỏi lắm!' : `Hôm nay đã làm bài ${pr.done}/${pr.total} môn.`) : null,
+      next.stale ? h('p', { class: 'meta tt-warn' }, 'Thời khóa biểu chưa được cập nhật cho tuần mới, các môn trên lấy từ bảng cũ.') : null));
+  }
+
   /* Thẻ nhập thời khóa biểu của một lớp: opts = { grade, subjects: [{id, name}], onSaved }. */
   function editor(slot, opts) {
     const g = String(opts.grade); const now = new Date();
@@ -173,6 +235,7 @@
     const stale = isStale(data, g, now);
     const status = !cur ? 'Chưa nhập' : (stale ? 'Cần cập nhật cho tuần mới' : 'Đã cập nhật tuần này');
     const det = h('details', { class: 'tt-card' + (stale ? ' stale' : '') });
+    if (opts.open) det.open = true;
     det.append(h('summary', {}, h('span', { class: 'tt-title' }, 'Thời khóa biểu'), h('b', { class: 'tt-status' }, status)));
     const body = h('div', { class: 'tt-body' });
     body.append(h('p', { class: 'meta' }, 'Chọn các môn học buổi sáng và buổi chiều mỗi ngày; buổi nào không học thì tick Nghỉ (ô mờ đi, app báo nghỉ). Mỗi tuần nhập lại một lần, app không lưu tuần cũ. Tối hôm trước app sẽ nhắc ôn bài các môn của ngày mai.'));
@@ -247,5 +310,5 @@
     slot.replaceChildren(det);
   }
 
-  return { KEY, DAYS, weekKey, load, save, setTimetable, isStale, isEmptyTT, sessionsOf, sessionText, reminderFor, plan, labelOf, normalize, banner, editor, viewTable, sync };
+  return { KEY, DAYS, weekKey, load, save, setTimetable, isStale, isEmptyTT, sessionsOf, sessionText, reminderFor, nextStudyDay, studiedToday, studyProgress, plan, labelOf, normalize, banner, studyCard, editor, viewTable, sync };
 });
