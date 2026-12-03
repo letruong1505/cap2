@@ -83,3 +83,35 @@ test('thời khóa biểu sáng/chiều: lưu cả hai buổi, chỉ có chiều
   assert.deepStrictEqual(old.grades[12].pm[1], []);
   assert.strictEqual(T.isEmptyTT({ days: { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] }, pm: { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] } }), true);
 });
+
+test('ngày học kế tiếp: tối Chủ nhật là các môn thứ hai, thứ bảy bỏ qua Chủ nhật', () => {
+  const data = mk('2026-11-23', { 1: ['toan', 'x:Ngữ văn'], 3: ['ly'] });
+  const sun = T.nextStudyDay(data, 12, d('2026-11-29', 20));
+  assert.strictEqual(sun.dayName, 'Thứ hai'); assert.strictEqual(sun.tomorrow, true);
+  assert.deepStrictEqual(sun.items, ['toan', 'x:Ngữ văn']);
+  assert.strictEqual(sun.stale, true); // Chủ nhật: bảng tuần trước, cần nhập tuần mới
+  const sat = T.nextStudyDay(data, 12, d('2026-11-28', 10));
+  assert.strictEqual(sat.dayName, 'Thứ hai'); assert.strictEqual(sat.tomorrow, false); assert.strictEqual(sat.stale, false);
+  const tue = T.nextStudyDay(data, 12, d('2026-11-24', 10)); // mai thứ tư có Lý
+  assert.strictEqual(tue.dayName, 'Thứ tư'); assert.strictEqual(tue.tomorrow, true);
+  const wed = T.nextStudyDay(data, 12, d('2026-11-25', 10)); // thứ năm trống, các ngày sau trống, sang thứ hai tuần sau
+  assert.strictEqual(wed.dayName, 'Thứ hai'); assert.strictEqual(wed.tomorrow, false);
+  assert.strictEqual(T.nextStudyDay(data, 11, d('2026-11-24', 10)), null); // lớp chưa nhập
+  assert.strictEqual(T.nextStudyDay(mk('2026-11-23', {}), 12, d('2026-11-24', 10)), null); // bảng rỗng
+});
+
+test('môn đã làm bài hôm nay và tiến độ học theo thời khóa biểu', () => {
+  const day = d('2026-11-29', 21).getTime();
+  const at = [
+    { grade: 12, subject: 'toan', t: day - 3600000 },          // hôm nay, đúng lớp
+    { grade: 12, subject: 'ly', t: day - 2 * 86400000 },        // hôm kia
+    { grade: 11, subject: 'hoa', t: day - 3600000 },            // lớp khác
+    { grade: 12, subject: 'toan8', t: day - 1800000 },          // mã có số lớp vẫn quy về toan
+  ];
+  const st = T.studiedToday(at, 12, new Date(day));
+  assert.deepStrictEqual(Array.from(st).sort(), ['toan']);
+  const data = mk('2026-11-23', { 1: ['toan', 'ly', 'x:Ngữ văn'] });
+  const next = T.nextStudyDay(data, 12, new Date(day));
+  assert.deepStrictEqual(T.studyProgress(next, st), { done: 1, total: 2 }); // môn tự gõ không tính
+  assert.deepStrictEqual(T.studyProgress(null, st), { done: 0, total: 0 });
+});

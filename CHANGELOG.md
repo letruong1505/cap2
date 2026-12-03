@@ -1,8 +1,10 @@
 ## Bản mới
-- Mục "Ứng dụng thực tế" có thêm trong tất cả bài lý thuyết Toán, Lý, Hóa, Sinh lớp 12
+- Thời khóa biểu: vào lớp mà chưa nhập tuần mới thì app yêu cầu cập nhật; thêm mục "Học theo thời khóa biểu" gom các môn của ngày hôm sau; app Phụ huynh báo khi con chưa cập nhật
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Mục "Ứng dụng thực tế" có thêm trong tất cả bài lý thuyết Toán, Lý, Hóa, Sinh lớp 12
+- Android: bản này yêu cầu cài apk mới
 - Mục "Ứng dụng thực tế" có thêm trong tất cả bài lý thuyết Toán, Lý, Hóa, Sinh lớp 11
 - Android: bản này yêu cầu cài apk mới
 - Mục "Ứng dụng thực tế" có thêm trong tất cả bài lý thuyết Toán, Lý, Hóa, Sinh lớp 10

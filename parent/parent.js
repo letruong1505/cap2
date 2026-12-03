@@ -24,7 +24,7 @@
 
   function show(id) { SECTIONS.forEach((s) => { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
   function gradesOf() { return T ? Object.keys(T.load(ls()).grades).map(Number).sort((a, b) => a - b) : []; }
-  function home() { T.banner($('tt-banner-home'), { grades: gradesOf(), names: NAMES }); show('home'); syncTimetable().then(() => applyReminders()); }
+  function home() { T.banner($('tt-banner-home'), { grades: gradesOf(), names: NAMES, warn: true }); show('home'); syncTimetable().then(() => applyReminders()); }
 
   /* Lấy thời khóa biểu con đã đồng bộ lên máy chủ, gộp các lớp lại và lưu để app nhắc học. Trả về { ok, list, error }. */
   async function syncTimetable() {
@@ -35,7 +35,7 @@
     const list = (r.data && r.data.timetables) || [];
     const merged = T.normalize({ remindOn: remindOn(), remindHour: (list[0] && list[0].data.remindHour) || 19, grades: Object.assign({}, ...list.map((x) => x.data.grades)) });
     if (list.length) T.save(ls(), merged); else { const cur = T.load(ls()); cur.grades = {}; T.save(ls(), cur); }
-    T.banner($('tt-banner-home'), { grades: gradesOf(), names: NAMES });
+    T.banner($('tt-banner-home'), { grades: gradesOf(), names: NAMES, warn: true });
     await applyReminders();
     return { ok: true, list, enabled: !!(r.data && r.data.enabled) };
   }
@@ -170,11 +170,11 @@
     };
     show('timetable');
     $('tt-msg').textContent = 'Đang cập nhật...';
-    T.banner($('tt-banner'), { grades: gradesOf(), names: NAMES });
+    T.banner($('tt-banner'), { grades: gradesOf(), names: NAMES, warn: true });
     const res = await syncTimetable();
     if (res.ok && res.list.length && remindOn() && window.NLNotify) { try { await window.NLNotify.request(); await applyReminders(); } catch (e) { /* bỏ qua */ } }
     renderTimetable(res);
-    T.banner($('tt-banner'), { grades: gradesOf(), names: NAMES });
+    T.banner($('tt-banner'), { grades: gradesOf(), names: NAMES, warn: true });
   }
 
   function openBuy(preselect) {
