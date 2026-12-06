@@ -1,8 +1,10 @@
 ## Bản mới
-- Mua khóa học: mỗi khóa Kỹ năng có ảnh nền riêng trong danh sách (app học và app Phụ huynh)
+- Thêm biểu tượng cho các ô lớp 6–12, Ôn thi THPT và các khóa Kỹ năng ở màn chính
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Mua khóa học: mỗi khóa Kỹ năng có ảnh nền riêng trong danh sách (app học và app Phụ huynh)
+- Android: bản này yêu cầu cài apk mới
 - Thời khóa biểu: vào lớp mà chưa nhập tuần mới thì app yêu cầu cập nhật; thêm mục "Học theo thời khóa biểu" gom các môn của ngày hôm sau; app Phụ huynh báo khi con chưa cập nhật
 - Android: bản này yêu cầu cài apk mới
 - Mục "Ứng dụng thực tế" có thêm trong tất cả bài lý thuyết Toán, Lý, Hóa, Sinh lớp 12
