@@ -63,10 +63,10 @@
               <span class="price-name">Gia sư AI <span class="price-detail">(Học sinh từ 12 tuổi trở lên)</span></span>
               <span class="price-value">999.000 đ <s>1.600.000 đ</s> <span class="view-arrow" aria-hidden="true">→</span></span>
             </button>
-            <div class="price-option" data-ico="he-mien-dich-so">
-              <span class="price-name">Hệ miễn dịch số <span class="price-detail">(Học sinh 8 - 11 tuổi)</span></span>
-              <span class="price-value">990.000 đ</span>
-            </div>
+            <button type="button" class="price-option free" data-ico="he-mien-dich-so" id="open-hmds">
+              <span class="price-name">Hệ miễn dịch số <span class="price-detail">(Học sinh 8 - 11 tuổi · xem thử miễn phí)</span></span>
+              <span class="price-value">990.000 đ <span class="view-arrow" aria-hidden="true">→</span></span>
+            </button>
             <div class="price-option" data-ico="lam-chu-the-gioi-so">
               <span class="price-name">Làm chủ thế giới số <span class="price-detail">(Học sinh 12 - 15 tuổi)</span></span>
               <span class="price-value">1.490.000 đ</span>
@@ -196,6 +196,10 @@
       <div id="giasu-body"></div>
     </section>
 
+    <section id="hmds" class="panel" hidden>
+      <div id="hmds-body"></div>
+    </section>
+
     <section id="tuduy" class="panel" hidden>
       <div id="tuduy-body"></div>
     </section>
@@ -292,6 +296,8 @@
   <script src="ai-work.js"></script>
   <script src="gia-su-ai-content.js"></script>
   <script src="gia-su-ai.js"></script>
+  <script src="he-mien-dich-so-content.js"></script>
+  <script src="he-mien-dich-so.js"></script>
   <script src="tu-duy-content.js"></script>
   <script src="tu-duy.js"></script>
   <script src="national-data.js"></script>

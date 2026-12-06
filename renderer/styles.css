@@ -1311,3 +1311,16 @@ button.tt-chip { cursor: pointer; }
 .price-option[data-ico] { position: relative; padding-left: 68px; }
 .price-option[data-ico] > .ico-badge { position: absolute; left: 16px; top: 12px; }
 @media (max-width: 600px) { .grade-tile .grade-ico { width: 36px; height: 36px; top: 40px; right: 10px; } .grade-tile .grade-ico svg { width: 22px; height: 22px; } }
+
+/* Khóa Hệ miễn dịch số (trẻ 8–11 tuổi): chữ to hơn, khung chuyện kể, câu thần chú và tình huống có đáp án ẩn. */
+.hmds-lesson { font-size: 17px; line-height: 1.6; }
+.hmds-lesson .hmds-story { background: #fff8e1; border-color: #f2d48a; }
+.hmds-lesson .hmds-story .lbl { color: #a85f14; }
+.hmds-lesson .hmds-chant p { font-size: 20px; font-weight: 800; color: #17406b; text-align: center; margin: 6px 0 2px; }
+.hmds-lesson .hmds-badge .lbl { color: #1e6b3e; }
+.hmds-lesson .hmds-q { border-top: 1px dashed #e8c58a; padding-top: 8px; margin-top: 8px; }
+.hmds-lesson .hmds-q:first-of-type { border-top: 0; }
+.hmds-lesson .hmds-q p { margin: 4px 0; }
+.hmds-lesson .hmds-q details { background: #f1f8f3; border-color: #b9dcc4; }
+.hmds-lesson .hmds-q summary { color: #1e6b3e; }
+.hmds-lesson .hmds-fig svg text { font-family: inherit; }
