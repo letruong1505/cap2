@@ -1,8 +1,10 @@
 ## Bản mới
-- Khóa Hệ miễn dịch số (8–11 tuổi) đã có giáo trình: 7 bài có hình minh họa, thử thách tổng hợp và phần dành cho bố mẹ
+- Khóa Làm chủ thế giới số (12–15 tuổi) đã có giáo trình: 11 bài có hình minh họa, tổng kết và phần dành cho bố mẹ
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Khóa Hệ miễn dịch số (8–11 tuổi) đã có giáo trình: 7 bài có hình minh họa, thử thách tổng hợp và phần dành cho bố mẹ
+- Android: bản này yêu cầu cài apk mới
 - Thêm biểu tượng cho các ô lớp 6–12, Ôn thi THPT và các khóa Kỹ năng ở màn chính
 - Android: bản này yêu cầu cài apk mới
 - Mua khóa học: mỗi khóa Kỹ năng có ảnh nền riêng trong danh sách (app học và app Phụ huynh)

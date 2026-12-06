@@ -1,4 +1,4 @@
-// Nạp nội dung khóa Kỹ năng đã tải về máy vào các biến của giao diện (window.TUDUY, GIA_SU_AI, HE_MIEN_DICH_SO, AI_WORK_*).
+// Nạp nội dung khóa Kỹ năng đã tải về máy vào các biến của giao diện (window.TUDUY, GIA_SU_AI, HE_MIEN_DICH_SO, LAM_CHU_THE_GIOI_SO, AI_WORK_*).
 // Bản build tách gói chỉ giữ tiêu đề các bài trả phí; nội dung nằm trong gói của khóa, chỉ trả về khi bản quyền có đúng khóa đó.
 // Bản build đầy đủ thì cầu nối trả rỗng (giao diện đã có sẵn nội dung), nên các hàm dưới đây không làm gì.
 (function () {
@@ -33,7 +33,7 @@
   if (window.vungBai && window.vungBai.onPacks) window.vungBai.onPacks((st) => { if (st && st.state === 'ready') for (const k of Object.keys(merged)) delete merged[k]; });
 
   // Khóa có gói nội dung riêng; khớp tools/build-packs.js và worker/src/pack.js.
-  const PACKED = ['tu-duy-lap-trinh-scratch', 'tu-duy-lap-trinh-python', 'gia-su-ai', 'he-mien-dich-so', 'ai-nguoi-di-lam-claude', 'ai-nguoi-di-lam-chatgpt', 'ai-nguoi-di-lam-gemini'];
+  const PACKED = ['tu-duy-lap-trinh-scratch', 'tu-duy-lap-trinh-python', 'gia-su-ai', 'he-mien-dich-so', 'lam-chu-the-gioi-so', 'ai-nguoi-di-lam-claude', 'ai-nguoi-di-lam-chatgpt', 'ai-nguoi-di-lam-gemini'];
   const MSG_LOADING = 'Đang tải nội dung bài học…';
   const MSG_MISSING = 'Nội dung khóa học này chưa được tải về máy. Hãy giữ kết nối mạng; phần mềm sẽ tự tải, rồi mở lại bài.';
 

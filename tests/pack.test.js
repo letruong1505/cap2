@@ -150,7 +150,7 @@ const REAL = path.join(__dirname, '..', 'renderer');
 const evalFile = (f) => { const w = {}; vm.runInNewContext(fs.readFileSync(f, 'utf8'), { window: w }); return JSON.parse(JSON.stringify(w)); };
 function rendererCopy() {
   const d = tmp();
-  for (const f of new Set([...COURSES.map((c) => c.file), 'tu-duy.js', 'gia-su-ai.js', 'he-mien-dich-so.js'])) fs.copyFileSync(path.join(REAL, f), path.join(d, f));
+  for (const f of new Set([...COURSES.map((c) => c.file), 'tu-duy.js', 'gia-su-ai.js', 'he-mien-dich-so.js', 'lam-chu-the-gioi-so.js'])) fs.copyFileSync(path.join(REAL, f), path.join(d, f));
   return d;
 }
 
@@ -160,6 +160,7 @@ test('khóa Kỹ năng: danh sách bài xem thử khớp module giao diện (kh�
   assert.deepEqual(free['tu-duy-lap-trinh-python'], ['tongquan', 'caidat', 'c1b2']);
   assert.deepEqual(free['gia-su-ai'], ['tongquan', 'bai1', 'bai2']);
   assert.deepEqual(free['he-mien-dich-so'], ['tongquan', 'bai1', 'phuhuynh']);
+  assert.deepEqual(free['lam-chu-the-gioi-so'], ['tongquan', 'bai1', 'phuhuynh']);
   assert.deepEqual(free['ai-nguoi-di-lam-claude'], []);
 });
 

@@ -35,7 +35,7 @@ export const gradeKey = (master, grade) => derive(master, `nl-pack-v1:lop${grade
 export const courseKey = (master, id) => derive(master, `nl-pack-v1:course:${id}`);
 
 // Các khóa Kỹ năng có gói nội dung. Khóa bản cũ 'tu-duy-lap-trinh' (đã bán chung) mở cả hai lộ trình.
-export const PACKED_COURSES = ['tu-duy-lap-trinh-scratch', 'tu-duy-lap-trinh-python', 'gia-su-ai', 'he-mien-dich-so', 'ai-nguoi-di-lam-claude', 'ai-nguoi-di-lam-chatgpt', 'ai-nguoi-di-lam-gemini'];
+export const PACKED_COURSES = ['tu-duy-lap-trinh-scratch', 'tu-duy-lap-trinh-python', 'gia-su-ai', 'he-mien-dich-so', 'lam-chu-the-gioi-so', 'ai-nguoi-di-lam-claude', 'ai-nguoi-di-lam-chatgpt', 'ai-nguoi-di-lam-gemini'];
 const LEGACY_COURSE = { 'tu-duy-lap-trinh': ['tu-duy-lap-trinh-scratch', 'tu-duy-lap-trinh-python'] };
 
 async function parseKey(pem, text) {

@@ -131,7 +131,7 @@ test('cầu nối: bài trả phí không có trong apk thì đọc từ gói; c
 
 test('điện thoại: gói khóa Kỹ năng tải về, chỉ trả cho khóa đã mua; bản không tách gói thì trả rỗng', async () => {
   const rd = tmp();
-  for (const f of ['tu-duy-content.js', 'tu-duy.js', 'gia-su-ai-content.js', 'gia-su-ai.js', 'he-mien-dich-so-content.js', 'he-mien-dich-so.js', 'ai-work-claude.js', 'ai-work-chatgpt.js', 'ai-work-gemini.js']) fs.copyFileSync(path.join(__dirname, '..', 'renderer', f), path.join(rd, f));
+  for (const f of ['tu-duy-content.js', 'tu-duy.js', 'gia-su-ai-content.js', 'gia-su-ai.js', 'he-mien-dich-so-content.js', 'he-mien-dich-so.js', 'lam-chu-the-gioi-so-content.js', 'lam-chu-the-gioi-so.js', 'ai-work-claude.js', 'ai-work-chatgpt.js', 'ai-work-gemini.js']) fs.copyFileSync(path.join(__dirname, '..', 'renderer', f), path.join(rd, f));
   const out = tmp(); const built = build({ contentDir: content(), outDir: out, master: MASTER, rendererDir: rd });
   const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
   const raw = new Uint8Array(publicKey.export({ type: 'spki', format: 'der' }).subarray(-32));
