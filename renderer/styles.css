@@ -1296,3 +1296,8 @@ button.tt-chip { cursor: pointer; }
 .tt-require-card { width: min(720px, 100%); margin: auto; padding: 18px 18px 14px; border-radius: 14px; background: var(--paper, #fff); box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
 .tt-require-card h2 { margin: 0 0 6px; }
 .tt-later { display: block; margin: 10px 0 0 auto; padding: 6px 14px; border: 1px solid var(--rule); border-radius: 8px; background: transparent; font: inherit; font-size: 14px; color: #5b6b7a; cursor: pointer; }
+
+/* Ảnh nền khóa học trong danh sách mua */
+.buy-item.has-cover { grid-template-columns: 22px 112px 1fr auto; }
+.buy-cover { width: 112px; height: 63px; object-fit: cover; border-radius: 8px; background: #0f2548; display: block; }
+@media (max-width: 600px) { .buy-item.has-cover { grid-template-columns: 22px 84px 1fr; } .buy-item.has-cover .buy-iprice { grid-column: 3; justify-items: start; } .buy-cover { width: 84px; height: 47px; } }
