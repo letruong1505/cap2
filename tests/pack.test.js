@@ -150,7 +150,7 @@ const REAL = path.join(__dirname, '..', 'renderer');
 const evalFile = (f) => { const w = {}; vm.runInNewContext(fs.readFileSync(f, 'utf8'), { window: w }); return JSON.parse(JSON.stringify(w)); };
 function rendererCopy() {
   const d = tmp();
-  for (const f of new Set([...COURSES.map((c) => c.file), 'tu-duy.js', 'gia-su-ai.js'])) fs.copyFileSync(path.join(REAL, f), path.join(d, f));
+  for (const f of new Set([...COURSES.map((c) => c.file), 'tu-duy.js', 'gia-su-ai.js', 'he-mien-dich-so.js'])) fs.copyFileSync(path.join(REAL, f), path.join(d, f));
   return d;
 }
 
@@ -159,6 +159,7 @@ test('khóa Kỹ năng: danh sách bài xem thử khớp module giao diện (kh�
   assert.deepEqual(free['tu-duy-lap-trinh-scratch'], ['tongquan', 'giaodien', 'c1b1', 'c1b2', 'c1b3']);
   assert.deepEqual(free['tu-duy-lap-trinh-python'], ['tongquan', 'caidat', 'c1b2']);
   assert.deepEqual(free['gia-su-ai'], ['tongquan', 'bai1', 'bai2']);
+  assert.deepEqual(free['he-mien-dich-so'], ['tongquan', 'bai1', 'phuhuynh']);
   assert.deepEqual(free['ai-nguoi-di-lam-claude'], []);
 });
 
@@ -188,6 +189,15 @@ test('khóa Kỹ năng: cắt nội dung trả phí khỏi giao diện, gói gi�
   vm.runInNewContext(code, { window: gs });
   gs.NLCourse.merge(decryptPack(fs.readFileSync(path.join(out, r.index.courses['gia-su-ai'].file)), deriveCourseKey(MASTER, 'gia-su-ai')));
   assert.deepEqual(JSON.parse(JSON.stringify(gs.GIA_SU_AI)), gsBefore.GIA_SU_AI);
+  // Hệ miễn dịch số: bài xem thử còn nguyên (kèm hình), bài trả phí chỉ còn tiêu đề; nạp gói ra đúng bản đầy đủ
+  const hmBefore = evalFile(path.join(REAL, 'he-mien-dich-so-content.js'));
+  const hm = { ...evalFile(path.join(rd, 'he-mien-dich-so-content.js')), JSON };
+  assert.ok(hm.HE_MIEN_DICH_SO.bai1.html.includes('<svg') && hm.HE_MIEN_DICH_SO.phuhuynh.html);
+  assert.equal(hm.HE_MIEN_DICH_SO.bai2.html, undefined);
+  assert.equal(hm.HE_MIEN_DICH_SO.bai2.title, hmBefore.HE_MIEN_DICH_SO.bai2.title);
+  vm.runInNewContext(code, { window: hm });
+  hm.NLCourse.merge(decryptPack(fs.readFileSync(path.join(out, r.index.courses['he-mien-dich-so'].file)), deriveCourseKey(MASTER, 'he-mien-dich-so')));
+  assert.deepEqual(JSON.parse(JSON.stringify(hm.HE_MIEN_DICH_SO)), hmBefore.HE_MIEN_DICH_SO);
   // sai khoá thì không đọc được
   assert.throws(() => decryptPack(fs.readFileSync(path.join(out, r.index.courses['gia-su-ai'].file)), deriveCourseKey(MASTER, 'cong-dan-so')));
 });
