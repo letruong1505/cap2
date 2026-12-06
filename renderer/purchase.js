@@ -257,7 +257,9 @@
       c.items.map((x) => {
         const cb = h('input', { type: 'checkbox', checked: st.picks.has(x.id) });
         cb.addEventListener('change', () => { cb.checked ? st.picks.add(x.id) : st.picks.delete(x.id); renderSummary(); });
-        return h('label', { class: 'buy-item' }, cb,
+        const cv = window.NL_COVERS ? window.NL_COVERS.coverFor(x.id) : '';
+        return h('label', { class: 'buy-item' + (cv ? ' has-cover' : '') }, cb,
+          cv ? h('img', { class: 'buy-cover', src: cv, alt: '', loading: 'lazy' }) : null,
           h('span', { class: 'buy-iname' }, x.name, h('small', {}, x.note)),
           h('span', { class: 'buy-iprice' }, money(x.price), x.was ? h('s', {}, money(x.was)) : null));
       })));
