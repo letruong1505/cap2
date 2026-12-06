@@ -1301,3 +1301,13 @@ button.tt-chip { cursor: pointer; }
 .buy-item.has-cover { grid-template-columns: 22px 112px 1fr auto; }
 .buy-cover { width: 112px; height: 63px; object-fit: cover; border-radius: 8px; background: #0f2548; display: block; }
 @media (max-width: 600px) { .buy-item.has-cover { grid-template-columns: 22px 84px 1fr; } .buy-item.has-cover .buy-iprice { grid-column: 3; justify-items: start; } .buy-cover { width: 84px; height: 47px; } }
+
+/* Biểu tượng ô lớp và khóa Kỹ năng */
+.ico-badge { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border-radius: 12px; }
+.ico-badge svg { width: 24px; height: 24px; }
+.grade-tile .grade-ico { position: absolute; right: 14px; top: 46px; width: 44px; height: 44px; border-radius: 14px; }
+.grade-tile .grade-ico svg { width: 28px; height: 28px; }
+.grade-tile:disabled .grade-ico { opacity: .55; }
+.price-option[data-ico] { position: relative; padding-left: 68px; }
+.price-option[data-ico] > .ico-badge { position: absolute; left: 16px; top: 12px; }
+@media (max-width: 600px) { .grade-tile .grade-ico { width: 36px; height: 36px; top: 40px; right: 10px; } .grade-tile .grade-ico svg { width: 22px; height: 22px; } }

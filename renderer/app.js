@@ -1048,6 +1048,8 @@ function renderGrades() {
       el('span', { class: 'grade-num' }, String(g.grade)),
       el('span', { class: 'grade-note' }, `${g.available ? `${(GRADE_SUBJECTS[g.grade] || []).length} môn học` : 'Đang biên soạn'} · ${GRADE_PRICE[g.grade] || ''}`),
     );
+    const ib = window.NL_ICONS && window.NL_ICONS.badge('grade', g.grade);
+    if (ib) { ib.classList.add('grade-ico'); btn.append(ib); }
     if (g.grade === 9) {
       btn.classList.add('grade-gift');
       btn.append(giftBadge(), el('span', { class: 'gift-note' }, 'Tặng bộ đề ôn thi chuyển cấp'));
@@ -1063,6 +1065,8 @@ function renderGrades() {
     el('span', { class: 'grade-num long' }, 'THPT'),
     el('span', { class: 'grade-note' }, 'Đang biên soạn · 555.000 đ'),
   );
+  const tb = window.NL_ICONS && window.NL_ICONS.badge('other', 'thpt');
+  if (tb) { tb.classList.add('grade-ico'); thpt.append(tb); }
   thpt.addEventListener('click', () => showThpt());
   box.append(thpt);
 }
