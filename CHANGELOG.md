@@ -1,5 +1,6 @@
 ## Bản mới
 - Giá mỗi lớp hiện ở dòng riêng, dưới số môn học
+- Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
 - Giao diện màn hình chính mới: lớp học chia khối THCS và THPT, khóa Kỹ năng xếp theo độ tuổi, mỗi lứa tuổi một màu; AI cho người đi làm tách thành 3 thẻ ChatGPT, Claude, Gemini
