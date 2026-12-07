@@ -1038,28 +1038,34 @@ function claimDeviceBox() {
   );
 }
 
+function gradeTile(g) {
+  const btn = el('button', { class: 'grade-tile', type: 'button', 'aria-label': `Lớp ${g.grade}` });
+  btn.append(
+    el('span', { class: 'grade-word' }, 'Lớp'),
+    el('span', { class: 'grade-num' }, String(g.grade)),
+    el('span', { class: 'grade-note' }, `${g.available ? `${(GRADE_SUBJECTS[g.grade] || []).length} môn học` : 'Đang biên soạn'} · ${GRADE_PRICE[g.grade] || ''}`),
+  );
+  const ib = window.NL_ICONS && window.NL_ICONS.badge('grade', g.grade);
+  if (ib) { ib.classList.add('grade-ico'); btn.append(ib); }
+  if (g.grade === 9) {
+    btn.classList.add('grade-gift');
+    btn.append(giftBadge(), el('span', { class: 'gift-note' }, 'Tặng bộ đề ôn thi chuyển cấp'));
+  }
+  if (g.available) btn.addEventListener('click', () => showSubjects(g.grade));
+  else btn.disabled = true;
+  return btn;
+}
+
+// Màn hình chính: hai khối lớp theo cấp học (THCS xanh lá, THPT xanh dương), Ôn thi THPT nằm cuối khối THPT.
 function renderGrades() {
   const box = document.getElementById('grades');
-  box.replaceChildren();
-  for (const g of GRADES) {
-    const btn = el('button', { class: 'grade-tile', type: 'button', 'aria-label': `Lớp ${g.grade}` });
-    btn.append(
-      el('span', { class: 'grade-word' }, 'Lớp'),
-      el('span', { class: 'grade-num' }, String(g.grade)),
-      el('span', { class: 'grade-note' }, `${g.available ? `${(GRADE_SUBJECTS[g.grade] || []).length} môn học` : 'Đang biên soạn'} · ${GRADE_PRICE[g.grade] || ''}`),
-    );
-    const ib = window.NL_ICONS && window.NL_ICONS.badge('grade', g.grade);
-    if (ib) { ib.classList.add('grade-ico'); btn.append(ib); }
-    if (g.grade === 9) {
-      btn.classList.add('grade-gift');
-      btn.append(giftBadge(), el('span', { class: 'gift-note' }, 'Tặng bộ đề ôn thi chuyển cấp'));
-    }
-    if (g.available) btn.addEventListener('click', () => showSubjects(g.grade));
-    else btn.disabled = true;
-    box.append(btn);
-  }
+  const band = (cls, title, age, tiles) => el('div', { class: `grade-band ${cls}` },
+    el('div', { class: 'grade-band-head' }, el('h2', {}, title), el('span', {}, age)),
+    el('div', { class: 'grade-tiles' }, ...tiles));
+  const thcs = GRADES.filter((g) => g.grade <= 9).map(gradeTile);
+  const thptTiles = GRADES.filter((g) => g.grade >= 10).map(gradeTile);
   // Ôn thi THPT: màn hình khung (chọn tổ hợp, khối thi); bài học và đề đang được biên soạn.
-  const thpt = el('button', { class: 'grade-tile', type: 'button', 'aria-label': 'Ôn thi THPT' });
+  const thpt = el('button', { class: 'grade-tile grade-exam', type: 'button', 'aria-label': 'Ôn thi THPT' });
   thpt.append(
     el('span', { class: 'grade-word' }, 'Ôn thi'),
     el('span', { class: 'grade-num long' }, 'THPT'),
@@ -1068,7 +1074,10 @@ function renderGrades() {
   const tb = window.NL_ICONS && window.NL_ICONS.badge('other', 'thpt');
   if (tb) { tb.classList.add('grade-ico'); thpt.append(tb); }
   thpt.addEventListener('click', () => showThpt());
-  box.append(thpt);
+  thptTiles.push(thpt);
+  box.replaceChildren(
+    band('band-thcs', 'Văn hóa THCS', '11–15 tuổi', thcs),
+    band('band-thpt', 'Văn hóa THPT', '15–18 tuổi', thptTiles));
 }
 
 function showThpt() {
@@ -1109,9 +1118,10 @@ function showPurchase(preselect) {
   showOnly('purchase');
 }
 
-function showAiWork() {
+function showAiWork(ai) {
   document.getElementById('breadcrumb').textContent = '';
   window.AiWork.open({
+    ai,
     license: () => lastLicense,
     onBuy: (id) => { showPurchase(id); },
     onExit: () => showLaunch(),
@@ -1169,9 +1179,10 @@ function showCongDanSo() {
   showOnly('cds');
 }
 
-function showTuDuy() {
+function showTuDuy(track) {
   document.getElementById('breadcrumb').textContent = '';
   window.TuDuy.open({
+    track,
     license: () => lastLicense,
     onBuy: (id) => { showPurchase(id); },
     onExit: () => showLaunch(),
@@ -1360,13 +1371,15 @@ async function init() {
     document.getElementById('btn-national-back').addEventListener('click', () => showLaunch());
     document.getElementById('btn-thpt-back').addEventListener('click', () => showLaunch());
     document.getElementById('open-national').addEventListener('click', () => showNational());
-    document.getElementById('open-aiwork').addEventListener('click', () => showAiWork());
-    document.getElementById('open-giasu').addEventListener('click', () => showGiaSu());
-    document.getElementById('open-tuduy').addEventListener('click', () => showTuDuy());
-    document.getElementById('open-hmds').addEventListener('click', () => showHeMienDichSo());
-    document.getElementById('open-lctgs').addEventListener('click', () => showLamChuTheGioiSo());
-    document.getElementById('open-rgs').addEventListener('click', () => showRanhGioiSo());
-    document.getElementById('open-cds').addEventListener('click', () => showCongDanSo());
+    // Thẻ khóa Kỹ năng trên lộ trình theo độ tuổi: một khóa có thể xuất hiện ở nhiều cột.
+    const OPENERS = {
+      aiwork: (b) => showAiWork(b.dataset.ai), giasu: () => showGiaSu(), tuduy: (b) => showTuDuy(b.dataset.track),
+      hmds: () => showHeMienDichSo(), lctgs: () => showLamChuTheGioiSo(), rgs: () => showRanhGioiSo(), cds: () => showCongDanSo(),
+    };
+    document.querySelectorAll('#launch [data-open]').forEach((b) => {
+      const go = OPENERS[b.dataset.open];
+      if (go) b.addEventListener('click', () => go(b));
+    });
     const openProg = async (kind, grade) => {
       const ui = window.VungProgressUI;
       if (kind === 'report' && window.VungPinUI && !(await window.VungPinUI.ensureUnlocked())) return;
