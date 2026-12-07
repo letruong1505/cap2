@@ -71,10 +71,10 @@
               <span class="price-name">Làm chủ thế giới số <span class="price-detail">(Học sinh 12 - 15 tuổi · xem thử miễn phí)</span></span>
               <span class="price-value">1.490.000 đ <span class="view-arrow" aria-hidden="true">→</span></span>
             </button>
-            <div class="price-option" data-ico="cong-dan-so">
-              <span class="price-name">Công dân số <span class="price-detail">(Học sinh 16 - 18 tuổi)</span></span>
-              <span class="price-value">1.990.000 đ</span>
-            </div>
+            <button type="button" class="price-option free" data-ico="cong-dan-so" id="open-cds">
+              <span class="price-name">Công dân số <span class="price-detail">(Học sinh 16 - 18 tuổi · xem thử miễn phí)</span></span>
+              <span class="price-value">1.990.000 đ <span class="view-arrow" aria-hidden="true">→</span></span>
+            </button>
             <button type="button" class="price-option free" data-ico="ranh-gioi-so" id="open-rgs">
               <span class="price-name">Ranh giới số <span class="price-detail">(Học sinh THPT &amp; tân sinh viên · xem thử miễn phí)</span></span>
               <span class="price-value">1.490.000 đ <span class="view-arrow" aria-hidden="true">→</span></span>
@@ -208,6 +208,10 @@
       <div id="rgs-body"></div>
     </section>
 
+    <section id="cds" class="panel" hidden>
+      <div id="cds-body"></div>
+    </section>
+
     <section id="tuduy" class="panel" hidden>
       <div id="tuduy-body"></div>
     </section>
@@ -310,6 +314,8 @@
   <script src="lam-chu-the-gioi-so.js"></script>
   <script src="ranh-gioi-so-content.js"></script>
   <script src="ranh-gioi-so.js"></script>
+  <script src="cong-dan-so-content.js"></script>
+  <script src="cong-dan-so.js"></script>
   <script src="tu-duy-content.js"></script>
   <script src="tu-duy.js"></script>
   <script src="national-data.js"></script>

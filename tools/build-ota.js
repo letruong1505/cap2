@@ -18,7 +18,7 @@ const SKIP = (rel) => rel.startsWith('content/') || rel.startsWith('fonts/') || 
 // Bản build tách gói (main/content-mode.json): file nội dung khóa Kỹ năng đã bị cắt bớt nên không đưa vào gói OTA. Máy cài apk cũ (nội dung
 // đầy đủ trong apk) khi nhận OTA vẫn nạp file đầy đủ của apk; máy cài apk mới nhận nội dung qua gói tải về. Xem tools/build-packs.js.
 const PRUNED = fs.existsSync(path.join(__dirname, '..', 'main', 'content-mode.json'));
-const PRUNED_FILES = new Set(['tu-duy-content.js', 'gia-su-ai-content.js', 'he-mien-dich-so-content.js', 'lam-chu-the-gioi-so-content.js', 'ranh-gioi-so-content.js', 'ai-work-claude.js', 'ai-work-chatgpt.js', 'ai-work-gemini.js']);
+const PRUNED_FILES = new Set(['tu-duy-content.js', 'gia-su-ai-content.js', 'he-mien-dich-so-content.js', 'lam-chu-the-gioi-so-content.js', 'ranh-gioi-so-content.js', 'cong-dan-so-content.js', 'ai-work-claude.js', 'ai-work-chatgpt.js', 'ai-work-gemini.js']);
 const skipPruned = (rel) => PRUNED && PRUNED_FILES.has(rel);
 
 const b64u = (buf) => Buffer.from(buf).toString('base64url');
