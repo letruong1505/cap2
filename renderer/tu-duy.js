@@ -103,7 +103,10 @@
   }
 
   window.TuDuy = {
-    open(c) { ctx = Object.assign(ctx, c || {}); body = document.getElementById('tuduy-body'); trackScreen(); },
+    open(c) {
+      ctx = Object.assign(ctx, c || {}); body = document.getElementById('tuduy-body');
+      if (c && c.track && TRACKS[c.track]) listScreen(c.track); else trackScreen();
+    },
     _free: FREE, _course: COURSE, _legacy: LEGACY_ID,
   };
 })();

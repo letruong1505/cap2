@@ -21,13 +21,12 @@
           <footer>Chủ tịch Hồ Chí Minh</footer>
         </blockquote>
         <p class="hello">Chào bạn, Vất vả hôm nay cho Ngày mai tươi sáng!</p>
-        <p class="greeting">Mỗi ngày một bài, vững vàng cả năm.</p>
-        <h1>Chọn lớp học</h1>
+        <h1 class="greeting">Mỗi ngày một bài, vững vàng cả năm.</h1>
       </header>
       <div id="tt-banner-launch"></div>
       <div id="trial-offer" class="trial-offer" hidden></div>
       <div id="pack-status" class="pack-banner" hidden></div>
-      <div class="grade-tiles" id="grades"></div>
+      <div class="grade-bands" id="grades"></div>
       <div class="goal-box" id="goal-box"></div>
       <div id="redo-box"></div>
       <div class="launch-tools">
@@ -37,68 +36,116 @@
         <button type="button" id="open-seller">Bán hàng cùng Nam Linh (nhận hoa hồng)</button>
       </div>
 
-      <div class="license-bar">
-        <div class="license-main">
+      <section class="skill-path" aria-labelledby="skill-path-title">
+        <div class="skill-path-head">
+          <h2 id="skill-path-title">Lộ trình Kỹ năng theo độ tuổi</h2>
+          <p class="pricing-terms">Mua một lần, dùng <b>vĩnh viễn</b> trên <b>1 máy tính và 1 điện thoại</b>.</p>
+        </div>
+        <div class="age-cols">
+        <div class="age-col age-811">
+          <div class="age-col-head"><span class="age-col-kicker">Tiểu học</span><span class="age-col-title">8–11 tuổi</span></div>
+          <div class="age-col-body">
+            <button type="button" class="age-card" data-ico="he-mien-dich-so" id="open-hmds" data-open="hmds">
+              <span class="age-card-name">Hệ miễn dịch số</span>
+              <span class="age-card-sub">Xem thử miễn phí</span>
+              <span class="age-card-price">990.000 đ</span>
+            </button>
+            <button type="button" class="age-card" data-ico="tu-duy-lap-trinh" id="open-tuduy" data-open="tuduy" data-track="k811">
+              <span class="age-card-name">Tư duy &amp; lập trình Scratch</span>
+              <span class="age-card-sub">Xem thử miễn phí</span>
+              <span class="age-card-price">1.490.000 đ</span>
+            </button>
+          </div>
+        </div>
+        <div class="age-col age-1215">
+          <div class="age-col-head"><span class="age-col-kicker">THCS</span><span class="age-col-title">12–15 tuổi</span></div>
+          <div class="age-col-body">
+            <button type="button" class="age-card" data-ico="lam-chu-the-gioi-so" id="open-lctgs" data-open="lctgs">
+              <span class="age-card-name">Làm chủ thế giới số</span>
+              <span class="age-card-sub">Xem thử miễn phí</span>
+              <span class="age-card-price">1.490.000 đ</span>
+            </button>
+            <button type="button" class="age-card" data-ico="gia-su-ai" id="open-giasu" data-open="giasu">
+              <span class="age-card-name">Gia sư AI</span>
+              <span class="age-card-sub">Từ 12 tuổi</span>
+              <span class="age-card-price">999.000 đ <s>1.600.000 đ</s></span>
+            </button>
+            <button type="button" class="age-card" data-ico="tu-duy-lap-trinh" data-open="tuduy" data-track="k1218">
+              <span class="age-card-name">Tư duy &amp; lập trình Python</span>
+              <span class="age-card-sub">12–18 tuổi · xem thử miễn phí</span>
+              <span class="age-card-price">1.490.000 đ</span>
+            </button>
+          </div>
+        </div>
+        <div class="age-col age-1618">
+          <div class="age-col-head"><span class="age-col-kicker">THPT</span><span class="age-col-title">16–18 tuổi</span></div>
+          <div class="age-col-body">
+            <button type="button" class="age-card" data-ico="cong-dan-so" id="open-cds" data-open="cds">
+              <span class="age-card-name">Công dân số</span>
+              <span class="age-card-sub">Xem thử miễn phí</span>
+              <span class="age-card-price">1.990.000 đ</span>
+            </button>
+            <button type="button" class="age-card" data-ico="gia-su-ai" data-open="giasu">
+              <span class="age-card-name">Gia sư AI</span>
+              <span class="age-card-sub">Học và ôn thi cùng AI</span>
+              <span class="age-card-price">999.000 đ <s>1.600.000 đ</s></span>
+            </button>
+          </div>
+        </div>
+        <div class="age-col age-sv">
+          <div class="age-col-head"><span class="age-col-kicker">Bước ra đời</span><span class="age-col-title">THPT, sinh viên</span></div>
+          <div class="age-col-body">
+            <button type="button" class="age-card" data-ico="ranh-gioi-so" id="open-rgs" data-open="rgs">
+              <span class="age-card-name">Ranh giới số</span>
+              <span class="age-card-sub">Xem thử miễn phí</span>
+              <span class="age-card-price">1.490.000 đ</span>
+            </button>
+          </div>
+        </div>
+        <div class="age-col age-work">
+          <div class="age-col-head"><span class="age-col-kicker">Người lớn</span><span class="age-col-title">Người đi làm</span></div>
+          <div class="age-col-body">
+            <button type="button" class="age-card" data-ico="ai-nguoi-di-lam" id="open-aiwork" data-open="aiwork" data-ai="chatgpt">
+              <span class="age-card-name">Làm việc với ChatGPT</span>
+              <span class="age-card-sub">AI cho người đi làm · xem thử</span>
+              <span class="age-card-price">1.990.000 đ</span>
+            </button>
+            <button type="button" class="age-card" data-ico="ai-nguoi-di-lam" data-open="aiwork" data-ai="claude">
+              <span class="age-card-name">Làm việc với Claude</span>
+              <span class="age-card-sub">AI cho người đi làm · xem thử</span>
+              <span class="age-card-price">1.990.000 đ</span>
+            </button>
+            <button type="button" class="age-card" data-ico="ai-nguoi-di-lam" data-open="aiwork" data-ai="gemini">
+              <span class="age-card-name">Làm việc với Gemini</span>
+              <span class="age-card-sub">AI cho người đi làm · xem thử</span>
+              <span class="age-card-price">1.990.000 đ</span>
+            </button>
+          </div>
+        </div>
+        </div>
+        <button type="button" class="national-strip" data-ico="dinh-huong-quoc-gia" id="open-national">
+          <span class="national-text"><b>Định hướng công nghệ quốc gia · Miễn phí cho mọi lứa tuổi</b><span>Giúp trẻ chọn đam mê theo định hướng, chính sách của Nhà nước trong kỷ nguyên mới.</span></span>
+          <span class="national-go">Bấm để xem <span class="view-arrow" aria-hidden="true">→</span></span>
+        </button>
+      </section>
+
+      <section class="launch-license">
+        <div class="launch-license-info">
           <h2>Bản quyền</h2>
           <div id="license-info"></div>
           <div class="license-status" id="license-status"></div>
-          <div class="choose-slot">
-              <div class="price-option">
-                <span class="price-name">Tư vấn – Định hướng</span>
-                <span class="price-value">Liên hệ</span>
-                <ul class="contact-list">
-                  <li><b>Công ty:</b> CÔNG TY TNHH GIẢI PHÁP &amp; ỨNG DỤNG CÔNG NGHỆ NAM LINH</li>
-                  <li><b>Mã số thuế:</b> 2902274556</li>
-                  <li><b>Địa chỉ:</b> xã Hùng Châu, tỉnh Nghệ An.<br>Bên cạnh Quỹ tín dụng xã Diễn Yên cũ.</li>
-                  <li><b>Điện thoại / Zalo:</b> 0968 646 853</li>
-                </ul>
-              </div>
-          </div>
         </div>
-        <div class="pricing">
-          <h2>Giá bản quyền</h2>
-          <p class="pricing-terms">Mua một lần, dùng <b>vĩnh viễn</b> trên <b>1 máy tính và 1 điện thoại</b>.</p>
-          <div class="pricing-options">
-            <button type="button" class="price-option best free" data-ico="gia-su-ai" id="open-giasu">
-              <span class="price-name">Gia sư AI <span class="price-detail">(Học sinh từ 12 tuổi trở lên)</span></span>
-              <span class="price-value">999.000 đ <s>1.600.000 đ</s> <span class="view-arrow" aria-hidden="true">→</span></span>
-            </button>
-            <button type="button" class="price-option free" data-ico="he-mien-dich-so" id="open-hmds">
-              <span class="price-name">Hệ miễn dịch số <span class="price-detail">(Học sinh 8 - 11 tuổi · xem thử miễn phí)</span></span>
-              <span class="price-value">990.000 đ <span class="view-arrow" aria-hidden="true">→</span></span>
-            </button>
-            <button type="button" class="price-option free" data-ico="lam-chu-the-gioi-so" id="open-lctgs">
-              <span class="price-name">Làm chủ thế giới số <span class="price-detail">(Học sinh 12 - 15 tuổi · xem thử miễn phí)</span></span>
-              <span class="price-value">1.490.000 đ <span class="view-arrow" aria-hidden="true">→</span></span>
-            </button>
-            <button type="button" class="price-option free" data-ico="cong-dan-so" id="open-cds">
-              <span class="price-name">Công dân số <span class="price-detail">(Học sinh 16 - 18 tuổi · xem thử miễn phí)</span></span>
-              <span class="price-value">1.990.000 đ <span class="view-arrow" aria-hidden="true">→</span></span>
-            </button>
-            <button type="button" class="price-option free" data-ico="ranh-gioi-so" id="open-rgs">
-              <span class="price-name">Ranh giới số <span class="price-detail">(Học sinh THPT &amp; tân sinh viên · xem thử miễn phí)</span></span>
-              <span class="price-value">1.490.000 đ <span class="view-arrow" aria-hidden="true">→</span></span>
-            </button>
-            <button type="button" class="price-option free" data-ico="ai-nguoi-di-lam" id="open-aiwork">
-              <span class="price-name">AI cho người đi làm <span class="price-detail">(Chọn ChatGPT, Gemini hoặc Claude)</span></span>
-              <span class="price-value">1.990.000 đ <span class="view-arrow" aria-hidden="true">→</span></span>
-            </button>
-            <button type="button" class="price-option free" data-ico="tu-duy-lap-trinh" id="open-tuduy">
-              <span class="price-name">Tư duy &amp; lập trình <span class="price-detail">(Học sinh 8 - 18 tuổi · 2 khóa riêng: Scratch 8–11, Python 12–18 · xem thử miễn phí)</span></span>
-              <span class="price-detail">Xây dựng tư duy cho kỷ nguyên mới.</span>
-              <span class="price-value">1.490.000 đ / khóa <span class="view-arrow" aria-hidden="true">→</span></span>
-            </button>
-            <button type="button" class="price-option free" data-ico="dinh-huong-quoc-gia" id="open-national">
-              <span class="price-name">Định hướng công nghệ quốc gia <span class="free-badge"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#d32f2f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Miễn phí</span></span>
-              <span class="price-value view-hint">Bấm để xem <span class="view-arrow" aria-hidden="true">→</span></span>
-            </button>
-          </div>
-          <div class="pricing-buy">
-            <button type="button" class="primary buy-open" id="open-purchase">Mua khóa học</button>
-            <p class="pricing-note">Cần hỗ trợ: SĐT/Zalo 0968.646.853.</p>
-          </div>
+        <div class="launch-contact">
+          <h2>Tư vấn – Định hướng</h2>
+          <ul class="contact-list">
+            <li><b>Công ty:</b> CÔNG TY TNHH GIẢI PHÁP &amp; ỨNG DỤNG CÔNG NGHỆ NAM LINH</li>
+            <li><b>Mã số thuế:</b> 2902274556</li>
+            <li><b>Địa chỉ:</b> xã Hùng Châu, tỉnh Nghệ An.<br>Bên cạnh Quỹ tín dụng xã Diễn Yên cũ.</li>
+            <li><b>Điện thoại / Zalo:</b> 0968 646 853</li>
+          </ul>
+          <button type="button" class="primary buy-open" id="open-purchase">Mua khóa học</button>
         </div>
-      </div>
+      </section>
 
       <details class="edu-note">
         <summary>Lời nhắn từ Nam Linh</summary>

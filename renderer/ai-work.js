@@ -120,6 +120,10 @@
   }
 
   window.AiWork = {
-    open(c) { ctx = Object.assign(ctx, c || {}); body = document.getElementById('aiwork-body'); listScreen(); },
+    open(c) {
+      ctx = Object.assign(ctx, c || {}); body = document.getElementById('aiwork-body');
+      const pick = c && c.ai && COURSES.find((x) => x.ai === c.ai);
+      if (pick) courseScreen(pick); else listScreen();
+    },
   };
 })();
