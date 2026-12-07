@@ -488,7 +488,7 @@ function updateScore(lesson, attempt) {
 }
 
 function showOnly(id) {
-  for (const sec of ['launch', 'subjects', 'home', 'lesson', 'exam', 'games', 'game', 'national', 'aiwork', 'giasu', 'hmds', 'lctgs', 'rgs', 'tuduy', 'examprep', 'thpt', 'purchase', 'review', 'report', 'parent-view', 'seller', 'empty']) {
+  for (const sec of ['launch', 'subjects', 'home', 'lesson', 'exam', 'games', 'game', 'national', 'aiwork', 'giasu', 'hmds', 'lctgs', 'rgs', 'cds', 'tuduy', 'examprep', 'thpt', 'purchase', 'review', 'report', 'parent-view', 'seller', 'empty']) {
     document.getElementById(sec).hidden = sec !== id;
   }
 }
@@ -1159,6 +1159,16 @@ function showRanhGioiSo() {
   showOnly('rgs');
 }
 
+function showCongDanSo() {
+  document.getElementById('breadcrumb').textContent = '';
+  window.CongDanSo.open({
+    license: () => lastLicense,
+    onBuy: (id) => { showPurchase(id); },
+    onExit: () => showLaunch(),
+  });
+  showOnly('cds');
+}
+
 function showTuDuy() {
   document.getElementById('breadcrumb').textContent = '';
   window.TuDuy.open({
@@ -1356,6 +1366,7 @@ async function init() {
     document.getElementById('open-hmds').addEventListener('click', () => showHeMienDichSo());
     document.getElementById('open-lctgs').addEventListener('click', () => showLamChuTheGioiSo());
     document.getElementById('open-rgs').addEventListener('click', () => showRanhGioiSo());
+    document.getElementById('open-cds').addEventListener('click', () => showCongDanSo());
     const openProg = async (kind, grade) => {
       const ui = window.VungProgressUI;
       if (kind === 'report' && window.VungPinUI && !(await window.VungPinUI.ensureUnlocked())) return;
