@@ -1043,7 +1043,8 @@ function gradeTile(g) {
   btn.append(
     el('span', { class: 'grade-word' }, 'Lớp'),
     el('span', { class: 'grade-num' }, String(g.grade)),
-    el('span', { class: 'grade-note' }, `${g.available ? `${(GRADE_SUBJECTS[g.grade] || []).length} môn học` : 'Đang biên soạn'} · ${GRADE_PRICE[g.grade] || ''}`),
+    el('span', { class: 'grade-note' }, g.available ? `${(GRADE_SUBJECTS[g.grade] || []).length} môn học` : 'Đang biên soạn'),
+    el('span', { class: 'grade-price' }, GRADE_PRICE[g.grade] || ''),
   );
   const ib = window.NL_ICONS && window.NL_ICONS.badge('grade', g.grade);
   if (ib) { ib.classList.add('grade-ico'); btn.append(ib); }
@@ -1069,7 +1070,8 @@ function renderGrades() {
   thpt.append(
     el('span', { class: 'grade-word' }, 'Ôn thi'),
     el('span', { class: 'grade-num long' }, 'THPT'),
-    el('span', { class: 'grade-note' }, 'Đang biên soạn · 555.000 đ'),
+    el('span', { class: 'grade-note' }, 'Đang biên soạn'),
+    el('span', { class: 'grade-price' }, '555.000 đ'),
   );
   const tb = window.NL_ICONS && window.NL_ICONS.badge('other', 'thpt');
   if (tb) { tb.classList.add('grade-ico'); thpt.append(tb); }

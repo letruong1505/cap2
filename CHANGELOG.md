@@ -1,8 +1,9 @@
 ## Bản mới
-- Giao diện màn hình chính mới: lớp học chia khối THCS và THPT, khóa Kỹ năng xếp theo độ tuổi, mỗi lứa tuổi một màu; AI cho người đi làm tách thành 3 thẻ ChatGPT, Claude, Gemini
-- Android: bản này yêu cầu cài apk mới
+- Giá mỗi lớp hiện ở dòng riêng, dưới số môn học
 
 ## Các bản trước
+- Giao diện màn hình chính mới: lớp học chia khối THCS và THPT, khóa Kỹ năng xếp theo độ tuổi, mỗi lứa tuổi một màu; AI cho người đi làm tách thành 3 thẻ ChatGPT, Claude, Gemini
+- Android: bản này yêu cầu cài apk mới
 - Khóa Công dân số (16–18 tuổi) đã có giáo trình: 12 bài có hình minh họa, tổng kết và phần dành cho phụ huynh
 - Android: bản này yêu cầu cài apk mới
 - Khóa Ranh giới số (THPT và tân sinh viên) đã có giáo trình: 12 bài có hình minh họa, tổng kết và phần dành cho phụ huynh

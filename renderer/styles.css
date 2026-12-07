@@ -1424,3 +1424,9 @@ button.tt-chip { cursor: pointer; }
 .age-card { padding: 10px 12px; min-height: 0; }
 .age-card > .ico-badge { position: static; width: 32px; height: 32px; border-radius: 10px; margin-bottom: 4px; }
 .age-card > .ico-badge svg { width: 18px; height: 18px; }
+/* Giá lớp nằm dòng riêng dưới số môn học. */
+.grade-price { display: block; margin-top: 2px; font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.band-thcs .grade-price { color: #0f5a45; }
+.band-thpt .grade-price { color: #2a3a9c; }
+.band-thpt .grade-exam .grade-price { color: #fff; }
+.grade-tile:disabled .grade-price { color: #9aa7b6; }
