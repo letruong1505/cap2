@@ -42,13 +42,14 @@ function freeFiles(contentDir, subject) {
 }
 
 // Các khóa Kỹ năng có nội dung trả phí nằm trong file JS của giao diện (window.<GLOBAL>). Bài xem thử (free) giữ nguyên trong app,
-// bài trả phí chỉ còn tiêu đề (để mục lục vẫn hiện) và phần nội dung nằm trong gói của khóa. FREE phải khớp renderer/tu-duy.js, gia-su-ai.js, he-mien-dich-so.js, lam-chu-the-gioi-so.js.
+// bài trả phí chỉ còn tiêu đề (để mục lục vẫn hiện) và phần nội dung nằm trong gói của khóa. FREE phải khớp renderer/tu-duy.js, gia-su-ai.js, he-mien-dich-so.js, lam-chu-the-gioi-so.js, ranh-gioi-so.js.
 const COURSES = [
   { id: 'tu-duy-lap-trinh-scratch', file: 'tu-duy-content.js', global: 'TUDUY', sub: 'k811', freeFrom: 'tu-duy.js' },
   { id: 'tu-duy-lap-trinh-python', file: 'tu-duy-content.js', global: 'TUDUY', sub: 'k1218', freeFrom: 'tu-duy.js' },
   { id: 'gia-su-ai', file: 'gia-su-ai-content.js', global: 'GIA_SU_AI', freeFrom: 'gia-su-ai.js' },
   { id: 'he-mien-dich-so', file: 'he-mien-dich-so-content.js', global: 'HE_MIEN_DICH_SO', freeFrom: 'he-mien-dich-so.js' },
   { id: 'lam-chu-the-gioi-so', file: 'lam-chu-the-gioi-so-content.js', global: 'LAM_CHU_THE_GIOI_SO', freeFrom: 'lam-chu-the-gioi-so.js' },
+  { id: 'ranh-gioi-so', file: 'ranh-gioi-so-content.js', global: 'RANH_GIOI_SO', freeFrom: 'ranh-gioi-so.js' },
   { id: 'ai-nguoi-di-lam-claude', file: 'ai-work-claude.js', global: 'AI_WORK_CLAUDE', free: [] },
   { id: 'ai-nguoi-di-lam-chatgpt', file: 'ai-work-chatgpt.js', global: 'AI_WORK_CHATGPT', free: [] },
   { id: 'ai-nguoi-di-lam-gemini', file: 'ai-work-gemini.js', global: 'AI_WORK_GEMINI', free: [] },

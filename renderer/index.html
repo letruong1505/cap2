@@ -75,10 +75,10 @@
               <span class="price-name">Công dân số <span class="price-detail">(Học sinh 16 - 18 tuổi)</span></span>
               <span class="price-value">1.990.000 đ</span>
             </div>
-            <div class="price-option" data-ico="ranh-gioi-so">
-              <span class="price-name">Ranh giới số <span class="price-detail">(Học sinh THPT &amp; tân sinh viên)</span></span>
-              <span class="price-value">1.490.000 đ</span>
-            </div>
+            <button type="button" class="price-option free" data-ico="ranh-gioi-so" id="open-rgs">
+              <span class="price-name">Ranh giới số <span class="price-detail">(Học sinh THPT &amp; tân sinh viên · xem thử miễn phí)</span></span>
+              <span class="price-value">1.490.000 đ <span class="view-arrow" aria-hidden="true">→</span></span>
+            </button>
             <button type="button" class="price-option free" data-ico="ai-nguoi-di-lam" id="open-aiwork">
               <span class="price-name">AI cho người đi làm <span class="price-detail">(Chọn ChatGPT, Gemini hoặc Claude)</span></span>
               <span class="price-value">1.990.000 đ <span class="view-arrow" aria-hidden="true">→</span></span>
@@ -204,6 +204,10 @@
       <div id="lctgs-body"></div>
     </section>
 
+    <section id="rgs" class="panel" hidden>
+      <div id="rgs-body"></div>
+    </section>
+
     <section id="tuduy" class="panel" hidden>
       <div id="tuduy-body"></div>
     </section>
@@ -304,6 +308,8 @@
   <script src="he-mien-dich-so.js"></script>
   <script src="lam-chu-the-gioi-so-content.js"></script>
   <script src="lam-chu-the-gioi-so.js"></script>
+  <script src="ranh-gioi-so-content.js"></script>
+  <script src="ranh-gioi-so.js"></script>
   <script src="tu-duy-content.js"></script>
   <script src="tu-duy.js"></script>
   <script src="national-data.js"></script>

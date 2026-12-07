@@ -1325,3 +1325,7 @@ button.tt-chip { cursor: pointer; }
 .hmds-lesson .hmds-q summary { color: #1e6b3e; }
 .hmds-lesson .hmds-fig svg text { font-family: inherit; }
 .hmds-lesson .hmds-note { font-size: 14px; color: #5b6773; margin: -6px 0 14px; }
+.hmds-lesson .hmds-tbl { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 15px; }
+.hmds-lesson .hmds-tbl th, .hmds-lesson .hmds-tbl td { border: 1px solid #d6dee8; padding: 6px 10px; text-align: right; }
+.hmds-lesson .hmds-tbl th { background: #eef3f9; color: #17406b; }
+.hmds-lesson .hmds-tbl td:first-child, .hmds-lesson .hmds-tbl th:first-child { text-align: center; }
