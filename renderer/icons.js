@@ -19,6 +19,11 @@
     briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M3 13h18"/>',
     code: '<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
     flag: '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
+    ai: '<rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2.5V5M15 2.5V5M9 19v2.5M15 19v2.5M2.5 9H5M2.5 15H5M19 9h2.5M19 15h2.5"/><path d="M8.7 15.2l1.8-6 1.8 6M9.2 13.4h2.6M15 9.2v6"/>',
+    blocks: '<rect x="3.5" y="4" width="12" height="6" rx="1.5"/><rect x="8.5" y="14" width="12" height="6" rx="1.5"/><path d="M7 10v4M16 14v-2.5"/>',
+    bubble: '<path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M12 7.8l.9 2.1 2.1.9-2.1.9L12 13.8l-.9-2.1-2.1-.9 2.1-.9z"/>',
+    sparkles: '<path d="M10 4l1.6 4.4L16 10l-4.4 1.6L10 16l-1.6-4.4L4 10l4.4-1.6z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"/>',
+    twin: '<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',
   };
   // [biểu tượng, màu nét, màu nền]
   const GRADE = {
@@ -28,10 +33,11 @@
   };
   const OTHER = { thpt: ['target', '#c62828', '#fbe3e3'] };
   const SKILL = {
-    'gia-su-ai': ['cap', '#8a5a00', '#fdebb8'], 'he-mien-dich-so': ['shield', '#2e7d4f', '#d6efe0'],
+    'gia-su-ai': ['ai', '#8a5a00', '#fdebb8'], 'he-mien-dich-so': ['shield', '#2e7d4f', '#d6efe0'],
     'lam-chu-the-gioi-so': ['globe', '#1f6fb5', '#d9eaf8'], 'cong-dan-so': ['idcard', '#17406b', '#dbe6f3'],
     'ranh-gioi-so': ['lock', '#7a4fc2', '#e8defa'], 'ai-nguoi-di-lam': ['briefcase', '#0f8a8a', '#d3f0f0'],
-    'tu-duy-lap-trinh': ['code', '#c2570c', '#fde3cb'], 'dinh-huong-quoc-gia': ['flag', '#c62828', '#f9dcdc'],
+    'tu-duy-lap-trinh': ['code', '#c2570c', '#fde3cb'], 'tu-duy-scratch': ['blocks', '#c2570c', '#fde3cb'], 'tu-duy-python': ['code', '#1f6fb5', '#d9eaf8'],
+    'ai-chatgpt': ['bubble', '#2e7d4f', '#d6efe0'], 'ai-claude': ['sparkles', '#c2570c', '#fde3cb'], 'ai-gemini': ['twin', '#1f6fb5', '#d9eaf8'], 'dinh-huong-quoc-gia': ['flag', '#c62828', '#f9dcdc'],
   };
   function svg(name) {
     return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (P[name] || '') + '</svg>';
