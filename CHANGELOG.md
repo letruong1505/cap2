@@ -1,8 +1,10 @@
 ## Bản mới
-- Biểu tượng riêng cho từng khóa Kỹ năng: Gia sư AI hình chip AI, Tư duy Scratch hình khối lệnh, Python hình mã lệnh, các khóa AI đi làm hình riêng
+- Thời khóa biểu: tối trước ngày học phải làm bài đủ các môn của ngày hôm sau mới được tính là đáp ứng; app nhắc môn còn thiếu và hiện kết quả 7 buổi tối gần nhất
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Biểu tượng riêng cho từng khóa Kỹ năng: Gia sư AI hình chip AI, Tư duy Scratch hình khối lệnh, Python hình mã lệnh, các khóa AI đi làm hình riêng
+- Android: bản này yêu cầu cài apk mới
 - Giá mỗi lớp hiện ở dòng riêng, dưới số môn học
 - Android: bản này yêu cầu cài apk mới
 - Giao diện màn hình chính mới: lớp học chia khối THCS và THPT, khóa Kỹ năng xếp theo độ tuổi, mỗi lứa tuổi một màu; AI cho người đi làm tách thành 3 thẻ ChatGPT, Claude, Gemini
