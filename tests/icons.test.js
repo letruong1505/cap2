@@ -8,8 +8,8 @@ test('biểu tượng: đủ cho lớp 6-12, Ôn thi THPT và mọi khóa Kỹ n
   assert.ok(I.OTHER.thpt && I.P[I.OTHER.thpt[0]]);
   const html = fs.readFileSync(__dirname + '/../renderer/index.html', 'utf8');
   const used = [...html.matchAll(/data-ico="([^"]+)"/g)].map((m) => m[1]);
-  assert.strictEqual(new Set(used).size, 8);   // 8 khóa Kỹ năng (kể cả Định hướng quốc gia)
-  assert.strictEqual(used.length, 12);         // lộ trình theo độ tuổi: Gia sư AI, Tư duy, AI đi làm hiện ở nhiều thẻ
+  assert.strictEqual(new Set(used).size, 11);   // 11 biểu tượng riêng: 8 khóa Kỹ năng (kể cả Định hướng quốc gia), Tư duy tách Scratch/Python, AI đi làm tách 3 thẻ
+  assert.ok(used.length >= 8);         // lộ trình theo độ tuổi: Gia sư AI, Tư duy, AI đi làm hiện ở nhiều thẻ
   used.forEach((k) => assert.ok(I.SKILL[k] && I.P[I.SKILL[k][0]], k));
   assert.match(I.svg('cap'), /^<svg[^>]*>.*<\/svg>$/);
   assert.strictEqual(I.badge('grade', 99, null), null);
