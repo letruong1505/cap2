@@ -115,3 +115,44 @@ test('môn đã làm bài hôm nay và tiến độ học theo thời khóa bi�
   assert.deepStrictEqual(T.studyProgress(next, st), { done: 1, total: 2 }); // môn tự gõ không tính
   assert.deepStrictEqual(T.studyProgress(null, st), { done: 0, total: 0 });
 });
+
+test('đáp ứng: tối Chủ nhật phải làm bài đủ 4 môn của thứ hai', () => {
+  const data = mk('2026-11-30', { 1: ['toan', 'ly', 'hoa', 'sinh'], 2: ['van'] });
+  const sun = d('2026-11-29');
+  const at = (subject, h) => ({ grade: 12, subject, t: d('2026-11-29', h).getTime() });
+  // mới làm 2 môn: còn thiếu hóa, sinh
+  let st = T.eveningStatus(data, [at('toan', 18), at('ly', 18)], 12, sun, sun);
+  assert.strictEqual(st.ok, false); assert.strictEqual(st.state, 'pending');
+  assert.deepStrictEqual(st.missing, ['hoa', 'sinh']); assert.strictEqual(st.need.length, 4);
+  // đủ 4 môn (đề có thể đánh số lớp: toan12)
+  st = T.eveningStatus(data, [at('toan12', 18), at('ly', 18), at('hoa', 19), at('sinh', 20)], 12, sun, sun);
+  assert.strictEqual(st.ok, true); assert.strictEqual(st.state, 'ok');
+  // bài làm từ hôm khác không tính cho tối nay
+  const old = { grade: 12, subject: 'hoa', t: d('2026-11-28', 18).getTime() };
+  assert.deepStrictEqual(T.eveningStatus(data, [old], 12, sun, sun).missing, ['toan', 'ly', 'hoa', 'sinh']);
+  // ngày đã qua mà còn thiếu thì bị tính là chưa đáp ứng
+  assert.strictEqual(T.eveningStatus(data, [], 12, sun, d('2026-11-30')).state, 'missed');
+});
+
+test('đáp ứng: không tính các ngày trước khi nhập bảng; tổng kết 7 buổi tối', () => {
+  const data = mk('2026-11-30', { 1: ['toan', 'ly'], 2: ['toan'], 3: ['ly'] });
+  data.grades[12].since = '2026-11-30';
+  const now = d('2026-12-02', 20); // tối thứ tư, mai thứ năm không có môn
+  assert.strictEqual(T.eveningStatus(data, [], 12, d('2026-11-29'), now), null); // trước ngày nhập
+  const a = (subject, day) => ({ grade: 12, subject, t: d(day, 19).getTime() });
+  const strip = T.weekStrip(data, [a('toan', '2026-11-30'), a('toan', '2026-12-01')], 12, d('2026-12-01', 21));
+  // tối 30/11: cần toán (thứ ba) → đủ; tối 01/12: cần lý (thứ tư) → thiếu nhưng còn là hôm nay
+  assert.strictEqual(strip.days.length, 7);
+  const last = strip.days[6].st; assert.strictEqual(last.state, 'pending'); assert.deepStrictEqual(last.missing, ['ly']);
+  assert.strictEqual(strip.days[5].st.ok, true);
+  assert.strictEqual(strip.ok, 1); assert.strictEqual(strip.total, 1);
+});
+
+test('lưu bảng ghi ngày nhập (since) và thông báo nhắc nói rõ quy tắc đáp ứng', () => {
+  const data = T.normalize(null);
+  T.setTimetable(data, 12, { 2: ['toan', 'ly'] }, d('2026-11-22'));
+  assert.strictEqual(data.grades[12].since, '2026-11-22');
+  assert.strictEqual(T.normalize(JSON.parse(JSON.stringify(data))).grades[12].since, '2026-11-22');
+  const p = T.plan(data, d('2026-11-22', 8), { toan: 'Toán', ly: 'Vật lí' });
+  assert.match(p[0].body, /mới được tính là đáp ứng/);
+});

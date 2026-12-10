@@ -33,6 +33,7 @@
       const clean = (a) => (Array.isArray(a) ? a : []).filter((s) => typeof s === 'string' && s).slice(0, 12);
       DAYS.forEach(([n]) => { days[n] = clean(t.days[n]); pm[n] = clean(t.pm && t.pm[n]); });
       d.grades[g] = { week: t.week, days, pm };
+      if (typeof t.since === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.since)) d.grades[g].since = t.since;
     });
     return d;
   }
@@ -45,7 +46,7 @@
     const uniq = (a) => (a || []).filter(Boolean).slice(0, 12); // giữ đúng thứ tự tiết, một môn có thể học nhiều tiết
     const clean = {}; const cleanPm = {};
     DAYS.forEach(([n]) => { clean[n] = uniq(days[n]); cleanPm[n] = uniq(pm && pm[n]); });
-    data.grades[grade] = { week: weekKey(now), days: clean, pm: cleanPm };
+    data.grades[grade] = { week: weekKey(now), days: clean, pm: cleanPm, since: iso(now) };
     return data;
   }
   const isEmptyTT = (t) => !t || DAYS.every(([n]) => !t.days[n].length && !(t.pm && t.pm[n] && t.pm[n].length));
@@ -103,6 +104,35 @@
     return { done: mine.filter((e) => studied.has(e)).length, total: mine.length };
   }
 
+
+  /* Một buổi tối D: học sinh phải làm bài đủ các môn của ngày học kế tiếp ngay trong ngày D mới được tính là "đáp ứng".
+     Ví dụ thứ hai có Toán, Lý, Hóa, Sinh thì tối Chủ nhật phải làm bài đủ 4 môn này. Môn tự gõ không đo được nên không tính.
+     Trả về null nếu không có yêu cầu (chưa có bảng, ngày trước khi nhập bảng, ngày học kế tiếp không có môn của app).
+     state: 'ok' đủ môn; 'pending' hôm nay còn thiếu; 'missed' ngày đã qua mà còn thiếu. Lịch sử suy từ bảng hiện tại. */
+  function eveningStatus(data, attempts, grade, D, now) {
+    const t = data.grades[grade];
+    if (isEmptyTT(t) || (t.since && iso(D) < t.since)) return null;
+    const next = nextStudyDay(data, grade, D);
+    if (!next) return null;
+    const need = next.items.filter((e) => !custom(e));
+    if (!need.length) return null;
+    const studied = studiedToday(attempts, grade, D);
+    const missing = need.filter((e) => !studied.has(e));
+    const today = iso(D) === iso(now);
+    return { date: D, dow: D.getDay(), forDay: next.dayName, tomorrow: next.tomorrow, need, missing, ok: !missing.length, state: !missing.length ? 'ok' : today ? 'pending' : 'missed' };
+  }
+  /* 7 buổi tối gần nhất (cũ đến mới, kết thúc ở hôm nay) và số buổi đã đáp ứng / số buổi có yêu cầu. */
+  function weekStrip(data, attempts, grade, now) {
+    const days = []; let ok = 0; let total = 0;
+    for (let k = 6; k >= 0; k--) {
+      const D = addDays(now, -k); const st = eveningStatus(data, attempts, grade, D, now);
+      days.push({ date: D, dow: D.getDay(), st });
+      if (st && st.state !== 'pending') { total++; if (st.ok) ok++; }
+      else if (st && st.ok) { total++; ok++; }
+    }
+    return { days, ok, total };
+  }
+
   /* Kế hoạch thông báo điện thoại cho HORIZON ngày tới: mỗi ngày học một thông báo vào giờ nhắc của tối hôm trước. */
   function plan(data, now, names) {
     if (!data.remindOn) return [];
@@ -121,7 +151,7 @@
           id: Number(iso(D).replace(/-/g, '')) * 100 + Number(g),
           at: at.getTime(),
           title: grades.length > 1 ? `Nam Linh · Lớp ${g}` : 'Nam Linh Educenter',
-          body: (typeof window !== 'undefined' && window.vungBai && window.vungBai.role === 'parent' ? `Ngày mai (${DOW_NAME[dow]}) con học. ${sessionText(ses, names)} Nhắc con ôn bài và làm bài trước nhé!` : `Ngày mai (${DOW_NAME[dow]}) học. ${sessionText(ses, names)} Ôn bài và làm bài trước nhé!`) + (monday ? ' Nhớ cập nhật thời khóa biểu tuần mới.' : ''),
+          body: (typeof window !== 'undefined' && window.vungBai && window.vungBai.role === 'parent' ? `Ngày mai (${DOW_NAME[dow]}) con học. ${sessionText(ses, names)} Nhắc con ôn bài và làm bài trước nhé!` : `Ngày mai (${DOW_NAME[dow]}) học. ${sessionText(ses, names)} Tối nay làm bài đủ các môn này mới được tính là đáp ứng.`) + (monday ? ' Nhớ cập nhật thời khóa biểu tuần mới.' : ''),
         });
       }
     });
@@ -222,6 +252,27 @@
       h('p', {}, `${when} học ${next.items.length} môn. Hôm nay ôn bài và làm bài trước các môn này:`), chips,
       pr.total ? h('p', { class: 'meta' }, all ? 'Hôm nay bạn đã làm bài đủ các môn của ngày học tới. Giỏi lắm!' : `Hôm nay đã làm bài ${pr.done}/${pr.total} môn.`) : null,
       next.stale ? h('p', { class: 'meta tt-warn' }, 'Thời khóa biểu chưa được cập nhật cho tuần mới, các môn trên lấy từ bảng cũ.') : null));
+    const attemptsAll = opts.attempts;
+    const tonight = eveningStatus(data, attemptsAll, g, now, now);
+    const yest = eveningStatus(data, attemptsAll, g, addDays(now, -1), now);
+    const list = (a) => a.map((e) => labelOf(e, opts.names)).join(', ');
+    const alerts = [];
+    if (tonight && !tonight.ok && now.getHours() >= data.remindHour) {
+      alerts.push(`Tối nay chưa đủ môn! Còn thiếu: ${list(tonight.missing)}. Phải làm bài đủ ${tonight.need.length} môn của ${tonight.tomorrow ? 'ngày mai' : tonight.forDay} (${list(tonight.need)}) mới được tính là đáp ứng.`);
+    }
+    if (yest && !yest.ok) alerts.push(`Tối qua bạn chưa học đủ các môn của ${yest.tomorrow ? 'hôm nay' : yest.forDay}: còn thiếu ${list(yest.missing)}. Hôm nay nhớ học bù và học đủ nhé.`);
+    if (alerts.length) slot.append(h('div', { class: 'tt-study tt-late', role: 'alert' }, ...alerts.map((a) => h('p', {}, a))));
+    const strip = weekStrip(data, attemptsAll, g, now);
+    if (strip.days.some((x) => x.st)) {
+      const label = (d) => (d.dow === 0 ? 'CN' : 'T' + (d.dow + 1));
+      const row = h('div', { class: 'tt-strip' });
+      strip.days.forEach((x) => {
+        const cls = !x.st ? 'none' : x.st.state;
+        row.append(h('span', { class: 'tt-day ' + cls, title: x.st ? (x.st.ok ? 'Đã học đủ' : 'Còn thiếu: ' + list(x.st.missing)) : 'Không có yêu cầu' },
+          h('i', {}, label(x)), h('b', {}, !x.st ? '·' : x.st.ok ? '✓' : x.st.state === 'pending' ? '…' : '✗')));
+      });
+      slot.append(h('div', { class: 'tt-weekly' }, h('p', { class: 'meta' }, `Đáp ứng ${strip.ok}/${strip.total} buổi tối trong 7 ngày qua (làm bài đủ các môn của ngày học kế tiếp):`), row));
+    }
   }
 
   /* Thẻ nhập thời khóa biểu của một lớp: opts = { grade, subjects: [{id, name}], onSaved }. */
@@ -310,5 +361,5 @@
     slot.replaceChildren(det);
   }
 
-  return { KEY, DAYS, weekKey, load, save, setTimetable, isStale, isEmptyTT, sessionsOf, sessionText, reminderFor, nextStudyDay, studiedToday, studyProgress, plan, labelOf, normalize, banner, studyCard, editor, viewTable, sync };
+  return { KEY, DAYS, weekKey, load, save, setTimetable, isStale, isEmptyTT, sessionsOf, sessionText, reminderFor, nextStudyDay, studiedToday, studyProgress, eveningStatus, weekStrip, plan, labelOf, normalize, banner, studyCard, editor, viewTable, sync };
 });
