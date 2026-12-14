@@ -1517,3 +1517,12 @@ button.tt-chip { cursor: pointer; }
 .parent-zone[open] > summary::before { content: '▾ '; }
 .parent-zone > summary:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
 #launch:not(.owned) .parent-zone > summary { display: none; }
+
+/* Phân số dạng sách giáo khoa: tử trên, mẫu dưới (Toán, Lí, Hóa, Sinh). */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.frac { display: inline-block; vertical-align: middle; margin: 0 0.12em; }
+.frac-box { display: inline-flex; flex-direction: column; align-items: stretch; text-align: center; font-size: 0.9em; line-height: 1.15; vertical-align: middle; }
+.frac-num { padding: 0 0.2em 0.08em; border-bottom: 1.5px solid currentColor; }
+.frac-den { padding: 0.08em 0.2em 0; }
+.frac .frac { font-size: 1em; }
+.stem, .feedback, .example, .method, .formula, .choice span { line-height: 1.9; }
