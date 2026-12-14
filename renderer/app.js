@@ -448,6 +448,95 @@ function submitAll(lesson, attempt) {
   // Nộp bài luyện tập được tính là một ngày học (chuỗi ngày học).
   if (window.VungGames) window.VungGames.recordStudy();
   if (window.VungProgressUI) { window.VungProgressUI.record(lesson, attempt, attempt.meta); window.VungProgressUI.refreshBadge(); }
+  showLessonResult(lesson, attempt);
+}
+
+// Khung kết quả cuối bài: số sao, điểm, tiến độ hôm nay và các nút làm tiếp (làm lại câu sai, bài tiếp theo).
+function hideLessonResult() {
+  const box = document.getElementById('lesson-result');
+  if (box) { box.hidden = true; box.replaceChildren(); }
+}
+function reducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function showLessonResult(lesson, attempt) {
+  const box = document.getElementById('lesson-result');
+  const LR = window.VungLessonResult;
+  if (!box || !LR || !attempt.relPath) return;
+  const P = window.VungProgress;
+  const wrongIds = lesson.items.filter((it) => !isCorrect(it, attempt.answers[it.id])).map((it) => it.id);
+  const total = lesson.items.length;
+  const correct = total - wrongIds.length;
+  let data = null; let pass = 80;
+  try { if (P) { data = P.load(window.localStorage); pass = P.passFor(data.goals, attempt.meta && attempt.meta.subject); } } catch (e) { data = null; }
+  const stars = LR.stars(correct, total, pass);
+  const msg = LR.message(correct, total, pass);
+
+  const starRow = el('div', { class: 'lr-stars', role: 'img', 'aria-label': `${stars} trên 3 sao` });
+  for (let i = 0; i < 3; i++) starRow.append(el('span', { class: 'lr-star' + (i < stars ? ' on' : ''), 'aria-hidden': 'true' }, '★'));
+  const head = el('div', { class: 'lr-head' }, starRow, el('h2', { class: 'lr-title' }, msg.title));
+  const facts = el('p', { class: 'lr-facts' }, el('b', {}, `${correct}/${total}`), ' câu đúng');
+  if (P) facts.append(` · Điểm ${viNumber(P.score10(correct, total))}/10 · `, el('b', { class: 'lr-pts' }, `+${P.points(correct, total)} điểm thưởng`));
+  box.replaceChildren(head, facts, el('p', { class: 'lr-text' }, msg.text));
+
+  // Tiến độ mục tiêu hôm nay (tính trên mọi lớp, giống khung Mục tiêu học tập ở màn hình chính).
+  if (P && data) {
+    try {
+      const pr = P.progress(data, Date.now());
+      const left = Math.max(0, pr.todayGoal - pr.todayDone);
+      const pct = pr.todayGoal ? Math.min(100, Math.round((100 * pr.todayDone) / pr.todayGoal)) : 0;
+      box.append(el('div', { class: 'lr-goal' },
+        el('p', {}, `Hôm nay: ${pr.todayDone}/${pr.todayGoal} câu · `, left ? `còn ${left} câu nữa là đạt mục tiêu` : el('b', {}, 'đã đạt mục tiêu hôm nay!')),
+        el('div', { class: 'goal-bar', role: 'progressbar', 'aria-valuenow': String(pr.todayDone), 'aria-valuemax': String(pr.todayGoal) },
+          el('div', { class: 'goal-fill' + (left ? '' : ' done'), style: `width:${pct}%` }))));
+    } catch (e) { /* bỏ qua */ }
+  }
+
+  const btns = el('div', { class: 'lr-actions' });
+  if (wrongIds.length) {
+    const redo = el('button', { type: 'button', class: 'primary' }, `Làm lại ${wrongIds.length} câu sai`);
+    redo.addEventListener('click', () => {
+      startPractice(attempt.full || lesson, attempt.relPath, wrongIds);
+      const q = document.getElementById('quiz-heading');
+      if (q) q.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    });
+    btns.append(redo);
+  }
+  if (stars === 0 && !document.getElementById('sec-theory').hidden && document.getElementById('theory').childElementCount) {
+    const th = el('button', { type: 'button', class: 'ghost' }, 'Xem lại lý thuyết');
+    th.addEventListener('click', () => document.getElementById('sec-theory').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }));
+    btns.append(th);
+  }
+  const subj = attempt.relPath.split('/')[0];
+  const nx = LR.nextLesson(manifestCache[subj], subj, attempt.relPath);
+  if (nx) {
+    const back = lessonBack;
+    const next = el('button', { type: 'button', class: wrongIds.length ? 'ghost' : 'primary', title: nx.title }, 'Bài tiếp theo →');
+    if (nx.locked) {
+      next.classList.add('locked');
+      next.setAttribute('aria-label', `Bài tiếp theo: ${nx.title} (cần bản quyền)`);
+      next.addEventListener('click', () => showLockedNotice());
+    } else {
+      next.setAttribute('aria-label', `Bài tiếp theo: ${nx.title}`);
+      next.addEventListener('click', () => openLesson(nx.relPath, nx.mode, back));
+    }
+    btns.append(next);
+  } else {
+    box.append(el('p', { class: 'lr-text meta' }, 'Đây là bài cuối của môn này.'));
+  }
+  const home = el('button', { type: 'button', class: 'ghost' }, lessonBack ? '← Quay lại' : 'Về danh mục bài');
+  home.addEventListener('click', leaveLesson);
+  btns.append(home);
+  box.append(btns);
+
+  box.hidden = false;
+  if (stars === 3 && !reducedMotion() && window.VungProgressUI && window.VungProgressUI.confetti) {
+    const cv = el('canvas', { class: 'lr-confetti', 'aria-hidden': 'true' });
+    box.prepend(cv);
+    window.VungProgressUI.confetti(cv);
+    setTimeout(() => { try { cv.remove(); } catch (e) { /* bỏ qua */ } }, 6500);
+  }
+  box.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
 }
 
 function updateScore(lesson, attempt) {
@@ -599,6 +688,7 @@ function renderHome(manifest, subject) {
 // Chế độ hiển thị: luyện tập (có lý thuyết và chấm điểm), ôn tập tự luận, hoặc hướng dẫn giải.
 function setSections(mode) {
   const practice = mode === 'practice';
+  hideLessonResult();
   document.getElementById('sec-theory').hidden = !practice;
   if (!practice) document.getElementById('sec-advanced').hidden = true;
   document.getElementById('sec-examples').hidden = !practice;
@@ -628,6 +718,33 @@ function renderEssays(lesson, mode) {
     }
     box.append(card);
   });
+}
+
+// Một lượt luyện tập của bài. onlyIds: chỉ làm lại các câu này (nút "Làm lại câu sai"), giữ nguyên lý thuyết và ví dụ đang hiện.
+// Lượt làm lại vẫn được ghi vào nhật ký (không phải lần làm đầu nên không tính huy hiệu).
+function startPractice(lesson, relPath, onlyIds) {
+  const run = onlyIds ? Object.assign({}, lesson, { items: lesson.items.filter((it) => onlyIds.includes(it.id)) }) : lesson;
+  document.getElementById('lesson-meta').textContent = onlyIds
+    ? `Làm lại ${run.items.length} câu sai. Làm xong bấm "Kiểm tra toàn bài" để xem kết quả.`
+    : `Sách ${lesson.bookSeries}. ${lesson.items.length} câu luyện tập, làm xong bấm "Kiểm tra toàn bài" để xem kết quả.`;
+  setSections('practice');
+  const attempt = newAttempt(run);
+  attempt.meta = { subject: lesson.subject, grade: lesson.grade, lessonId: relPath, lesson: lesson.lesson, chapter: lesson.chapter };
+  attempt.full = lesson;
+  attempt.relPath = relPath;
+  if (!onlyIds) {
+    renderTheory(lesson);
+    if (window.NL_ENGLISH && window.NL_ENGLISH.render) {
+      window.NL_ENGLISH.render(lesson, { top: document.getElementById('sec-english-top'), bottom: document.getElementById('sec-english-bottom') });
+    }
+    renderExamples(lesson);
+  }
+  renderQuiz(run, attempt);
+
+  const submit = document.getElementById('btn-submit');
+  submit.disabled = false;
+  submit.onclick = () => submitAll(run, attempt);
+  updateScore(run, attempt);
 }
 
 // Mỗi lần mở bài là một lượt làm mới (không khôi phục kết quả cũ).
@@ -669,23 +786,7 @@ async function openLesson(relPath, mode = 'practice', back = null) {
 
     document.getElementById('lesson-kicker').textContent = lesson.book === 'Bài tập nâng cao' ? '' : (lesson.chapter || '');
     document.getElementById('lesson-title').textContent = lesson.lesson;
-    document.getElementById('lesson-meta').textContent =
-      `Sách ${lesson.bookSeries}. ${lesson.items.length} câu luyện tập, làm xong bấm "Kiểm tra toàn bài" để xem kết quả.`;
-
-    setSections('practice');
-    const attempt = newAttempt(lesson);
-    attempt.meta = { subject: lesson.subject, grade: lesson.grade, lessonId: relPath, lesson: lesson.lesson, chapter: lesson.chapter };
-    renderTheory(lesson);
-    if (window.NL_ENGLISH && window.NL_ENGLISH.render) {
-      window.NL_ENGLISH.render(lesson, { top: document.getElementById('sec-english-top'), bottom: document.getElementById('sec-english-bottom') });
-    }
-    renderExamples(lesson);
-    renderQuiz(lesson, attempt);
-
-    const submit = document.getElementById('btn-submit');
-    submit.disabled = false;
-    submit.onclick = () => submitAll(lesson, attempt);
-    updateScore(lesson, attempt);
+    startPractice(lesson, relPath);
 
     showOnly('lesson');
     window.scrollTo(0, 0);
