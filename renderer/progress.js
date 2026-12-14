@@ -123,7 +123,7 @@
     const last = {};
     (data.attempts || []).forEach((a) => {
       if (grade && a.grade !== grade) return;
-      if (!a.total) return;
+      if (!a.total || a.part) return;
       if (!last[a.lessonId] || a.t >= last[a.lessonId].t) last[a.lessonId] = a;
     });
     return Object.values(last).map((a) => ({
@@ -138,7 +138,7 @@
     now = now == null ? Date.now() : now;
     const pct = (a) => Math.round((100 * a.correct) / a.total);
     const byLesson = {};
-    (data.attempts || []).filter((a) => a.total > 0 && a.lessonId).sort((a, b) => a.t - b.t).forEach((a) => { (byLesson[a.lessonId] = byLesson[a.lessonId] || []).push(a); });
+    (data.attempts || []).filter((a) => a.total > 0 && a.lessonId && !a.part).sort((a, b) => a.t - b.t).forEach((a) => { (byLesson[a.lessonId] = byLesson[a.lessonId] || []).push(a); });
     const done = [];
     Object.values(byLesson).forEach((list) => {
       for (let i = 1; i < list.length; i++) {
@@ -150,6 +150,21 @@
     done.sort((x, y) => y.t - x.t);
     const pending = redoList(data, 0).map((x) => ({ subject: x.subject, grade: x.grade, lesson: x.lesson, chapter: x.chapter, pct: x.pct, need: x.need, t: x.t }));
     return { pending, done: done.slice(0, 12) };
+  }
+
+  /* Kết quả từng bài để đánh dấu trên danh mục: lessonId → { best, last, done, tries }.
+     best/last là % câu đúng (lần tốt nhất / lần gần nhất); done khi lần tốt nhất đạt ngưỡng của môn.
+     Chỉ tính lượt làm cả bài (bỏ lượt chỉ làm lại câu sai). */
+  function lessonStatus(data) {
+    const out = {};
+    (data.attempts || []).filter((a) => a.total > 0 && a.lessonId && !a.part).sort((a, b) => a.t - b.t).forEach((a) => {
+      const pct = Math.round((100 * a.correct) / a.total);
+      const s = out[a.lessonId] || (out[a.lessonId] = { best: 0, bestCorrect: 0, bestTotal: 0, last: 0, done: false, tries: 0 });
+      if (s.tries === 0 || pct > s.best) { s.best = pct; s.bestCorrect = a.correct; s.bestTotal = a.total; }
+      s.last = pct; s.tries += 1;
+      s.done = s.best >= passFor(data.goals, a.subject);
+    });
+    return out;
   }
 
   function load(storage) {
@@ -197,6 +212,8 @@
       lesson: meta.lesson, chapter: meta.chapter || '',
       correct: meta.correct, total: meta.total, pts: points(meta.correct, meta.total), seconds: Math.max(0, Math.round(meta.seconds || 0)),
     });
+    // Lượt chỉ làm lại các câu sai: ghi nhật ký nhưng không coi là kết quả của cả bài.
+    if (meta.part) data.attempts[data.attempts.length - 1].part = true;
     if (data.attempts.length > MAX_ATTEMPTS) data.attempts.splice(0, data.attempts.length - MAX_ATTEMPTS);
 
     const key = (it) => meta.lessonId + '#' + it.id;
@@ -345,5 +362,5 @@
     };
   }
 
-  return { redoSummary, redoList, KEY, INTERVALS, DEFAULT_GOALS, DEFAULT_PASS, goalFor, passFor, markPass, cleanPassBy, score10, points, setGoals, cleanReward, setReward, weekStart, weekCount, evaluate, markShown, giveReward, rewardState, progress, report, load, save, recordAttempt, grade, due, weekly, slimItem };
+  return { lessonStatus, redoSummary, redoList, KEY, INTERVALS, DEFAULT_GOALS, DEFAULT_PASS, goalFor, passFor, markPass, cleanPassBy, score10, points, setGoals, cleanReward, setReward, weekStart, weekCount, evaluate, markShown, giveReward, rewardState, progress, report, load, save, recordAttempt, grade, due, weekly, slimItem };
 });

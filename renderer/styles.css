@@ -130,6 +130,19 @@ h2 { font-size: 20px; font-weight: 700; margin: 32px 0 12px; color: var(--ink); 
 .lesson-lock svg { width: 15px; height: 15px; }
 .lesson-row.pending { cursor: default; color: #9aa7b6; }
 .lesson-tag { font-size: 13px; }
+.lesson-mark { align-self: center; font-size: 13px; font-weight: 700; white-space: nowrap; padding: 2px 9px; border-radius: 999px; }
+.lesson-mark[hidden] { display: none; }
+.lesson-mark.done { background: #e3f4e8; color: #1d7a3e; }
+.lesson-mark.try { background: #fff1dc; color: #a85b00; }
+.lesson-mark.next { background: #e4eefa; color: var(--sky); }
+.lesson-row.is-next { background: #f5f9fe; }
+.lesson-row.is-next:hover { background: var(--paper); }
+.lesson-progress { margin: 12px 0 0; max-width: 520px; }
+.lesson-progress[hidden] { display: none; }
+.lp-text { margin: 0 0 6px; font-size: 14px; color: var(--mute); }
+.lp-text b { color: var(--ink); }
+.lp-bar { height: 8px; border-radius: 999px; background: #e6ecf3; overflow: hidden; }
+.lp-bar span { display: block; height: 100%; background: #2f9e57; border-radius: 999px; }
 
 /* Bài học. */
 #sec-theory p:not(.formula) { max-width: 72ch; line-height: 1.75; margin: 0 0 12px; }

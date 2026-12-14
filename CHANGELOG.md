@@ -1,4 +1,5 @@
 ## Bản mới
+- Danh mục bài: bài đã đạt có dấu ✓ và điểm, bài chưa đạt hiện điểm màu cam, bài nên học tiếp được đánh dấu; đầu danh mục có thanh số bài đã đạt
 - Kết quả cuối bài: hiện sao, điểm thưởng, tiến độ hôm nay và nút Làm lại câu sai, Bài tiếp theo
 - Android: bản này yêu cầu cài apk mới
 
