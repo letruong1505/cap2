@@ -48,8 +48,8 @@
     const hist = (readHist()[lesson.id] || []).slice(-1)[0];
 
     const back = el('button', { class: 'back-link', type: 'button' }, '← Danh mục bài học');
-    back.addEventListener('click', () => {
-      if (timer && !window.confirm('Thoát bây giờ sẽ mất bài đang làm. Bạn muốn thoát?')) return;
+    back.addEventListener('click', async () => {
+      if (timer && !(await window.VungDialog.confirm('Thoát bây giờ sẽ mất bài đang làm.', { title: 'Thoát bài kiểm tra?', ok: 'Thoát', cancel: 'Làm tiếp', danger: true }))) return;
       stop(); onBack();
     });
 
@@ -171,9 +171,9 @@
         }
         window.scrollTo(0, 0);
       }
-      submit.addEventListener('click', () => {
+      submit.addEventListener('click', async () => {
         const blank = items.filter((it) => it.type === 'tf' ? !st.answers[it.id] : (st.answers[it.id] === undefined || st.answers[it.id] === null || st.answers[it.id] === '')).length;
-        if (blank && !window.confirm(`Còn ${blank} câu chưa trả lời. Câu bỏ trống tính là sai. Nộp bài luôn?`)) return;
+        if (blank && !(await window.VungDialog.confirm(`Còn ${blank} câu chưa trả lời. Câu bỏ trống tính là sai.`, { title: 'Nộp bài luôn?', ok: 'Nộp bài', cancel: 'Làm tiếp' }))) return;
         finish(false);
       });
       tick();

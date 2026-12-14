@@ -152,7 +152,7 @@
   function togglePick(id) {
     if (picked(id)) state.picks = state.picks.filter((x) => x !== id);
     else if (state.picks.length < 3) state.picks.push(id);
-    else { window.alert('Em chọn tối đa 3 hướng. Hãy bỏ bớt một hướng ở mục Kế hoạch của em.'); return false; }
+    else { window.VungDialog.alert('Em chọn tối đa 3 hướng. Hãy bỏ bớt một hướng ở mục Kế hoạch của em.', { title: 'Đã đủ 3 hướng' }); return false; }
     savePicks();
     return true;
   }

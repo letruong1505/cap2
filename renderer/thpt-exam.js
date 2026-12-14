@@ -101,7 +101,7 @@
     const list = ['Toán', 'Ngữ văn', ...state.picked.map(nameOf)];
     return h('div', { class: 'thpt-grid' }, list.map((n) => h('div', { class: 'thpt-subject' },
       h('div', { class: 'thpt-subject-name' }, n),
-      h('div', { class: 'muted' }, '0 / 0 bài đã học · đang biên soạn'),
+      h('div', { class: 'muted' }, 'Bài học sắp có'),
       h('div', { class: 'thpt-bar' }, h('span', { style: 'width:0' })))));
   }
 
@@ -120,9 +120,9 @@
     if (state.tab === 'chon') return panelChon();
     if (state.tab === 'truong') return panelTruong();
     if (state.tab === 'mon') return panelMon();
-    if (state.tab === 'bai') return placeholder('Bài học theo môn đang được biên soạn. Mỗi bài sẽ có tóm tắt kiến thức, ví dụ mẫu và bài tập ngắn.');
-    if (state.tab === 'de') return placeholder('Đề luyện đang được biên soạn: Đề theo môn và đề tổng hợp theo tổ hợp, có chế độ làm bài tính giờ.');
-    return placeholder('Báo cáo điểm luyện đề theo thời gian và theo môn đang được hoàn thiện.');
+    if (state.tab === 'bai') return placeholder('Sắp có: bài học theo môn, mỗi bài có tóm tắt kiến thức, ví dụ mẫu và bài tập ngắn.');
+    if (state.tab === 'de') return placeholder('Sắp có: đề theo môn và đề tổng hợp theo tổ hợp, có chế độ làm bài tính giờ.');
+    return placeholder('Sắp có: báo cáo điểm luyện đề theo thời gian và theo môn, khi đã có đề luyện.');
   }
 
   function render() {
@@ -131,7 +131,7 @@
       h('header', { class: 'screen-head' },
         h('p', { class: 'screen-kicker' }, 'Lớp 12 · Kỳ thi THPT Quốc gia'),
         h('h1', {}, 'Ôn thi THPT Quốc gia'),
-        h('p', { class: 'screen-sub' }, 'Chọn tổ hợp để biết khối thi tương ứng, rồi ôn theo từng môn. Nội dung bài học và đề đang được biên soạn.')),
+        h('p', { class: 'screen-sub' }, 'Chọn tổ hợp để biết khối thi tương ứng, rồi ôn theo từng môn. Bài học và đề sắp có.')),
       tabBar(),
       body());
   }

@@ -37,7 +37,7 @@
 
   function listScreen() {
     const own = owned(ctx.license());
-    const buy = () => { if (window.confirm('Bài này mở khi Anh/Chị mua khóa Gia sư AI. Mở màn hình Mua khóa học?')) ctx.onBuy(COURSE_ID); };
+    const buy = () => window.VungDialog.confirm('Bài này mở khi Anh/Chị mua khóa Gia sư AI.', { title: 'Bài này cần mua khóa', ok: 'Mở Mua khóa học' }).then((ok) => { if (ok) ctx.onBuy(COURSE_ID); });
     const sections = PARTS.map((p) => h('section', { class: 'book' }, h('h2', { class: 'book-title' }, p.name),
       h('ul', { class: 'lesson-list' }, p.keys.filter((k) => content()[k]).map((k) => {
         const open = canOpen(k);
@@ -76,7 +76,7 @@
     if (window.NLCourse && owned(ctx.license()) && window.NLCourse.ensureLesson(COURSE_ID, L, true, () => lessonScreen(key, true), (m) => body.replaceChildren(h('button', { class: 'back-link', type: 'button', onclick: listScreen }, '← Các bài của khóa Gia sư AI'), h('p', {}, m)), retried)) return;
     const box = h('article', { class: 'aiw-lesson' });
     if (L && canOpen(key)) box.innerHTML = '<h2>' + L.title + '</h2>' + (L.sub ? '<p class="sub">' + L.sub + '</p>' : '') + L.html;
-    else box.append(h('p', {}, L ? 'Bài này mở khi mua khóa Gia sư AI.' : 'Bài này đang được biên soạn.'));
+    else box.append(h('p', {}, L ? 'Bài này mở khi mua khóa Gia sư AI.' : 'Bài này sắp có.'));
     addCopyButtons(box);
     const keys = PARTS.flatMap((p) => p.keys).filter((k) => content()[k]);
     const i = keys.indexOf(key), prev = keys[i - 1], next = keys[i + 1];

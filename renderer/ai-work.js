@@ -64,7 +64,7 @@
   function row(no, name, kind, onclick) {
     const r = h(kind === 'pending' ? 'span' : 'button', { class: 'lesson-row' + (kind === 'locked' ? ' locked' : '') + (kind === 'pending' ? ' pending' : ''), type: kind === 'pending' ? null : 'button', onclick },
       h('span', { class: 'lesson-no' }, no), h('span', { class: 'lesson-name' }, name),
-      kind === 'pending' ? h('span', { class: 'lesson-tag' }, 'Đang biên soạn') : null);
+      kind === 'pending' ? h('span', { class: 'lesson-tag soon-tag' }, 'Sắp có') : null);
     if (kind === 'locked') { const l = h('span', { class: 'lesson-lock', title: 'Cần mua lớp' }); l.innerHTML = LOCK; r.append(l); r.setAttribute('aria-label', no + ' ' + name + ' (cần mua lớp)'); }
     return r;
   }
@@ -74,7 +74,7 @@
   function courseScreen(c) {
     const own = owned(ctx.license(), c.id);
     const buy = () => {
-      if (window.confirm('Bài này mở khi Anh/Chị mua lớp ' + c.label + '. Mở màn hình Mua khóa học?')) ctx.onBuy(c.id);
+      window.VungDialog.confirm('Bài này mở khi Anh/Chị mua lớp ' + c.label + '.', { title: 'Bài này cần mua khóa', ok: 'Mở Mua khóa học' }).then((ok) => { if (ok) ctx.onBuy(c.id); });
     };
     const common = h('ul', { class: 'lesson-list' }, COMMON.map(([no, name, key]) => h('li', {}, row(no, name, 'open', () => lessonScreen(c, key)))));
     const ownList = h('ul', { class: 'lesson-list' });
@@ -87,7 +87,7 @@
     body.replaceChildren(
       h('button', { class: 'back-link', type: 'button', onclick: listScreen }, '← Chọn AI'),
       h('header', { class: 'screen-head' }, h('p', { class: 'screen-kicker' }, 'AI cho người đi làm'), h('h1', {}, 'Lớp học trên ' + c.label),
-        h('p', { class: 'screen-sub' }, own ? (c.own.length && ownSet(c) ? 'Anh/Chị đã mua lớp này. Mở từng bài bên dưới để học.' : 'Anh/Chị đã mua lớp này. Phần riêng đang được biên soạn, sẽ có trong phần mềm khi hoàn thành.') : 'Phần chung xem miễn phí. Phần riêng mở khi mua lớp (1.990.000 đ).'),
+        h('p', { class: 'screen-sub' }, own ? (c.own.length && ownSet(c) ? 'Anh/Chị đã mua lớp này. Mở từng bài bên dưới để học.' : 'Anh/Chị đã mua lớp này. Phần riêng sắp có, phần mềm tự cập nhật khi xong.') : 'Phần chung xem miễn phí. Phần riêng mở khi mua lớp (1.990.000 đ).'),
         own ? null : h('button', { class: 'primary', type: 'button', onclick: () => ctx.onBuy(c.id) }, 'Mua lớp ' + c.label)),
       h('section', { class: 'book' }, h('h2', { class: 'book-title' }, 'Phần chung · Ai học cũng có'), common),
       h('section', { class: 'book' }, h('h2', { class: 'book-title' }, 'Phần riêng · Đi sâu vào ' + c.label), ownList));
@@ -113,7 +113,7 @@
     if (window.NLCourse && window.NLCourse.ensureLesson(c.id, L, owned(ctx.license(), c.id), () => lessonScreen(c, key, true), (m) => body.replaceChildren(h('button', { class: 'back-link', type: 'button', onclick: () => courseScreen(c) }, '← Các bài của lớp ' + c.label), h('p', {}, m)), retried)) return;
     const box = h('article', { class: 'aiw-lesson' });
     if (L) { box.innerHTML = '<h2>' + L.title + '</h2><p class="sub">' + L.sub + '</p>' + L.html; }
-    else box.append(h('p', {}, 'Bài này đang được biên soạn.'));
+    else box.append(h('p', {}, 'Bài này sắp có.'));
     addCopyButtons(box);
     body.replaceChildren(h('button', { class: 'back-link', type: 'button', onclick: () => courseScreen(c) }, '← Các bài của lớp ' + c.label), box);
     window.scrollTo(0, 0);
