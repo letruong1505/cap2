@@ -253,8 +253,11 @@ function grammarCard(c) {
   return card;
 }
 
-// Bản thử giao diện lý thuyết thoáng hơn: mới áp dụng cho các môn lớp 8.
-function airyEligible(lesson) { return Number(lesson.grade) === 8; }
+// Giao diện lý thuyết thoáng hơn: dùng cho các môn lớp 6–12.
+function airyEligible(lesson) {
+  const g = Number(lesson.grade);
+  return g >= 6 && g <= 12;
+}
 function airyPref() { try { return localStorage.getItem('nl-theory-ui') !== 'old'; } catch (e) { return true; } }
 function setAiryPref(on) { try { localStorage.setItem('nl-theory-ui', on ? 'new' : 'old'); } catch (e) { /* bỏ qua */ } }
 function airyTheory(lesson) { return airyEligible(lesson) && airyPref(); }
@@ -263,7 +266,10 @@ function shortCardTitle(t) {
   if (!/…$/.test(s)) return s;
   if (/^Để cộng \(trừ\)/.test(s)) return 'Cộng, trừ đơn thức đồng dạng';
   const m = s.match(/^(.+?)\s+(là|có)\s/);
-  return m ? m[1] : s.replace(/…$/, '').trim();
+  const cut = m ? m[1] : s.replace(/…$/, '').trim();
+  // Phần cắt ra không thành tên gọi (chữ nối như "Nếu", "Vật", một chữ cái, hoặc dừng ở dấu phẩy): giữ tiêu đề gốc.
+  if (cut.length < 2 || /[,;:(]$/.test(cut) || /^(Nếu|Khi|Trong|Ta|Vật|Ở|Với|Do|Vì|Mỗi|Một)$/.test(cut)) return s;
+  return cut;
 }
 
 function renderTheory(lesson) {
@@ -271,7 +277,7 @@ function renderTheory(lesson) {
   box.replaceChildren();
   const airy = airyTheory(lesson);
   box.classList.toggle('airy', airy);
-  // Lớp 8: nút chuyển qua lại giữa giao diện mới (thoáng) và giao diện cũ.
+  // Nút chuyển qua lại giữa giao diện mới (thoáng) và giao diện cũ.
   const head = document.getElementById('theory-heading');
   let sw = document.getElementById('theory-ui-switch');
   if (airyEligible(lesson)) {
@@ -717,9 +723,8 @@ function renderHome(manifest, subject) {
   }
   gamesBtn.addEventListener('click', () => {
     if (!subjectLicensed(lastLicense, subject)) {
-      window.alert(lastLicense.status === 'ok'
-        ? 'Khoá hiện tại không bao gồm môn/lớp này. Trò chơi của môn này cần khoá riêng.'
-        : 'Trò chơi cần kích hoạt bản quyền. Bản dùng thử chỉ có bài học.\nVề màn hình chọn lớp để nhập khoá kích hoạt.');
+      if (lastLicense.status === 'ok') window.VungDialog.alert('Khoá hiện tại không bao gồm môn/lớp này. Trò chơi của môn này cần khoá riêng.', { title: 'Trò chơi chưa mở' });
+      else askParentToBuy('Trò chơi mở khi đã mua khóa. Bản dùng thử có bài học, em học thử các bài mở sẵn trước nhé.', 'Trò chơi chưa mở');
       return;
     }
     window.VungGames.open({
@@ -743,7 +748,7 @@ function renderHome(manifest, subject) {
       const block = el('div', { class: 'chapter' });
       if (!advanced) block.append(el('h3', {}, chapter.title));
       if (chapter.lessons.length === 0) {
-        block.append(el('p', { class: 'meta' }, 'Đang biên soạn'));
+        block.append(el('p', { class: 'meta' }, el('span', { class: 'soon-tag' }, 'Sắp có')));
         part.append(block);
         continue;
       }
@@ -769,7 +774,7 @@ function renderHome(manifest, subject) {
           li.append(btn);
         } else {
           const row = el('span', { class: 'lesson-row pending' });
-          row.append(el('span', { class: 'lesson-no' }, no), el('span', { class: 'lesson-name' }, name), el('span', { class: 'lesson-tag' }, 'Đang biên soạn'));
+          row.append(el('span', { class: 'lesson-no' }, no), el('span', { class: 'lesson-name' }, name), el('span', { class: 'lesson-tag soon-tag' }, 'Sắp có'));
           li.append(row);
         }
         list.append(li);
@@ -1023,7 +1028,16 @@ function gradesText(grades) {
 }
 
 function showLockedNotice() {
-  window.alert('Bài này cần bản quyền. Bản dùng thử chỉ mở 2 bài đầu của mỗi môn.\nVề màn hình chọn lớp để nhập khoá kích hoạt.');
+  askParentToBuy('Bản dùng thử mở sẵn 2 bài đầu của mỗi môn, em học thử các bài đó trước nhé. Muốn học bài này, em nhờ bố mẹ mua khóa.', 'Bài này cần mua khóa');
+}
+
+// Hộp báo bài bị khóa: nút "Học bài thử" đóng hộp, nút "Nhờ bố mẹ mua" mở màn hình Mua khóa học.
+function askParentToBuy(text, title) {
+  window.VungDialog.choose(text, {
+    title,
+    buttons: [{ label: 'Học bài thử', value: 'try' }, { label: 'Nhờ bố mẹ mua', value: 'buy', primary: true }],
+    cancelValue: 'try',
+  }).then((v) => { if (v === 'buy') showPurchase(); });
 }
 
 // Tải nội dung khóa học về máy sau khi kích hoạt: báo tiến độ ở màn hình chọn lớp. Khóa đã tải xong thì học offline được.
@@ -1060,8 +1074,8 @@ if (window.vungBai && window.vungBai.onPacks) {
 // Máy chủ báo khóa bị thu hồi hoặc khôi phục: tải lại để mục lục và các khóa Kỹ năng đổi theo ngay.
 if (window.vungBai && window.vungBai.onLicenseChanged) {
   window.vungBai.onLicenseChanged(() => {
-    window.alert('Bản quyền trên máy này vừa được cập nhật. Phần mềm sẽ tải lại.');
-    window.location.reload();
+    window.VungDialog.alert('Bản quyền trên máy này vừa được cập nhật. Phần mềm sẽ tải lại.', { title: 'Bản quyền đã cập nhật', ok: 'Tải lại' })
+      .then(() => window.location.reload());
   });
 }
 
@@ -1323,14 +1337,14 @@ function gradeTile(g) {
   btn.append(
     el('span', { class: 'grade-word' }, 'Lớp'),
     el('span', { class: 'grade-num' }, String(g.grade)),
-    el('span', { class: 'grade-note' }, g.available ? `${(GRADE_SUBJECTS[g.grade] || []).length} môn học` : 'Đang biên soạn'),
+    el('span', { class: 'grade-note' + (g.available ? '' : ' soon') }, g.available ? `${(GRADE_SUBJECTS[g.grade] || []).length} môn học` : 'Sắp có'),
     el('span', { class: 'grade-price' }, GRADE_PRICE[g.grade] || ''),
   );
   const ib = window.NL_ICONS && window.NL_ICONS.badge('grade', g.grade);
   if (ib) { ib.classList.add('grade-ico'); btn.append(ib); }
   if (g.grade === 9) {
     btn.classList.add('grade-gift');
-    btn.append(giftBadge(), el('span', { class: 'gift-note' }, 'Tặng bộ đề ôn thi chuyển cấp'));
+    btn.append(giftBadge(), el('span', { class: 'gift-note' }, 'Tặng bộ đề ôn thi chuyển cấp (sắp có)'));
   }
   if (g.available) btn.addEventListener('click', () => showSubjects(g.grade));
   else btn.disabled = true;
@@ -1350,7 +1364,7 @@ function renderGrades() {
   thpt.append(
     el('span', { class: 'grade-word' }, 'Ôn thi'),
     el('span', { class: 'grade-num long' }, 'THPT'),
-    el('span', { class: 'grade-note' }, 'Đang biên soạn'),
+    el('span', { class: 'grade-note soon' }, 'Sắp có bài học và đề'),
     el('span', { class: 'grade-price' }, '555.000 đ'),
   );
   const tb = window.NL_ICONS && window.NL_ICONS.badge('other', 'thpt');
@@ -1372,10 +1386,10 @@ function showThpt() {
 // Ôn thi và luyện đề (tặng kèm Lớp 9): chọn môn rồi làm đề thử vào lớp 10. Đề đang được biên soạn.
 const EXAM_PREP_GRADE = 9;
 const EXAM_PREP = [
-  { name: 'Toán', note: 'Đang biên soạn' },
-  { name: 'Ngữ văn', note: 'Đang biên soạn' },
-  { name: 'Tiếng Anh', note: 'Đang biên soạn' },
-  { name: 'Đề tổng hợp', note: 'Giống đề thi thật · đang biên soạn' },
+  { name: 'Toán', note: 'Sắp có' },
+  { name: 'Ngữ văn', note: 'Sắp có' },
+  { name: 'Tiếng Anh', note: 'Sắp có' },
+  { name: 'Đề tổng hợp', note: 'Giống đề thi thật · sắp có' },
 ];
 function showExamPrep() {
   const box = document.getElementById('examprep-body');
@@ -1384,7 +1398,7 @@ function showExamPrep() {
     el('header', { class: 'screen-head' },
       el('p', { class: 'screen-kicker' }, `Lớp ${EXAM_PREP_GRADE} · Tặng kèm`),
       el('h1', {}, 'Ôn thi và luyện đề'),
-      el('p', { class: 'screen-sub' }, 'Bộ đề ôn thi chuyển cấp vào lớp 10. Chọn môn rồi làm đề; điểm và câu sai được lưu vào Sổ câu sai như các bài khác. Các đề đang được biên soạn và sẽ có trong phần mềm khi hoàn thành.')),
+      el('p', { class: 'screen-sub' }, 'Bộ đề ôn thi chuyển cấp vào lớp 10. Chọn môn rồi làm đề; điểm và câu sai được lưu vào Sổ câu sai như các bài khác. Các đề sắp có, phần mềm tự cập nhật khi xong.')),
     el('div', { class: 'grades' }, ...EXAM_PREP.map((x) => {
       const b = el('button', { class: 'grade subject-btn', type: 'button', disabled: true }, x.name, el('small', {}, x.note));
       return b;
@@ -1642,7 +1656,7 @@ function showSubjects(grade) {
   if (grade === EXAM_PREP_GRADE) {
     const ex = el('button', { class: 'exam-entry', type: 'button' },
       el('span', { class: 'exam-title' }, 'Ôn thi và luyện đề'),
-      el('span', { class: 'exam-sub' }, 'Bộ đề ôn thi chuyển cấp vào lớp 10'),
+      el('span', { class: 'exam-sub' }, 'Bộ đề ôn thi chuyển cấp vào lớp 10 · ', el('span', { class: 'soon-tag' }, 'Sắp có')),
       giftBadge());
     ex.addEventListener('click', () => showExamPrep());
     box.append(ex);
@@ -1772,7 +1786,7 @@ async function init() {
     if (window.vungBai.sellerRegister && window.VungSeller) {
       const guardian = async () => {
         const ls = window.localStorage;
-        if (!window.VungPin || !window.VungPin.isSet(ls)) { alert('Hãy nhờ phụ huynh đặt mã PIN ở mục "Báo cáo cho phụ huynh" trước, rồi quay lại đăng ký bán hàng.'); return false; }
+        if (!window.VungPin || !window.VungPin.isSet(ls)) { await window.VungDialog.alert('Hãy nhờ phụ huynh đặt mã PIN ở mục "Báo cáo cho phụ huynh" trước, rồi quay lại đăng ký bán hàng.', { title: 'Cần mã PIN phụ huynh' }); return false; }
         return window.VungPinUI ? window.VungPinUI.ensureUnlocked() : false;
       };
       openSeller.addEventListener('click', () => { window.VungSeller.render(document.getElementById('seller-body'), { guardian }); showOnly('seller'); });

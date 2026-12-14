@@ -59,12 +59,31 @@
     let tt = null; try { tt = window.VungTimetable ? window.VungTimetable.load(store()) : null; } catch (e) { tt = null; }
     return B.update(data, { now: Date.now(), timetable: tt }).gained;
   }
+  /* Nhận huy hiệu: hiện to giữa màn hình kèm pháo giấy (máy bật giảm hiệu ứng thì không bắn pháo giấy).
+     Đang có thông báo phần thưởng tuần thì chờ thông báo đó đóng rồi mới hiện. */
   function toastBadge(gained) {
     const B = window.VungBadges; if (!B || !document.body) return;
-    const t = B.TIERS[gained[gained.length - 1]];
-    const el = h('div', { class: 'badge-toast', role: 'status' }, `Chúc mừng! Con nhận huy hiệu Học đều – ${t.name}`);
-    document.body.append(el);
-    setTimeout(() => { try { el.remove(); } catch (e) { /* bỏ qua */ } }, 6000);
+    const tier = gained[gained.length - 1];
+    const t = B.TIERS[tier]; if (!t) return;
+    if (document.querySelector('.reward-ov')) { setTimeout(() => toastBadge(gained), 600); return; }
+    const ov = h('div', { class: 'reward-ov badge-ov', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'badge-ov-title' });
+    const card = h('div', { class: 'reward-card win badge-card' });
+    const m = h('div', { class: 'badge-medal' }); m.append(medal(tier, 120));
+    const next = B.TIERS[tier + 1];
+    card.append(m,
+      h('p', { class: 'badge-kicker' }, 'Huy hiệu mới'),
+      h('h2', { id: 'badge-ov-title', class: 'badge-title' }, `Học đều – ${t.name}`),
+      h('p', { class: 'reward-msg' }, 'Chúc mừng! Con đã học đều đặn mỗi ngày.'),
+      next ? h('p', { class: 'meta' }, `Cố gắng giữ chuỗi để lên cấp ${next.name} nhé.`) : h('p', { class: 'meta' }, 'Đây là cấp cao nhất. Giữ vững nhé!'));
+    const ok = h('button', { type: 'button' }, 'Tuyệt vời!');
+    const close = () => { document.removeEventListener('keydown', onKey, true); ov.remove(); };
+    const onKey = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); } };
+    ok.addEventListener('click', close);
+    document.addEventListener('keydown', onKey, true);
+    card.append(ok); ov.append(card);
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!calm) { const cv = h('canvas', { class: 'reward-confetti', 'aria-hidden': 'true' }); ov.prepend(cv); document.body.append(ov); confetti(cv); } else document.body.append(ov);
+    ok.focus();
   }
 
   const TIER_COLOR = ['#b87333', '#aab4c0', '#e0b13a', '#5fd0ea'];
@@ -129,7 +148,9 @@
   };
 
   /* Khối mục tiêu ngày/tuần và điểm; grade = 0 là tất cả các lớp. */
-  function renderGoals(box, grade) {
+  const PARENT_OPEN_MS = 5 * 60 * 1000;
+  let parentOpenUntil = 0;
+  function renderGoals(box, grade, keepOpen) {
     if (!box || !P) return;
     const wasOpen = !!box.querySelector('details.goal-fold[open]');
     box.replaceChildren();
@@ -142,6 +163,24 @@
     box.append(h('p', { class: 'meta' }, 'Chất lượng hôm nay'), qualityBar(p.todayCorrect, p.todayDone, true));
     box.append(h('p', {}, `Tuần này: ${p.daysDone}/${g.weekly} ngày học${p.daysDone >= g.weekly ? ' – đạt mục tiêu!' : ''}`), bar(p.daysDone, g.weekly));
     box.append(h('p', { class: 'meta' }, `Điểm: Hôm nay ${p.todayPts} · 7 ngày ${p.weekPts} · tổng ${p.totalPts}`));
+    /* Cài đặt của bố mẹ (mục tiêu, ngưỡng đạt, thưởng tuần): con chỉ thấy tiến độ; bố mẹ bấm nút, nhập PIN mới mở phần đặt. */
+    const pinOn = !!(window.VungPin && window.VungPin.isSet(store()));
+    if (Date.now() >= parentOpenUntil) {
+      const openBtn = h('button', { type: 'button', class: 'parent-settings-btn' }, '🔒 Cài đặt của bố mẹ');
+      openBtn.addEventListener('click', async () => {
+        const ui = window.VungPinUI;
+        if (ui && !(await ui.ensureUnlocked())) return;
+        parentOpenUntil = Date.now() + PARENT_OPEN_MS; renderGoals(box, grade, true);
+      });
+      box.append(h('p', { class: 'parent-settings-line' }, openBtn, h('span', { class: 'meta' }, ' Mục tiêu mỗi ngày, ngưỡng đạt và phần thưởng tuần')));
+      finishGoals(box, p, wasOpen || keepOpen);
+      return;
+    }
+    const settings = h('div', { class: 'parent-settings' });
+    const closeBtn = h('button', { type: 'button' }, 'Đóng cài đặt');
+    closeBtn.addEventListener('click', () => { parentOpenUntil = 0; renderGoals(box, grade, true); });
+    settings.append(h('div', { class: 'parent-settings-head' }, h('h3', {}, 'Cài đặt của bố mẹ'), closeBtn));
+    if (!pinOn) settings.append(h('p', { class: 'meta' }, 'Chưa đặt mã PIN phụ huynh nên con cũng mở được phần này. Bố mẹ đặt PIN ở mục "Báo cáo cho phụ huynh".'));
     const mk = (opts, cur, label) => {
       const sel = h('select', { 'aria-label': label });
       (opts.includes(cur) ? opts : opts.concat(cur).sort((a, b) => a - b)).forEach((o) => { const op = h('option', { value: o }, String(o)); if (o === cur) op.selected = true; sel.append(op); });
@@ -152,11 +191,11 @@
     const w = mk([1, 2, 3, 4, 5, 6, 7], g.weekly, 'Số ngày học mỗi tuần');
     const apply = async () => {
       const ui = window.VungPinUI;
-      if (ui && !(await ui.ensureUnlocked())) { renderGoals(box, grade); return; }
-      P.save(store(), P.setGoals(P.load(store()), { daily: d.value, weekend: we.value, weekly: w.value })); renderGoals(box, grade);
+      if (ui && !(await ui.ensureUnlocked())) { renderGoals(box, grade, true); return; }
+      P.save(store(), P.setGoals(P.load(store()), { daily: d.value, weekend: we.value, weekly: w.value })); renderGoals(box, grade, true);
     };
     d.addEventListener('change', apply); we.addEventListener('change', apply); w.addEventListener('change', apply);
-    box.append(h('p', { class: 'goal-set' }, 'Đặt mục tiêu: Thứ 2–6 ', d, ' câu/ngày; thứ 7, CN ', we, ' câu/ngày; ', w, ' ngày học/tuần'));
+    settings.append(h('p', { class: 'goal-set' }, 'Đặt mục tiêu: Thứ 2–6 ', d, ' câu/ngày; thứ 7, CN ', we, ' câu/ngày; ', w, ' ngày học/tuần'));
 
     /* Ngưỡng đạt: dưới ngưỡng thì báo "không đạt". Chung cho mọi môn, có thể đặt riêng từng môn đã học. */
     const PASS = [50, 60, 70, 75, 80, 85, 90, 95, 100];
@@ -167,15 +206,15 @@
     };
     const savePass = async (mut) => {
       const ui = window.VungPinUI;
-      if (ui && !(await ui.ensureUnlocked())) { renderGoals(box, grade); return; }
+      if (ui && !(await ui.ensureUnlocked())) { renderGoals(box, grade, true); return; }
       const cur = P.load(store());
       const ng = Object.assign({}, cur.goals, { passBy: Object.assign({}, cur.goals.passBy) });
       mut(ng);
-      P.save(store(), P.setGoals(cur, ng)); renderGoals(box, grade);
+      P.save(store(), P.setGoals(cur, ng)); renderGoals(box, grade, true);
     };
     const pg = mkPass(g.pass, 'Ngưỡng đạt chung cho mọi môn');
     pg.addEventListener('change', () => savePass((ng) => { ng.pass = Number(pg.value); }));
-    box.append(h('p', { class: 'goal-set' }, 'Ngưỡng đạt (dưới mức này báo "không đạt"): chung ', pg, ' số câu đúng'));
+    settings.append(h('p', { class: 'goal-set' }, 'Ngưỡng đạt (dưới mức này báo "không đạt"): chung ', pg, ' số câu đúng'));
     /* Riêng từng môn: hiện tất cả các môn của lớp (không chỉ môn đã học), chọn xong bấm "Lưu ngưỡng". */
     const subs = Object.keys(SUBJ).filter((sj) => sj !== 'gdktpl' || !grade || grade >= 10);
     const grid = h('div', { class: 'pass-grid' });
@@ -190,29 +229,23 @@
         subs.forEach((sj) => { const v = Number(sels[sj].value); if (v === ng.pass) delete ng.passBy[sj]; else ng.passBy[sj] = v; }); // bằng ngưỡng chung thì không cần đặt riêng
       });
     });
-    box.append(h('p', { class: 'goal-set' }, 'Riêng từng môn (chọn xong bấm Lưu):'), grid, h('p', { class: 'goal-set' }, save));
-    rewardSettings(box, grade, data);
-    /* Thu gọn như hộp thời hạn bản quyền: tiêu đề kèm tiến độ hôm nay, bấm mới xổ phần đặt mục tiêu. */
+    settings.append(h('p', { class: 'goal-set' }, 'Riêng từng môn (chọn xong bấm Lưu):'), grid, h('p', { class: 'goal-set' }, save));
+    const rw = h('div', { class: 'reward-set' }); settings.append(rw); rewardForm(rw, box, grade);
+    box.append(settings);
+    finishGoals(box, p, true);
+  }
+  /* Thu gọn như hộp thời hạn bản quyền: tiêu đề kèm tiến độ hôm nay, bấm mới xổ phần chi tiết. */
+  function finishGoals(box, p, open) {
     const kids = Array.from(box.childNodes);
     const title = kids.shift();
     const det = h('details', { class: 'license-fold goal-fold' },
       h('summary', {}, h('span', { class: 'license-fold-title' }, title.textContent), h('b', { class: 'license-fold-term' }, `Hôm nay ${p.todayDone}/${p.todayGoal} câu`)),
       h('div', { class: 'license-fold-body' }, ...kids));
-    if (wasOpen) det.open = true;
+    if (open) det.open = true;
     box.replaceChildren(det);
   }
 
-  /* Phần thưởng theo tuần: học sinh không thấy nội dung; phụ huynh mở bằng mã PIN. */
-  function rewardSettings(box, grade, data) {
-    const wrap = h('div', { class: 'reward-set' });
-    const open = h('button', { type: 'button' }, 'Phần thưởng cuối tuần (dành cho phụ huynh)');
-    open.addEventListener('click', async () => {
-      const ui = window.VungPinUI;
-      if (ui && !(await ui.ensureUnlocked())) return;
-      open.remove(); rewardForm(wrap, box, grade);
-    });
-    wrap.append(open); box.append(wrap);
-  }
+  /* Phần thưởng theo tuần: học sinh không thấy nội dung; chỉ hiện trong Cài đặt của bố mẹ. */
   function rewardForm(wrap, box, grade) {
     const data = P.load(store()); const R = P.cleanReward(data.reward);
     const st = P.rewardState(data);
@@ -221,7 +254,7 @@
     const days = h('input', { type: 'number', min: 1, max: 7, value: R.days, 'aria-label': 'Số ngày đạt trong tuần' });
     const pct = h('input', { type: 'number', min: 10, max: 100, value: R.pct, 'aria-label': 'Ngưỡng mỗi ngày (%)' });
     const text = h('input', { type: 'text', maxlength: 80, value: R.text, placeholder: 'Ví dụ: 30 phút chơi game vào cuối tuần', 'aria-label': 'Phần thưởng' });
-    const refresh = () => renderGoals(box, grade);
+    const refresh = () => renderGoals(box, grade, true);
     const gate = async () => { const ui = window.VungPinUI; return !ui || (await ui.ensureUnlocked()); };
     const sync = () => { if (window.VungProgressSync && window.VungProgressSync.schedule) window.VungProgressSync.schedule(); };
     const save = h('button', { type: 'button' }, 'Lưu phần thưởng');

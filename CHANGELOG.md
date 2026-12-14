@@ -1,8 +1,14 @@
 ## Bản mới
-- Toán, Lí, Hóa, Sinh: phân số hiển thị dạng sách giáo khoa (tử số trên, mẫu số dưới) trong đề, phương án, lời giải, lý thuyết và ví dụ
+- Khung Mục tiêu: con chỉ thấy tiến độ; số câu mỗi ngày, ngưỡng đạt và phần thưởng tuần chuyển vào nút "Cài đặt của bố mẹ" (cần mã PIN nếu đã đặt)
+- Các phần chưa có nội dung ghi "Sắp có": lớp chưa mở, Ôn thi THPT, bộ đề tặng kèm lớp 9, bài chưa soạn
+- Giao diện lý thuyết thoáng hơn dùng cho tất cả các lớp 6–12 (vẫn có nút "Dùng giao diện cũ")
+- Các thông báo hiện trong khung cùng màu app thay cho hộp xám của Windows; bài bị khóa có nút "Học bài thử" và "Nhờ bố mẹ mua"
+- Nhận huy hiệu: huy hiệu hiện to giữa màn hình kèm pháo giấy
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Toán, Lí, Hóa, Sinh: phân số hiển thị dạng sách giáo khoa (tử số trên, mẫu số dưới) trong đề, phương án, lời giải, lý thuyết và ví dụ
+- Android: bản này yêu cầu cài apk mới
 - Báo cáo học tập (app học và app Phụ huynh): mục "Môn chưa đạt" hiện đúng tên môn và tỉ lệ đúng, không còn hiện chữ lỗi "[object HTMLLIElement]"
 - Android: bản này yêu cầu cài apk mới
 - Bài luyện tập: nút "Kiểm tra" dưới mỗi câu để biết đúng sai ngay; chọn sai thì hiện giải thích phương án đó và cho thử lại một lần, điểm vẫn tính theo lần chọn đầu

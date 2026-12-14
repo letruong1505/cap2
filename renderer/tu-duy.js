@@ -32,7 +32,7 @@
   function canOpen(t, key) { return FREE[t].includes(key) || owned(ctx.license(), t); }
   const no = (t, key) => info(t, key).label || '';
   const shortTitle = (t, key) => info(t, key).title;
-  const buyTrack = (t) => { if (window.confirm('Bài này mở khi Anh/Chị mua khóa "Tư duy & lập trình · ' + TRACKS[t].tool + '". Mở màn hình Mua khóa học?')) ctx.onBuy(COURSE[t]); };
+  const buyTrack = (t) => window.VungDialog.confirm('Bài này mở khi Anh/Chị mua khóa "Tư duy & lập trình · ' + TRACKS[t].tool + '".', { title: 'Bài này cần mua khóa', ok: 'Mở Mua khóa học' }).then((ok) => { if (ok) ctx.onBuy(COURSE[t]); });
 
   function trackScreen() {
     const lic = ctx.license();
@@ -91,7 +91,7 @@
     if (window.NLCourse && canOpen(t, key) && window.NLCourse.ensureLesson(COURSE[t], L, true, () => lessonScreen(t, key, true), (m) => body.replaceChildren(h('button', { class: 'back-link', type: 'button', onclick: () => listScreen(t) }, '← Các bài ' + TRACKS[t].name.toLowerCase()), h('p', {}, m)), retried)) return;
     const box = h('article', { class: 'aiw-lesson' });
     if (L && canOpen(t, key)) box.innerHTML = '<h2>' + L.title + '</h2>' + (L.sub ? '<p class="sub">' + L.sub + '</p>' : '') + L.html;
-    else box.append(h('p', {}, L ? 'Bài này mở khi mua khóa.' : 'Bài này đang được biên soạn.'));
+    else box.append(h('p', {}, L ? 'Bài này mở khi mua khóa.' : 'Bài này sắp có.'));
     addCopyButtons(box);
     const keys = rowsOf(t).filter((r) => r.ready).map((r) => r.key);
     const i = keys.indexOf(key), prev = keys[i - 1], next = keys[i + 1];
