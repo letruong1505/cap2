@@ -1,5 +1,6 @@
 ## Bản mới
 - Màn hình chính có thẻ "Hôm nay học gì": nút học tiếp bài đang dở (hoặc làm lại bài chưa đạt), ôn câu đến hạn trong Sổ câu sai, tiến độ hôm nay; lời chào gọi tên con
+- Máy đã mua khóa: màn hình đầu chỉ còn phần học, giá tiền, bản quyền và bán hàng gom vào mục "Khóa học, bản quyền và dành cho bố mẹ" (thu gọn); máy dùng thử vẫn thấy giá và nút Mua như cũ
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước

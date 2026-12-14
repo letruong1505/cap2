@@ -1092,6 +1092,20 @@ function renderLicense(license) {
     el('div', { class: 'license-fold-body' }, ...children));
   if (infoWasOpen) infoDet.open = true;
   info.replaceChildren(infoDet);
+  setOwned(license.status === 'ok' && !license.trial);
+}
+
+// Máy đã mua (khóa thật, không phải dùng thử): màn hình đầu chỉ còn phần học, ẩn giá và thu gọn phần khóa học, bản quyền, bố mẹ.
+// Máy dùng thử hoặc chưa kích hoạt: vẫn thấy giá và nút Mua như cũ.
+function setOwned(owned) {
+  const launch = document.getElementById('launch');
+  const zone = document.getElementById('parent-zone');
+  if (!launch) return;
+  const was = launch.classList.contains('owned');
+  launch.classList.toggle('owned', owned);
+  if (!zone) return;
+  if (!owned) zone.open = true;
+  else if (!was) zone.open = false;
 }
 
 // Mã gia đình: phụ huynh mua trên app Phụ huynh, máy của con nhập mã một lần rồi tự nhận khóa mỗi khi có mạng.
