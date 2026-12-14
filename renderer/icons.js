@@ -24,7 +24,21 @@
     bubble: '<path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M12 7.8l.9 2.1 2.1.9-2.1.9L12 13.8l-.9-2.1-2.1-.9 2.1-.9z"/>',
     sparkles: '<path d="M10 4l1.6 4.4L16 10l-4.4 1.6L10 16l-1.6-4.4L4 10l4.4-1.6z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"/>',
     twin: '<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>',
+    math: '<path d="M7 4v6M4 7h6M14 7h6M5 15l4 4M9 15l-4 4M14 16h6M14 19.5h6"/>',
+    lang: '<path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M9 13.5l3-6.5 3 6.5M10.2 11.4h3.6"/>',
+    bolt: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
+    leaf: '<path d="M5 20c0-9 6-15 15-15 0 9-6 15-14 15z"/><path d="M5 20c3-4.5 6.5-7.5 10.5-9.5"/>',
+    scale: '<path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-3 6a3 3 0 006 0zM19 7l-3 6a3 3 0 006 0z"/>',
+    hourglass: '<path d="M6 3h12M6 21h12"/><path d="M8 3v3l4 6-4 6v3M16 3v3l-4 6 4 6v3"/>',
+    map: '<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
   };
+  /* Màu và biểu tượng riêng của từng môn (khóa theo tên môn không kèm lớp: toan7 → toan). */
+  const SUBJECT = {
+    toan: ['math', '#1f6fb5', '#e1effb'], anh: ['lang', '#c2185b', '#fbe1ec'], ly: ['bolt', '#a86a00', '#fdf0cf'],
+    hoa: ['flask', '#7a4fc2', '#efe8fb'], sinh: ['leaf', '#2e7d4f', '#e3f4ea'], gdktpl: ['scale', '#17406b', '#dde8f5'],
+    lichsu: ['hourglass', '#a0461b', '#fbe6d8'], diali: ['map', '#0f8a8a', '#dcf3f3'],
+  };
+  function subjectKey(subject) { return String(subject || '').replace(/\d+$/, '').replace(/-/g, ''); }
   // [biểu tượng, màu nét, màu nền]
   const GRADE = {
     6: ['sprout', '#2e7d4f', '#e3f4ea'], 7: ['book', '#1f6fb5', '#e1effb'], 8: ['flask', '#7a4fc2', '#efe8fb'],
@@ -43,7 +57,7 @@
     return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (P[name] || '') + '</svg>';
   }
   function spec(kind, key) {
-    return (kind === 'grade' ? GRADE[key] : kind === 'skill' ? SKILL[key] : OTHER[key]) || null;
+    return (kind === 'grade' ? GRADE[key] : kind === 'skill' ? SKILL[key] : kind === 'subject' ? SUBJECT[subjectKey(key)] : OTHER[key]) || null;
   }
   /* Phần tử <span class="ico-badge"> chứa biểu tượng; null nếu không có. */
   function badge(kind, key, doc) {
@@ -72,5 +86,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => applyAll());
     else applyAll();
   }
-  return { badge, applyAll, svg, GRADE, SKILL, OTHER, P };
+  /* Màu nét của môn (để tô điểm nhấn trên màn hình môn và bài học); null nếu môn chưa có màu riêng. */
+  function subjectColor(subject) { const s = SUBJECT[subjectKey(subject)]; return s ? { ink: s[1], bg: s[2] } : null; }
+  return { badge, applyAll, svg, subjectColor, subjectKey, GRADE, SKILL, OTHER, SUBJECT, P };
 });

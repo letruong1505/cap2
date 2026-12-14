@@ -667,6 +667,7 @@
       body.append(h('h2', { class: 'rep-h' }, 'Biểu đồ theo ngày'), h('div', { class: 'goal-box' }, dayChart(r), h('p', { class: 'meta' }, 'Xanh: Câu đúng · Đỏ: Câu sai')), h('h2', { class: 'rep-h' }, r.days.length <= 7 ? 'Lịch tuần' : 'Lịch học'), calendar(r, today));
     }
     { const fb = failBox(r); if (fb) body.append(fb); }
+    { const sk = window.VungSkills && window.VungSkills.reportBox(data); if (sk) body.append(sk); }
     if (r.subjects.length) {
       const box = h('div', { class: 'goal-box' }, h('h2', {}, 'Theo môn học'));
       r.subjects.forEach((s) => box.append(h('p', {}, `${subjName(s.subject)} lớp ${s.grade}: ${s.lessons} bài · `, h('strong', { class: s.passed ? 'pass-ok' : 'pass-bad' }, s.passed ? `Đạt (${s.pct}% ≥ ${s.need}%)` : `Không đạt (${s.pct}% < ${s.need}%)`)), qualityBar(s.correct, s.total, true)));

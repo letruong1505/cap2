@@ -50,5 +50,89 @@
     return (Number(tries) || 0) >= 1 ? 'reveal' : 'retry';
   }
 
-  return { stars, message, nextLesson, checkStep };
+  /* Bài dài chia thành các lượt ngắn để con không phải làm một mạch quá nhiều câu.
+     Bài có từ ROUND_MIN câu trở lên chia thành ceil(n / size) lượt, số câu mỗi lượt chênh nhau tối đa 1.
+     Câu được xếp theo mức (levels) rồi chia lần lượt vào các lượt, nên lượt nào cũng có đủ từ dễ đến khó.
+     Cách chia chỉ phụ thuộc danh sách câu nên mở lại bài vẫn ra đúng các lượt cũ.
+     Trả về mảng các mảng chỉ số câu (theo thứ tự trong items); bài ngắn trả về một lượt gồm mọi câu. */
+  const ROUND_SIZE = 10;
+  const ROUND_MIN = 16;
+  function splitRounds(items, levels, size) {
+    size = size || ROUND_SIZE;
+    const list = Array.isArray(items) ? items : [];
+    const n = list.length;
+    if (n < ROUND_MIN) return [list.map((_, i) => i)];
+    const order = Array.isArray(levels) ? levels : [];
+    const rank = (lv) => { const k = order.indexOf(lv); return k < 0 ? order.length : k; };
+    const idx = list.map((_, i) => i).sort((a, b) => (rank(list[a].level) - rank(list[b].level)) || (a - b));
+    const count = Math.ceil(n / size);
+    const rounds = Array.from({ length: count }, () => []);
+    idx.forEach((i, k) => rounds[k % count].push(i));
+    rounds.forEach((r) => r.sort((a, b) => a - b));
+    return rounds;
+  }
+
+  /* Lượt nên làm khi mở bài: lượt đầu tiên chưa làm; làm hết rồi thì lượt đầu tiên chưa đạt; đạt hết thì lượt 1. */
+  function pickRound(status) {
+    const s = Array.isArray(status) ? status : [];
+    const notDone = s.findIndex((x) => !x);
+    if (notDone >= 0) return notDone;
+    const notPassed = s.findIndex((x) => x && !x.passed);
+    return notPassed >= 0 ? notPassed : 0;
+  }
+
+  /* Nút "Gợi ý" dưới câu hỏi: tìm thẻ lý thuyết, mục phương pháp hoặc ví dụ mẫu gần với câu nhất theo các từ chung.
+     Trả về { kind: 'theory', index } (vị trí trong lesson.theory) hoặc { kind: 'example', index }; không đủ giống thì null. */
+  const STOP = new Set(('của là và các có một những được cho trong với khi thì này đó không bao nhiêu nào sau đây em bạn ta ra vào '
+    + 'theo từ đến trên dưới nếu bằng hãy tính chọn đúng sai câu bài đáp án sau đây gì như thế cũng đã sẽ rằng để về hay hoặc '
+    + 'the a an of to in is are and or what which').split(/\s+/));
+  function words(text) {
+    const out = [];
+    String(text || '').toLowerCase().replace(/<[^>]*>/g, ' ').split(/[^\p{L}\p{N}]+/u).forEach((w) => {
+      if (w && w.length >= 2 && !STOP.has(w) && !/^\d+$/.test(w)) out.push(w);
+    });
+    return out;
+  }
+  function flatText(v, depth) {
+    if (depth > 4 || v === null || v === undefined) return '';
+    if (typeof v === 'string') return v;
+    if (Array.isArray(v)) return v.map((x) => flatText(x, depth + 1)).join(' ');
+    if (typeof v === 'object') return Object.keys(v).filter((k) => !/svg|figure|type|^n$|collapse|^try$/i.test(k)).map((k) => flatText(v[k], depth + 1)).join(' ');
+    return '';
+  }
+  function bag(text) {
+    const w = words(text); const set = new Set(w);
+    for (let i = 0; i + 1 < w.length; i++) set.add(w[i] + ' ' + w[i + 1]);
+    return set;
+  }
+  const HINT_MIN = 2.5;
+  function hintTarget(item, lesson) {
+    if (!item || !lesson) return null;
+    const docs = [];
+    (Array.isArray(lesson.theory) ? lesson.theory : []).forEach((b, index) => {
+      if (b && (b.type === 'card' || b.type === 'method')) docs.push({ kind: 'theory', index, bag: bag(flatText(b, 0) + ' ' + flatText(b.title, 0)) });
+    });
+    (Array.isArray(lesson.examples) ? lesson.examples : []).forEach((ex, index) => {
+      if (ex) docs.push({ kind: 'example', index, bag: bag([ex.problem, (ex.steps || []).join(' ')].join(' ')) });
+    });
+    if (!docs.length) return null;
+    // Từ xuất hiện ở mọi thẻ (như tên bài) ít giá trị phân biệt: trọng số theo độ hiếm của từ trong bài.
+    const df = {};
+    docs.forEach((d) => d.bag.forEach((k) => { df[k] = (df[k] || 0) + 1; }));
+    const idf = (k) => Math.log((docs.length + 1) / (df[k] + 0.5));
+    const q = bag([item.stem, item.explain].join(' ').replace(/^\[[^\]]*\]\s*/, ''));
+    let best = null;
+    docs.forEach((d) => {
+      let score = 0;
+      q.forEach((k) => { if (d.bag.has(k)) score += idf(k) * (k.includes(' ') ? 1.5 : 1); });
+      score /= Math.pow(Math.max(20, d.bag.size), 0.25) / Math.pow(20, 0.25);
+      // Câu hỏi lý thuyết nên dẫn về thẻ lý thuyết; ví dụ chỉ thắng khi giống hẳn hơn.
+      if (d.kind === 'example' && item.concept) score *= 0.6;
+      if (!best || score > best.score) best = { kind: d.kind, index: d.index, score };
+    });
+    if (!best || best.score < HINT_MIN) return null;
+    return { kind: best.kind, index: best.index };
+  }
+
+  return { stars, message, nextLesson, checkStep, hintTarget, splitRounds, pickRound, ROUND_SIZE, ROUND_MIN };
 });

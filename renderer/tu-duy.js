@@ -59,6 +59,7 @@
           h('span', { class: 'lesson-no' }, it.label || ''), h('span', { class: 'lesson-name' }, it.title),
           FREE[t].includes(it.key) && !own ? h('span', { class: 'lesson-tag' }, 'Xem thử') : null);
         if (!open) { const l = h('span', { class: 'lesson-lock', title: 'Mở khi mua khóa' }); l.innerHTML = LOCK; r.append(l); r.setAttribute('aria-label', (it.label || '') + ' ' + it.title + ' (cần mua khóa)'); }
+        if (open && window.VungSkills) window.VungSkills.markRow(r, COURSE[t], it.key);
         return h('li', {}, r);
       }));
       return h('section', { class: 'book' }, g.t ? h('h2', { class: 'book-title' }, g.t) : null, ul);
@@ -67,6 +68,7 @@
       h('button', { class: 'back-link', type: 'button', onclick: trackScreen }, '← Chọn lộ trình'),
       h('header', { class: 'screen-head' }, h('p', { class: 'screen-kicker' }, 'Tư duy & lập trình · ' + TRACKS[t].tool), h('h1', {}, TRACKS[t].name),
         h('p', { class: 'screen-sub' }, TRACKS[t].sub),
+        window.VungSkills ? window.VungSkills.summaryLine(COURSE[t], rowsOf(t).filter((r) => r.ready).map((r) => r.key)) : null,
         own ? null : h('button', { class: 'primary', type: 'button', onclick: () => ctx.onBuy(COURSE[t]) }, 'Mua khóa Tư duy & lập trình · ' + TRACKS[t].tool + ' (1.490.000 đ)')),
       ...groups);
     window.scrollTo(0, 0);
@@ -91,6 +93,7 @@
     if (window.NLCourse && canOpen(t, key) && window.NLCourse.ensureLesson(COURSE[t], L, true, () => lessonScreen(t, key, true), (m) => body.replaceChildren(h('button', { class: 'back-link', type: 'button', onclick: () => listScreen(t) }, '← Các bài ' + TRACKS[t].name.toLowerCase()), h('p', {}, m)), retried)) return;
     const box = h('article', { class: 'aiw-lesson' });
     if (L && canOpen(t, key)) box.innerHTML = '<h2>' + L.title + '</h2>' + (L.sub ? '<p class="sub">' + L.sub + '</p>' : '') + L.html;
+    if (L && canOpen(t, key) && window.VungSkills) window.VungSkills.enhance(box, { course: COURSE[t], key, title: L.title });
     else box.append(h('p', {}, L ? 'Bài này mở khi mua khóa.' : 'Bài này sắp có.'));
     addCopyButtons(box);
     const keys = rowsOf(t).filter((r) => r.ready).map((r) => r.key);

@@ -28,6 +28,7 @@
   let ctx = { license: () => ({}), onBuy() {}, onExit() {} };
   let body;
 
+  const tracked = (key) => key !== 'phuhuynh' && key !== 'phuluc';
   function canOpen(key) { return FREE.includes(key) || owned(ctx.license()); }
   function shortTitle(key) {
     const t = (content()[key] || {}).title || key;
@@ -45,6 +46,7 @@
           h('span', { class: 'lesson-no' }, no(k)), h('span', { class: 'lesson-name' }, shortTitle(k)),
           FREE.includes(k) && !own ? h('span', { class: 'lesson-tag' }, 'Xem thử') : null);
         if (!open) { const l = h('span', { class: 'lesson-lock', title: 'Cần mua khóa' }); l.innerHTML = LOCK; r.append(l); r.setAttribute('aria-label', no(k) + ' ' + shortTitle(k) + ' (cần mua khóa)'); }
+        if (open && window.VungSkills && tracked(k)) window.VungSkills.markRow(r, COURSE_ID, k);
         return h('li', {}, r);
       }))));
     body.replaceChildren(
@@ -52,7 +54,8 @@
       h('header', { class: 'screen-head' }, h('p', { class: 'screen-kicker' }, 'Khóa Kỹ năng'), h('h1', {}, 'Gia sư AI'),
         h('p', { class: 'screen-sub' }, own ? 'Anh/Chị đã mua khóa này. Mở từng bài bên dưới để học.'
           : 'Học cách dùng AI như một gia sư: An toàn, biết kiểm chứng, tự tìm lỗ hổng kiến thức và xây lộ trình học riêng. Phần mở đầu, Bài 1 và Bài 2 xem miễn phí; các bài còn lại mở khi mua khóa.'),
-        own ? null : h('button', { class: 'primary', type: 'button', onclick: () => ctx.onBuy(COURSE_ID) }, 'Mua khóa Gia sư AI')),
+        own ? null : h('button', { class: 'primary', type: 'button', onclick: () => ctx.onBuy(COURSE_ID) }, 'Mua khóa Gia sư AI'),
+        window.VungSkills ? window.VungSkills.summaryLine(COURSE_ID, PARTS.flatMap((p) => p.keys).filter((k) => content()[k] && tracked(k))) : null),
       ...sections);
     window.scrollTo(0, 0);
   }
@@ -76,6 +79,8 @@
     if (window.NLCourse && owned(ctx.license()) && window.NLCourse.ensureLesson(COURSE_ID, L, true, () => lessonScreen(key, true), (m) => body.replaceChildren(h('button', { class: 'back-link', type: 'button', onclick: listScreen }, '← Các bài của khóa Gia sư AI'), h('p', {}, m)), retried)) return;
     const box = h('article', { class: 'aiw-lesson' });
     if (L && canOpen(key)) box.innerHTML = '<h2>' + L.title + '</h2>' + (L.sub ? '<p class="sub">' + L.sub + '</p>' : '') + L.html;
+    // Tự chấm các tình huống và nút "Em đã học xong bài này" (không áp dụng cho phần dành cho bố mẹ, phụ lục).
+    if (L && canOpen(key) && tracked(key) && window.VungSkills) window.VungSkills.enhance(box, { course: COURSE_ID, key, title: L.title });
     else box.append(h('p', {}, L ? 'Bài này mở khi mua khóa Gia sư AI.' : 'Bài này sắp có.'));
     addCopyButtons(box);
     const keys = PARTS.flatMap((p) => p.keys).filter((k) => content()[k]);

@@ -1,12 +1,18 @@
 ## Bản mới
+- Bài dài (từ 16 câu) chia thành các lượt khoảng 10 câu, có hàng chọn lượt; làm đủ các lượt thì tính điểm cả bài. Khi làm bài có thanh "Câu x/y" ở đầu màn hình
+- Nút "Gợi ý" dưới câu hỏi: mở thẻ lý thuyết, cách làm hoặc ví dụ mẫu liên quan ngay dưới câu, không lộ đáp án
+- Kết quả từ 80% trở lên: mời con chơi một ván trò chơi của môn (máy đã mua khóa)
+- Mỗi môn có màu và biểu tượng riêng ở màn chọn môn, danh mục bài và trong bài học
+- Khóa Kỹ năng: sau mỗi tình huống con tự chấm "Đúng như em nghĩ" hoặc "Em nghĩ khác", cuối bài có nút "Em đã học xong bài này"; danh sách bài có dấu ✓, báo cáo cho phụ huynh có mục "Khóa Kỹ năng"
+- Android: bản này yêu cầu cài apk mới
+
+## Các bản trước
 - Khung Mục tiêu: con chỉ thấy tiến độ; số câu mỗi ngày, ngưỡng đạt và phần thưởng tuần chuyển vào nút "Cài đặt của bố mẹ" (cần mã PIN nếu đã đặt)
 - Các phần chưa có nội dung ghi "Sắp có": lớp chưa mở, Ôn thi THPT, bộ đề tặng kèm lớp 9, bài chưa soạn
 - Giao diện lý thuyết thoáng hơn dùng cho tất cả các lớp 6–12 (vẫn có nút "Dùng giao diện cũ")
 - Các thông báo hiện trong khung cùng màu app thay cho hộp xám của Windows; bài bị khóa có nút "Học bài thử" và "Nhờ bố mẹ mua"
 - Nhận huy hiệu: huy hiệu hiện to giữa màn hình kèm pháo giấy
 - Android: bản này yêu cầu cài apk mới
-
-## Các bản trước
 - Toán, Lí, Hóa, Sinh: phân số hiển thị dạng sách giáo khoa (tử số trên, mẫu số dưới) trong đề, phương án, lời giải, lý thuyết và ví dụ
 - Android: bản này yêu cầu cài apk mới
 - Báo cáo học tập (app học và app Phụ huynh): mục "Môn chưa đạt" hiện đúng tên môn và tỉ lệ đúng, không còn hiện chữ lỗi "[object HTMLLIElement]"
