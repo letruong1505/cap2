@@ -827,5 +827,5 @@
     if (gained.length) toastBadge(gained);
   }
 
-  window.VungProgressUI = { scope: 0, renderGoals, record, badgeBox, renderReview, renderReport, renderParentView, refreshBadge, dueCount, checkReward };
+  window.VungProgressUI = { scope: 0, renderGoals, record, badgeBox, renderReview, renderReport, renderParentView, refreshBadge, dueCount, checkReward, confetti };
 })();

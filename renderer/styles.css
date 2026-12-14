@@ -211,6 +211,28 @@ button.primary:disabled { background: #9aa8b8; cursor: default; }
 .score-total b { font-size: 26px; font-weight: 800; margin-right: 4px; }
 .score .wrong-list { margin: 8px 0 0 18px; padding: 0; }
 
+/* Kết quả cuối bài: sao, điểm, tiến độ hôm nay, nút làm tiếp */
+.lesson-result { position: relative; overflow: hidden; margin-top: 20px; padding: 20px 22px; border: 2px solid var(--rule); border-radius: 16px; background: #fff; box-shadow: 0 6px 20px rgba(21, 50, 78, .08); }
+.lesson-result[hidden] { display: none; }
+.lr-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lr-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.lr-stars { display: flex; gap: 4px; }
+.lr-star { font-size: 38px; line-height: 1; color: #d5dbe3; }
+.lr-star.on { color: var(--marker); text-shadow: 0 1px 0 #c99a12; animation: lr-pop .45s ease-out both; }
+.lr-star.on:nth-child(2) { animation-delay: .15s; }
+.lr-star.on:nth-child(3) { animation-delay: .3s; }
+@keyframes lr-pop { 0% { transform: scale(.2); opacity: 0; } 70% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+.lr-title { margin: 0; font-size: 22px; color: var(--ink); }
+.lr-facts { margin: 12px 0 4px; font-size: 16px; color: var(--ink); }
+.lr-facts b { font-size: 20px; }
+.lr-facts .lr-pts { font-size: 16px; color: #1c7c4a; }
+.lr-text { margin: 6px 0; }
+.lr-goal { margin: 12px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--paper); }
+.lr-goal p { margin: 0 0 6px; }
+.lr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.lr-actions button.locked { opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .lr-star.on { animation: none; } }
+
 button.link {
   background: none; border: none; padding: 0; color: var(--sky);
   font-size: 16px; cursor: pointer; text-decoration: underline; margin-bottom: 8px;
