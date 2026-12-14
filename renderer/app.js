@@ -542,6 +542,7 @@ function checkOne(item, q, attempt) {
   const ok = isCorrect(item, value);
   const step = window.VungLessonResult ? window.VungLessonResult.checkStep(st ? 1 : 0, ok) : (ok ? 'right' : (st ? 'reveal' : 'retry'));
   fb.hidden = false;
+  if (window.VungSound) window.VungSound.play(step === 'right' ? 'right' : 'wrong');
   if (step === 'retry') {
     attempt.checked[item.id] = { first: value, retry: null };
     const idx = item.type === 'mcq' ? item.choices.indexOf(value) : -1;
@@ -585,6 +586,7 @@ function submitAll(lesson, attempt) {
   document.getElementById('btn-submit').disabled = true;
   updateScore(lesson, attempt);
   updateQuizProgress();
+  if (window.VungSound) window.VungSound.play('done');
   // Nộp bài luyện tập được tính là một ngày học (chuỗi ngày học).
   if (window.VungGames) window.VungGames.recordStudy();
   if (window.VungProgressUI) { window.VungProgressUI.record(lesson, attempt, attempt.meta); window.VungProgressUI.refreshBadge(); }
@@ -875,6 +877,24 @@ function renderHome(manifest, subject) {
   window.scrollTo(0, 0);
 }
 
+// Chương chứa bài (để tính huy hiệu Xong chương): khóa chương và danh sách bài luyện tập của chương.
+// Chương có bài còn khóa hoặc thuộc phần Bài tập nâng cao thì không tính.
+function chapterOf(relPath) {
+  const subject = String(relPath).split('/')[0];
+  const m = manifestCache[subject];
+  if (!m) return {};
+  for (const book of m.books || []) {
+    if (book.title === 'Bài tập nâng cao') continue;
+    for (const c of book.chapters || []) {
+      const ids = (c.lessons || []).filter((l) => l.file && (l.mode || 'practice') === 'practice').map((l) => subject + '/' + l.file);
+      if (!ids.includes(relPath)) continue;
+      if ((c.lessons || []).some((l) => l.locked)) return {};
+      return { chapterKey: subject + '|' + c.title, chapterLessons: ids };
+    }
+  }
+  return {};
+}
+
 // Màu và biểu tượng riêng của từng môn: tô biến --subj (màu nét) và --subj-bg (màu nền) cho phần tử; withIcon thì thêm biểu tượng ở đầu.
 function paintSubject(node, subject, withIcon) {
   const I = window.NL_ICONS;
@@ -1033,6 +1053,7 @@ function startPractice(lesson, relPath, onlyIds, opts) {
   setSections('practice');
   const attempt = newAttempt(run);
   attempt.meta = { subject: lesson.subject, grade: lesson.grade, lessonId: relPath, lesson: lesson.lesson, chapter: lesson.chapter };
+  Object.assign(attempt.meta, chapterOf(relPath));
   if (onlyIds) attempt.meta.part = true;
   if (round !== null) { attempt.meta.round = round; attempt.meta.rounds = rounds.length; attempt.round = round; attempt.rounds = rounds.length; }
   attempt.full = lesson;
@@ -1104,6 +1125,7 @@ function updateQuizProgress() {
     el('span', { class: 'qp-text' }, label),
     el('span', { class: 'qp-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(done), 'aria-label': `Đã làm ${done} trên ${total} câu` }, fill),
   );
+  if (window.VungSound) bar.append(window.VungSound.toggleButton());
   bar.classList.toggle('done', done === total);
   bar.hidden = !!attempt.submitted;
 }
@@ -1733,6 +1755,7 @@ function ttSyncNotifications() { if (window.VungTimetable) window.VungTimetable.
 function showLaunch() {
   ttBanner('tt-banner-launch', GRADES.map((g) => g.grade));
   try { renderToday(); } catch (e) { /* thẻ Hôm nay là phụ, không chặn màn hình chính */ }
+  try { renderWeek(); } catch (e) { /* thẻ tuần là phụ */ }
   document.getElementById('breadcrumb').textContent = '';
   showOnly('launch');
 }
@@ -1797,6 +1820,29 @@ function renderToday() {
   }
   box.replaceChildren(head);
   if (acts.childElementCount) box.append(acts);
+  box.hidden = false;
+}
+/* Thẻ "Tuần này em đã…": tối thứ Bảy và ngày Chủ nhật, tóm tắt tuần học và phần thưởng tuần. Đóng thì không hiện lại trong tuần đó. */
+function renderWeek() {
+  const box = document.getElementById('week-card');
+  const T = window.VungToday; const P = window.VungProgress;
+  if (!box) return;
+  box.hidden = true; box.replaceChildren();
+  if (!T || !T.weekSummary || !P) return;
+  const ls = window.localStorage;
+  let data = null;
+  try { data = P.load(ls); } catch (e) { data = null; }
+  const sum = data ? T.weekSummary(data, P, Date.now()) : null;
+  if (!sum || T.weekSeen(ls, sum.week)) return;
+  const describe = window.VungBadges ? window.VungBadges.describe : null;
+  const name = T.loadName(ls);
+  const close = el('button', { type: 'button', class: 'week-close', 'aria-label': 'Đóng thẻ tuần' }, 'Đóng');
+  close.addEventListener('click', () => { T.markWeekSeen(ls, sum.week); box.hidden = true; box.replaceChildren(); });
+  const title = (sum.last ? 'Tuần qua ' : 'Tuần này ') + (name || 'em') + ' đã…';
+  const list = el('ul', { class: 'week-lines' });
+  T.weekLines(sum, describe).forEach((t) => list.append(el('li', {}, t)));
+  box.append(el('div', { class: 'week-head' }, el('h2', {}, title), close), list);
+  if (sum.reward && sum.reward.ok) box.classList.add('won'); else box.classList.remove('won');
   box.hidden = false;
 }
 function editName() {

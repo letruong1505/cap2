@@ -47,6 +47,22 @@
       correct: right.length, total: right.length + wrong.length,
       seconds: (Date.now() - (attempt.started || Date.now())) / 1000,
     }), wrong, right);
+    // Xong chương: mọi bài luyện tập của chương đã đạt (app.js gửi kèm danh sách bài của chương).
+    if (meta.chapterKey && Array.isArray(meta.chapterLessons) && meta.chapterLessons.length && P.noteFeat) {
+      const st = P.lessonStatus(data);
+      if (meta.chapterLessons.every((id) => st[id] && st[id].done)) P.noteFeat(data, 'chapters', meta.chapterKey);
+    }
+    const gained = updateBadges(data);
+    P.save(store(), data);
+    if (gained.length) toastBadge(gained);
+    if (window.VungProgressSync) window.VungProgressSync.schedule();
+  }
+
+  /* Ván Đua 60 giây vừa xong (games.js gọi): ghi kỷ lục cho huy hiệu Đua 60 giây. */
+  function noteRace(correct) {
+    if (!P || !P.noteFeat || window.VungProgressUI.parentOnly) return;
+    const data = P.load(store());
+    P.noteFeat(data, 'race', correct);
     const gained = updateBadges(data);
     P.save(store(), data);
     if (gained.length) toastBadge(gained);
@@ -57,26 +73,39 @@
   function updateBadges(data) {
     const B = window.VungBadges; if (!B) return [];
     let tt = null; try { tt = window.VungTimetable ? window.VungTimetable.load(store()) : null; } catch (e) { tt = null; }
-    return B.update(data, { now: Date.now(), timetable: tt }).gained;
+    // Điểm 10: các bài đã có một lần làm đúng hết (tính cả dữ liệu cũ).
+    if (P.noteFeat) {
+      const st = P.lessonStatus(data);
+      Object.keys(st).forEach((id) => { const x = st[id]; if (x.bestTotal > 0 && x.bestCorrect === x.bestTotal) P.noteFeat(data, 'perfect', id); });
+    }
+    const r = B.update(data, { now: Date.now(), timetable: tt });
+    return r.earned || r.gained.map((t) => ({ id: B.FAMILY, tier: t }));
   }
   /* Nhận huy hiệu: hiện to giữa màn hình kèm pháo giấy (máy bật giảm hiệu ứng thì không bắn pháo giấy).
      Đang có thông báo phần thưởng tuần thì chờ thông báo đó đóng rồi mới hiện. */
   function toastBadge(gained) {
-    const B = window.VungBadges; if (!B || !document.body) return;
-    const tier = gained[gained.length - 1];
-    const t = B.TIERS[tier]; if (!t) return;
-    if (document.querySelector('.reward-ov')) { setTimeout(() => toastBadge(gained), 600); return; }
+    const B = window.VungBadges; if (!B || !document.body || !gained.length) return;
+    // Mỗi loại huy hiệu chỉ hiện cấp cao nhất vừa nhận; nhiều loại thì hiện lần lượt.
+    const top = {}; gained.forEach((g) => { if (!top[g.id] || g.tier > top[g.id].tier) top[g.id] = g; });
+    const queue = Object.keys(top).map((k) => top[k]);
+    if (document.querySelector('.reward-ov')) { setTimeout(() => toastBadge(queue), 600); return; }
+    const cur = queue.shift();
+    const tier = cur.tier;
+    const t = B.TIERS[tier]; if (!t) { toastBadge(queue); return; }
+    const d = B.describe({ id: cur.id, tier, best: 0, w: 5 });
     const ov = h('div', { class: 'reward-ov badge-ov', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'badge-ov-title' });
     const card = h('div', { class: 'reward-card win badge-card' });
-    const m = h('div', { class: 'badge-medal' }); m.append(medal(tier, 120));
+    const m = h('div', { class: 'badge-medal' }); m.append(medal(tier, 120, cur.id));
     const next = B.TIERS[tier + 1];
+    const nextLine = !next ? 'Đây là cấp cao nhất. Giữ vững nhé!'
+      : d.kind === 'count' ? `Cấp ${next.name}: ${d.th[tier + 1]} ${d.unit}.` : `Cố gắng giữ chuỗi để lên cấp ${next.name} nhé.`;
     card.append(m,
       h('p', { class: 'badge-kicker' }, 'Huy hiệu mới'),
-      h('h2', { id: 'badge-ov-title', class: 'badge-title' }, `Học đều – ${t.name}`),
-      h('p', { class: 'reward-msg' }, 'Chúc mừng! Con đã học đều đặn mỗi ngày.'),
-      next ? h('p', { class: 'meta' }, `Cố gắng giữ chuỗi để lên cấp ${next.name} nhé.`) : h('p', { class: 'meta' }, 'Đây là cấp cao nhất. Giữ vững nhé!'));
-    const ok = h('button', { type: 'button' }, 'Tuyệt vời!');
-    const close = () => { document.removeEventListener('keydown', onKey, true); ov.remove(); };
+      h('h2', { id: 'badge-ov-title', class: 'badge-title' }, `${d.name} – ${t.name}`),
+      h('p', { class: 'reward-msg' }, d.msg),
+      h('p', { class: 'meta' }, nextLine));
+    const ok = h('button', { type: 'button' }, queue.length ? 'Xem tiếp' : 'Tuyệt vời!');
+    const close = () => { document.removeEventListener('keydown', onKey, true); ov.remove(); if (queue.length) setTimeout(() => toastBadge(queue), 250); };
     const onKey = (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); close(); } };
     ok.addEventListener('click', close);
     document.addEventListener('keydown', onKey, true);
@@ -87,7 +116,7 @@
   }
 
   const TIER_COLOR = ['#b87333', '#aab4c0', '#e0b13a', '#5fd0ea'];
-  function medal(tier, size) {
+  function medal(tier, size, family) {
     const NS = 'http://www.w3.org/2000/svg'; const s = size || 64;
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('width', String(s)); svg.setAttribute('height', String(s)); svg.setAttribute('viewBox', '0 0 64 64'); svg.setAttribute('aria-hidden', 'true');
@@ -97,7 +126,11 @@
     add('path', { d: 'M44 4H34l-4 18h10z', fill: tier >= 0 ? '#15324e' : '#b3bcc8' });
     add('circle', { cx: '32', cy: '40', r: '19', fill: color, stroke: tier >= 0 ? '#15324e' : '#b3bcc8', 'stroke-width': '2' });
     add('circle', { cx: '32', cy: '40', r: '14', fill: 'none', stroke: 'rgba(255,255,255,.7)', 'stroke-width': '2' });
-    if (tier === 3) add('path', { d: 'M32 30l8 8-8 12-8-12z', fill: '#ffffff', stroke: '#15324e', 'stroke-width': '1.6', 'stroke-linejoin': 'round' });
+    const glyph = { 'diem-10': '10', 'dua-60': '60' }[family];
+    if (glyph) { const tx = add('text', { x: '32', y: '46', 'text-anchor': 'middle', 'font-size': '16', 'font-weight': '800', 'font-family': 'inherit', fill: tier >= 0 ? '#15324e' : '#f4f6f9' }); tx.textContent = glyph; }
+    else if (family === 'xong-chuong') add('path', { d: 'M22 33h9v14h-9zM33 33h9v14h-9z', fill: 'none', stroke: tier >= 0 ? '#15324e' : '#f4f6f9', 'stroke-width': '2.6', 'stroke-linejoin': 'round' });
+    else if (family === 'so-sach') add('path', { d: 'M32 28l2.6 7.4L42 38l-7.4 2.6L32 48l-2.6-7.4L22 38l7.4-2.6z', fill: tier >= 0 ? '#ffffff' : '#f4f6f9', stroke: tier >= 0 ? '#15324e' : '#b3bcc8', 'stroke-width': '1.6', 'stroke-linejoin': 'round' });
+    else if (tier === 3) add('path', { d: 'M32 30l8 8-8 12-8-12z', fill: '#ffffff', stroke: '#15324e', 'stroke-width': '1.6', 'stroke-linejoin': 'round' });
     else add('path', { d: 'M24 41l6 6 11-12', fill: 'none', stroke: tier >= 0 ? '#15324e' : '#f4f6f9', 'stroke-width': '4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     return svg;
   }
@@ -105,8 +138,15 @@
   function badgeBox(state, who) {
     const B = window.VungBadges; if (!B || !state || !(state.items || []).length) return null;
     const box = h('div', { class: 'goal-box badge-box' }, h('h2', {}, 'Huy hiệu' + (who ? ' · ' + who : '')));
+    const more = h('div', { class: 'badge-more' });
     state.items.forEach((it) => {
       const d = B.describe(it);
+      if (d.kind === 'count') {
+        const line = d.next ? `${d.best} ${d.unit} · cấp ${d.next.name} cần ${d.next.days} ${d.unit}` : `${d.best} ${d.unit} · cấp cao nhất`;
+        more.append(h('div', { class: 'badge-mini' + (d.tier >= 0 ? ' on' : ''), title: d.rule }, medal(d.tier, 40, d.id),
+          h('div', {}, h('b', {}, `${d.name} – ${d.tierName}`), h('div', { class: 'meta' }, line), h('div', { class: 'meta' }, d.rule))));
+        return;
+      }
       const info = h('div', { class: 'badge-info' }, h('b', {}, `${d.name} – ${d.tierName}`));
       info.append(h('div', { class: 'meta' }, d.tier >= 0 ? `Chuỗi dài nhất: ${d.best} ngày học · đang giữ ${d.current} ngày` : `Đang giữ chuỗi ${d.current} ngày`));
       if (d.next) info.append(h('div', { class: 'meta' }, `Cấp ${d.next.name} (${d.next.unit}): đủ ${d.next.days} ngày học liên tiếp, còn ${Math.max(0, d.next.days - d.current)} ngày.`));
@@ -117,6 +157,7 @@
       B.TIERS.forEach((t, i) => { const c = h('span', { class: 'badge-tier' + (i <= d.tier ? ' on' : ''), title: `${t.name}: ${d.th[i]} ngày` }, medal(i <= d.tier ? i : -1, 28), h('span', {}, t.name)); tiers.append(c); });
       box.append(row, tiers);
     });
+    if (more.children.length) box.append(more);
     return box;
   }
 
@@ -407,9 +448,11 @@
     const batch = list.slice(0, 10);
     const answers = {};
     const order = {};
+    const qnodes = [];
     batch.forEach((n, idx) => {
       const it = n.item;
       const q = h('div', { class: 'question', 'data-id': it.id });
+      qnodes.push(q);
       q.append(h('div', { class: 'meta' }, `${subjName(n.subject)} lớp ${n.grade} · ${n.lesson}`));
       q.append(h('div', { class: 'stem' }, `${idx + 1}. ${it.stem}`));
       if (it.figureSvg) q.append(typeof figureNode === 'function' ? figureNode(it.figureSvg, '') : h('img', { class: 'figure', alt: '', src: figureSrc(it.figureSvg) }));
@@ -438,15 +481,21 @@
       const now = Date.now();
       batch.forEach((n, idx) => {
         const it = n.item;
-        const q = body.querySelectorAll('.question')[idx];
+        const q = qnodes[idx]; // không lấy theo thứ tự trong trang: phần "Toàn bộ câu sai" phía trên cũng có khung câu hỏi
         showResult(it, q.querySelector('.feedback'), answers[n.key]);
         q.querySelectorAll('input').forEach((i) => { i.disabled = true; });
         const good = isCorrect(it, answers[n.key]);
         if (good) ok += 1;
         P.grade(data, n.key, good, now);
       });
+      // Sổ sạch: ôn hết câu đến hạn và đúng cả thì tính một ngày dọn sạch sổ.
+      const cleared = ok === batch.length && !P.due(data, now, grade).length;
+      if (window.VungSound) window.VungSound.play(ok === batch.length ? 'right' : 'wrong');
+      if (cleared && P.noteFeat) P.noteFeat(data, 'clears', iso(now));
       P.save(store(), data);
-      result.textContent = `Đúng ${ok}/${batch.length} câu. Câu đúng sẽ hẹn ôn lại sau; câu sai ôn lại vào ngày mai.`;
+      result.textContent = cleared
+        ? `Đúng cả ${ok}/${batch.length} câu. Em đã dọn sạch các câu đến hạn hôm nay!`
+        : `Đúng ${ok}/${batch.length} câu. Câu đúng sẽ hẹn ôn lại sau; câu sai ôn lại vào ngày mai.`;
       refreshBadge();
     });
     body.append(done, result);
@@ -862,5 +911,5 @@
     if (gained.length) toastBadge(gained);
   }
 
-  window.VungProgressUI = { scope: 0, renderGoals, record, badgeBox, renderReview, renderReport, renderParentView, refreshBadge, dueCount, checkReward, confetti, failBox };
+  window.VungProgressUI = { scope: 0, renderGoals, record, noteRace, badgeBox, renderReview, renderReport, renderParentView, refreshBadge, dueCount, checkReward, confetti, failBox };
 })();

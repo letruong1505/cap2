@@ -12,7 +12,7 @@
 
   const DEFAULT_PASS = 80; // ngưỡng đạt mặc định: dưới 80% câu đúng thì báo không đạt
   const DEFAULT_GOALS = { daily: 50, weekend: 80, weekly: 5, pass: DEFAULT_PASS, passBy: {} }; // T2–T6: 50 câu/ngày; T7, CN: 80 câu/ngày; 5 ngày học/tuần
-  function empty() { return { attempts: [], notebook: [], reviews: [], goals: Object.assign({}, DEFAULT_GOALS, { passBy: {} }), reward: cleanReward({}), badgeDays: {}, badges: null, seen: {}, skills: {} }; }
+  function empty() { return { attempts: [], notebook: [], reviews: [], goals: Object.assign({}, DEFAULT_GOALS, { passBy: {} }), reward: cleanReward({}), badgeDays: {}, badges: null, seen: {}, skills: {}, feats: cleanFeats({}) }; }
 
   /* Điểm thang 10 của một bài (làm tròn 1 chữ số). */
   function score10(correct, total) { return total ? Math.round((correct / total) * 100) / 10 : 0; }
@@ -224,8 +224,31 @@
         badges: d.badges && typeof d.badges === 'object' ? d.badges : null,
         seen: d.seen && typeof d.seen === 'object' && !Array.isArray(d.seen) ? d.seen : {},
         skills: cleanSkills(d.skills),
+        feats: cleanFeats(d.feats),
       };
     } catch (e) { return empty(); }
+  }
+
+  /* Thành tích cho huy hiệu đếm số lần (badges.js):
+     chapters: { 'môn|tên chương': 1 } chương đã đạt hết bài; perfect: { mã bài: 1 } bài đã có lần đúng hết;
+     clears: { 'yyyy-mm-dd': 1 } ngày dọn sạch Sổ câu sai; race: số câu đúng cao nhất trong một ván Đua 60 giây. */
+  const FEAT_KEY = /^[^\u0000-\u001f]{1,200}$/;
+  function cleanSet(v, max) {
+    const out = {};
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+    Object.keys(v).filter((k) => FEAT_KEY.test(k)).slice(-max).forEach((k) => { out[k] = 1; });
+    return out;
+  }
+  function cleanFeats(v) {
+    v = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    return { chapters: cleanSet(v.chapters, 500), perfect: cleanSet(v.perfect, 3000), clears: cleanSet(v.clears, 400), race: clampInt(v.race, 0, 999, 0) };
+  }
+  function noteFeat(data, kind, key) {
+    const f = data.feats || (data.feats = cleanFeats({}));
+    if (kind === 'race') { f.race = Math.max(f.race | 0, clampInt(key, 0, 999, 0)); return data; }
+    if (!f[kind] || typeof key !== 'string' || !FEAT_KEY.test(key)) return data;
+    f[kind][key] = 1;
+    return data;
   }
 
   /* Khóa Kỹ năng: { mã khóa: { mã bài: { done, c, n, r, at, title } } }.
@@ -472,5 +495,5 @@
     };
   }
 
-  return { cleanSkills, rateSkill, finishSkill, skillSummary, lessonStatus, wholeAttempts, roundStatus, roundProgress, redoSummary, redoList, KEY, INTERVALS, DEFAULT_GOALS, DEFAULT_PASS, goalFor, passFor, markPass, cleanPassBy, score10, points, setGoals, cleanReward, setReward, weekStart, weekCount, evaluate, markShown, giveReward, rewardState, progress, report, load, save, recordAttempt, grade, due, weekly, slimItem };
+  return { cleanFeats, noteFeat, cleanSkills, rateSkill, finishSkill, skillSummary, lessonStatus, wholeAttempts, roundStatus, roundProgress, redoSummary, redoList, KEY, INTERVALS, DEFAULT_GOALS, DEFAULT_PASS, goalFor, passFor, markPass, cleanPassBy, score10, points, setGoals, cleanReward, setReward, weekStart, weekCount, evaluate, markShown, giveReward, rewardState, progress, report, load, save, recordAttempt, grade, due, weekly, slimItem };
 });
