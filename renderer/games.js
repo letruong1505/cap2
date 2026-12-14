@@ -129,6 +129,7 @@
 
     const reveal = (correct, text) => {
       done = true;
+      if (window.VungSound) window.VungSound.play(correct ? 'right' : 'wrong');
       feedback.hidden = false;
       feedback.className = 'feedback ' + (correct ? 'ok' : 'bad');
       feedback.textContent = text;
@@ -274,6 +275,7 @@
       clearInterval(timerId);
       timeLabel.textContent = '0 giây';
       saveBest('quick', correct);
+      if (window.VungProgressUI && window.VungProgressUI.noteRace) window.VungProgressUI.noteRace(correct);
       const again = el('button', { class: 'primary', type: 'button' }, 'Chơi lại');
       again.addEventListener('click', () => playQuick(pool));
       const back = el('button', { class: 'back-link', type: 'button' }, 'Về trò chơi');

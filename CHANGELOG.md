@@ -1,12 +1,17 @@
 ## Bản mới
+- Huy hiệu mới: Xong chương (đạt hết bài của một chương), Điểm 10 (bài làm đúng hết), Sổ sạch (ôn hết câu đến hạn trong Sổ câu sai và đúng cả), Đua 60 giây (kỷ lục câu đúng trong một ván); mỗi loại có cấp Đồng, Bạc, Vàng, Kim cương
+- Âm thanh nhẹ khi trả lời đúng hoặc sai, có nút loa để bật tắt; mặc định bật trên điện thoại, tắt trên máy tính
+- Điện thoại: chữ đề bài, ô đáp án và nút phương án to hơn, dễ bấm hơn
+- Tối thứ Bảy và ngày Chủ nhật, màn hình chính có thẻ "Tuần này em đã…": số ngày học, số bài, bài đạt, huy hiệu mới và phần thưởng tuần
+- Android: bản này yêu cầu cài apk mới
+
+## Các bản trước
 - Bài dài (từ 16 câu) chia thành các lượt khoảng 10 câu, có hàng chọn lượt; làm đủ các lượt thì tính điểm cả bài. Khi làm bài có thanh "Câu x/y" ở đầu màn hình
 - Nút "Gợi ý" dưới câu hỏi: mở thẻ lý thuyết, cách làm hoặc ví dụ mẫu liên quan ngay dưới câu, không lộ đáp án
 - Kết quả từ 80% trở lên: mời con chơi một ván trò chơi của môn (máy đã mua khóa)
 - Mỗi môn có màu và biểu tượng riêng ở màn chọn môn, danh mục bài và trong bài học
 - Khóa Kỹ năng: sau mỗi tình huống con tự chấm "Đúng như em nghĩ" hoặc "Em nghĩ khác", cuối bài có nút "Em đã học xong bài này"; danh sách bài có dấu ✓, báo cáo cho phụ huynh có mục "Khóa Kỹ năng"
 - Android: bản này yêu cầu cài apk mới
-
-## Các bản trước
 - Khung Mục tiêu: con chỉ thấy tiến độ; số câu mỗi ngày, ngưỡng đạt và phần thưởng tuần chuyển vào nút "Cài đặt của bố mẹ" (cần mã PIN nếu đã đặt)
 - Các phần chưa có nội dung ghi "Sắp có": lớp chưa mở, Ôn thi THPT, bộ đề tặng kèm lớp 9, bài chưa soạn
 - Giao diện lý thuyết thoáng hơn dùng cho tất cả các lớp 6–12 (vẫn có nút "Dùng giao diện cũ")

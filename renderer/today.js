@@ -65,5 +65,61 @@
     return `Hôm nay đã làm ${todo.done}/${todo.goal} câu, còn ${left} câu nữa là đạt mục tiêu.`;
   }
 
-  return { NAME_KEY, cleanName, loadName, saveName, continueTarget, hello, todayLine };
+  /* Thẻ "Tuần này em đã…": hiện từ 17 giờ thứ Bảy (tuần này) và cả ngày Chủ nhật (tuần vừa qua).
+     Tuần tính từ Chủ nhật đến thứ Bảy, khớp với phần thưởng tuần. P = window.VungProgress.
+     Trả về null khi chưa đến giờ hiện thẻ. */
+  const WEEK_SEEN_KEY = 'vungbai.week.seen';
+  const DAY = 86400000;
+  function weekWindow(now) {
+    const d = new Date(now); const dow = d.getDay();
+    if (dow === 6 && d.getHours() >= 17) return { offset: 0 };
+    if (dow === 0) return { offset: -7 };
+    return null;
+  }
+  function weekSummary(data, P, now) {
+    const win = weekWindow(now);
+    if (!win || !data || !P) return null;
+    const ws = new Date(P.weekStart(now)); ws.setDate(ws.getDate() + win.offset);
+    const from = ws.getTime(); const toD = new Date(from); toD.setDate(toD.getDate() + 7); const to = toD.getTime();
+    const iso = (t) => { const x = new Date(t); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    const inWeek = (t) => t >= from && t < to;
+    const list = (data.attempts || []).filter((a) => a && a.total > 0 && inWeek(a.t));
+    const days = new Set(list.map((a) => iso(a.t))).size;
+    let correct = 0; let total = 0; list.forEach((a) => { correct += Math.max(0, a.correct | 0); total += Math.max(0, a.total | 0); });
+    const whole = (P.wholeAttempts ? P.wholeAttempts(data) : list).filter((a) => inWeek(a.t));
+    const passed = new Set(whole.filter((a) => (100 * a.correct) / a.total >= P.passFor(data.goals, a.subject)).map((a) => a.lessonId)).size;
+    const lessons = new Set(whole.map((a) => a.lessonId)).size;
+    const fromIso = iso(from); const lastIso = iso(to - DAY / 2);
+    const badges = ((data.badges && data.badges.items) || []).filter((b) => b && b.tier >= 0 && b.at >= fromIso && b.at <= lastIso);
+    const r = P.cleanReward(data.reward);
+    let reward = null;
+    if (r.on && r.from && r.from <= lastIso) {
+      const count = P.weekCount(data, from);
+      reward = { days: r.days, pct: r.pct, count, ok: count >= r.days, text: r.text || '' };
+    }
+    return { week: fromIso, last: win.offset < 0, days, correct, total, lessons, passed, badges, reward };
+  }
+  function weekSeen(storage, week) { try { return !!storage && storage.getItem(WEEK_SEEN_KEY) === week; } catch (e) { return false; } }
+  function markWeekSeen(storage, week) { try { if (storage) storage.setItem(WEEK_SEEN_KEY, week); } catch (e) { /* bỏ qua */ } }
+  /* Các dòng chữ của thẻ tuần (app.js vẽ). describeBadge = VungBadges.describe. */
+  function weekLines(sum, describeBadge) {
+    const out = [];
+    if (!sum.total) {
+      out.push(sum.last ? 'Tuần qua em chưa làm bài nào. Tuần mới mình bắt đầu lại nhé!' : 'Tuần này em chưa làm bài nào. Tuần mới mình bắt đầu lại nhé!');
+      return out;
+    }
+    const pct = Math.round((100 * sum.correct) / sum.total);
+    out.push(`Học ${sum.days}/7 ngày, làm ${sum.lessons} bài, đúng ${sum.correct}/${sum.total} câu (${pct}%).`);
+    if (sum.passed) out.push(`Có ${sum.passed} bài đạt ✓.`);
+    if (sum.badges.length && describeBadge) out.push('Huy hiệu mới: ' + sum.badges.map((b) => { const d = describeBadge(b); return `${d.name} – ${d.tierName}`; }).join(', ') + '.');
+    if (sum.reward) {
+      const rw = sum.reward;
+      out.push(rw.ok
+        ? `Phần thưởng tuần: em đã đạt ${rw.count}/${rw.days} ngày` + (rw.text ? `, nhận "${rw.text}" nhé!` : ', chúc mừng em!')
+        : `Phần thưởng tuần: ${rw.count}/${rw.days} ngày đạt từ ${rw.pct}% câu đúng` + (sum.last ? '.' : ', còn hôm nay để cố thêm.'));
+    }
+    return out;
+  }
+
+  return { NAME_KEY, WEEK_SEEN_KEY, cleanName, loadName, saveName, continueTarget, hello, todayLine, weekWindow, weekSummary, weekSeen, markWeekSeen, weekLines };
 });

@@ -5,7 +5,13 @@
    - Ngày cần học: mặc định thứ hai đến thứ sáu; nếu con đã nhập thời khóa biểu thì theo các ngày có môn trong thời khóa biểu (thứ hai đến thứ bảy).
    - Chuỗi = số ngày cần học liên tiếp đều đạt (ngày không cần học thì bỏ qua, không làm đứt chuỗi); hôm nay chưa đạt thì chuỗi chưa đứt.
    - Cấp theo độ dài chuỗi: Đồng = 1 ngày, Bạc = 1 tuần (đủ số ngày cần học trong tuần), Vàng = 4 tuần (tháng), Kim cương = 12 tuần (quý).
-   - Huy hiệu đã nhận không bao giờ mất. */
+   - Huy hiệu đã nhận không bao giờ mất.
+   Các huy hiệu đếm số lần (dữ liệu trong data.feats, ghi ở progress-ui.js và games.js):
+   - Xong chương: đạt mọi bài luyện tập của một chương.
+   - Điểm 10: số bài đã có một lần làm đúng hết (mỗi bài tính một lần).
+   - Sổ sạch: số ngày ôn hết câu đến hạn trong Sổ câu sai và đúng cả.
+   - Đua 60 giây: số câu đúng nhiều nhất trong một ván Đua 60 giây.
+   Chỉ huy hiệu "Học đều" được gửi lên máy chủ (app phụ huynh bản cũ chỉ hiểu loại này). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.VungBadges = factory();
@@ -23,6 +29,19 @@
     { id: 'gold', name: 'Vàng', unit: 'tháng' },
     { id: 'diamond', name: 'Kim cương', unit: 'quý' },
   ];
+
+  /* Huy hiệu đếm số lần: mốc Đồng, Bạc, Vàng, Kim cương. */
+  const COUNT_FAMILIES = [
+    { id: 'xong-chuong', name: 'Xong chương', th: [1, 3, 6, 12], unit: 'chương', of: (f) => Object.keys(f.chapters || {}).length,
+      rule: 'Đạt tất cả bài luyện tập trong một chương.', msg: 'Chúc mừng! Con đã đạt trọn một chương.' },
+    { id: 'diem-10', name: 'Điểm 10', th: [10, 25, 50, 100], unit: 'bài', of: (f) => Object.keys(f.perfect || {}).length,
+      rule: 'Mỗi bài làm đúng hết các câu được tính một lần.', msg: 'Chúc mừng! Con đã làm đúng hết nhiều bài.' },
+    { id: 'so-sach', name: 'Sổ sạch', th: [1, 5, 15, 40], unit: 'ngày', of: (f) => Object.keys(f.clears || {}).length,
+      rule: 'Ôn hết các câu đến hạn trong Sổ câu sai và đúng cả, mỗi ngày tính một lần.', msg: 'Chúc mừng! Con đã dọn sạch Sổ câu sai.' },
+    { id: 'dua-60', name: 'Đua 60 giây', th: [8, 12, 16, 20], unit: 'câu', of: (f) => Math.max(0, f.race | 0),
+      rule: 'Số câu đúng nhiều nhất trong một ván Đua 60 giây.', msg: 'Chúc mừng! Con trả lời rất nhanh trong Đua 60 giây.' },
+  ];
+  const familyOf = (id) => COUNT_FAMILIES.find((x) => x.id === id) || null;
 
   const pad = (n) => String(n).padStart(2, '0');
   const isoOf = (t) => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -80,7 +99,7 @@
   }
 
   const thresholds = (w) => [1, w, 4 * w, 12 * w];
-  const tierOf = (best, w) => { const th = thresholds(w); let t = -1; th.forEach((x, i) => { if (best >= x) t = i; }); return t; };
+  const tierOf = (best, w, fixed) => { const th = fixed || thresholds(w); let t = -1; th.forEach((x, i) => { if (best >= x) t = i; }); return t; };
 
   /* Cập nhật huy hiệu vào dữ liệu học (data.badgeDays, data.badges). Trả về { state, gained: [chỉ số cấp mới nhận] }. */
   function update(data, opts) {
@@ -96,24 +115,41 @@
     const gained = []; for (let i = (prev ? prev.tier : -1) + 1; i <= tier; i++) gained.push(i);
     const at = gained.length ? isoOf(now) : (prev && prev.at) || '';
     const item = { id: FAMILY, tier, best, current: s.current, w, at };
+    const earned = gained.map((t) => ({ id: FAMILY, tier: t }));
+    const items = [item];
+    const feats = data.feats || {};
+    COUNT_FAMILIES.forEach((fam) => {
+      const old = data.badges && data.badges.items && data.badges.items.find((x) => x.id === fam.id);
+      const n = Math.max(fam.of(feats), (old && old.best) || 0);
+      const t = Math.max(tierOf(n, 0, fam.th), old ? old.tier : -1);
+      const fromT = old ? old.tier : -1;
+      for (let i = fromT + 1; i <= t; i++) earned.push({ id: fam.id, tier: i });
+      items.push({ id: fam.id, tier: t, best: n, current: n, w: 1, at: t > fromT ? isoOf(now) : (old && old.at) || '' });
+    });
     data.badgeDays = kept;
-    data.badges = { v: 1, items: [item] };
-    return { state: data.badges, gained };
+    data.badges = { v: 1, items };
+    return { state: data.badges, gained, earned };
   }
 
   /* Dữ liệu để hiển thị một huy hiệu: tên cấp, mốc kế tiếp, tiến độ. */
   function describe(item) {
+    const fam = familyOf(item && item.id);
+    if (fam) {
+      const tier = typeof item.tier === 'number' ? item.tier : -1;
+      const next = tier + 1 < TIERS.length ? { name: TIERS[tier + 1].name, unit: fam.unit, days: fam.th[tier + 1] } : null;
+      return { id: fam.id, kind: 'count', name: fam.name, unit: fam.unit, rule: fam.rule, msg: fam.msg, tier, tierName: tier >= 0 ? TIERS[tier].name : 'Chưa có', best: item.best | 0, current: item.best | 0, w: 1, next, th: fam.th.slice(), at: item.at || '' };
+    }
     const w = Math.max(1, Math.min(6, item.w | 0 || 5));
     const th = thresholds(w); const tier = typeof item.tier === 'number' ? item.tier : -1;
     const next = tier + 1 < TIERS.length ? { name: TIERS[tier + 1].name, unit: TIERS[tier + 1].unit, days: th[tier + 1] } : null;
-    return { id: item.id || FAMILY, name: 'Học đều', tier, tierName: tier >= 0 ? TIERS[tier].name : 'Chưa có', best: item.best | 0, current: item.current | 0, w, next, th, at: item.at || '' };
+    return { id: item.id || FAMILY, kind: 'streak', msg: 'Chúc mừng! Con đã học đều đặn mỗi ngày.', name: 'Học đều', tier, tierName: tier >= 0 ? TIERS[tier].name : 'Chưa có', best: item.best | 0, current: item.current | 0, w, next, th, at: item.at || '' };
   }
 
   /* Rút gọn để gửi lên máy chủ: chỉ số nguyên nhỏ và ngày. */
   function slim(state) {
-    const items = ((state && state.items) || []).slice(0, 4).map((x) => ({ id: String(x.id), tier: Math.max(-1, Math.min(3, x.tier | 0)), best: Math.max(0, Math.min(10000, x.best | 0)), current: Math.max(0, Math.min(10000, x.current | 0)), w: Math.max(1, Math.min(6, x.w | 0)), at: /^\d{4}-\d{2}-\d{2}$/.test(String(x.at)) ? x.at : '' }));
+    const items = ((state && state.items) || []).filter((x) => x && x.id === FAMILY).slice(0, 1).map((x) => ({ id: String(x.id), tier: Math.max(-1, Math.min(3, x.tier | 0)), best: Math.max(0, Math.min(10000, x.best | 0)), current: Math.max(0, Math.min(10000, x.current | 0)), w: Math.max(1, Math.min(6, x.w | 0)), at: /^\d{4}-\d{2}-\d{2}$/.test(String(x.at)) ? x.at : '' }));
     return { v: 1, items };
   }
 
-  return { FAMILY, TIERS, MIN_Q, PASS_PCT, DEFAULT_DAYS, firstFlags, achievedFrom, requiredDays, streaks, thresholds, update, describe, slim };
+  return { FAMILY, COUNT_FAMILIES, TIERS, MIN_Q, PASS_PCT, DEFAULT_DAYS, firstFlags, achievedFrom, requiredDays, streaks, thresholds, update, describe, slim };
 });
