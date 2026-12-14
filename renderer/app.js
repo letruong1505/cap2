@@ -639,6 +639,7 @@ function renderHome(manifest, subject) {
   });
   head.append(gamesBtn);
   home.replaceChildren(back, head);
+  head.insertBefore(el('div', { class: 'lesson-progress', hidden: '' }), gamesBtn);
 
   for (const book of manifest.books) {
     const advanced = book.title === 'Bài tập nâng cao';
@@ -666,6 +667,10 @@ function renderHome(manifest, subject) {
             btn.append(lock);
             btn.setAttribute('aria-label', `${lesson.title} (cần bản quyền)`);
           }
+          if (!lesson.locked && (lesson.mode || 'practice') === 'practice') {
+            btn.dataset.lessonId = subject + '/' + lesson.file;
+            btn.append(el('span', { class: 'lesson-mark', hidden: '' }));
+          }
           // Đường dẫn trong mục lục tính từ thư mục môn, còn bộ nạp tính từ content/.
           btn.addEventListener('click', () => (lesson.locked ? showLockedNotice() : openLesson(subject + '/' + lesson.file, lesson.mode || 'practice')));
           li.append(btn);
@@ -681,8 +686,72 @@ function renderHome(manifest, subject) {
     }
     home.append(part);
   }
+  markLessons();
   showOnly('home');
   window.scrollTo(0, 0);
+}
+
+// Đánh dấu kết quả trên danh mục bài: ✓ và điểm cho bài đã đạt, điểm màu cam cho bài chưa đạt,
+// "Học tiếp" cho bài đầu tiên chưa làm. Gọi lại khi quay về danh mục để cập nhật mà không mất vị trí cuộn.
+function markLessons() {
+  const home = document.getElementById('home');
+  const P = window.VungProgress;
+  if (!home || !P) return;
+  let status = {};
+  try { status = P.lessonStatus(P.load(window.localStorage)); } catch (e) { status = {}; }
+  const rows = Array.from(home.querySelectorAll('.lesson-row[data-lesson-id]'));
+  let done = 0; let tried = 0; let nextSet = false;
+  rows.forEach((btn) => {
+    const mark = btn.querySelector('.lesson-mark');
+    const st = status[btn.dataset.lessonId];
+    const name = btn.querySelector('.lesson-name');
+    const label = (btn.querySelector('.lesson-no').textContent + ' ' + (name ? name.textContent : '')).trim();
+    btn.classList.remove('is-done', 'is-try', 'is-next');
+    mark.className = 'lesson-mark';
+    mark.hidden = false;
+    if (st) {
+      tried += 1;
+      const score = viNumber(P.score10(st.bestCorrect, st.bestTotal));
+      if (st.done) {
+        done += 1;
+        btn.classList.add('is-done');
+        mark.classList.add('done');
+        mark.textContent = `✓ ${score}/10`;
+        btn.setAttribute('aria-label', `${label}, đã đạt ${score} trên 10`);
+      } else {
+        btn.classList.add('is-try');
+        mark.classList.add('try');
+        mark.textContent = `${score}/10`;
+        btn.setAttribute('aria-label', `${label}, chưa đạt, điểm cao nhất ${score} trên 10`);
+      }
+      mark.title = st.tries > 1 ? `Đã làm ${st.tries} lần, điểm cao nhất ${score}/10` : `Điểm ${score}/10`;
+    } else if (!nextSet) {
+      nextSet = true;
+      btn.classList.add('is-next');
+      mark.classList.add('next');
+      mark.textContent = 'Học tiếp';
+      mark.title = '';
+      btn.setAttribute('aria-label', `${label}, bài nên học tiếp`);
+    } else {
+      mark.hidden = true;
+      mark.textContent = '';
+      btn.removeAttribute('aria-label');
+    }
+  });
+  const summary = home.querySelector('.lesson-progress');
+  if (!summary) return;
+  if (!tried || !rows.length) { summary.hidden = true; summary.replaceChildren(); return; }
+  const pct = Math.round((100 * done) / rows.length);
+  const bar = el('div', { class: 'lp-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(rows.length), 'aria-valuenow': String(done), 'aria-label': 'Số bài đã đạt' });
+  const fill = el('span');
+  fill.style.width = pct + '%';
+  bar.append(fill);
+  const left = tried - done;
+  summary.replaceChildren(
+    el('p', { class: 'lp-text' }, el('b', {}, `Đã đạt ${done}/${rows.length} bài`), left > 0 ? ` · ${left} bài chưa đạt, làm lại để lấy dấu ✓` : ''),
+    bar,
+  );
+  summary.hidden = false;
 }
 
 // Chế độ hiển thị: luyện tập (có lý thuyết và chấm điểm), ôn tập tự luận, hoặc hướng dẫn giải.
@@ -730,6 +799,7 @@ function startPractice(lesson, relPath, onlyIds) {
   setSections('practice');
   const attempt = newAttempt(run);
   attempt.meta = { subject: lesson.subject, grade: lesson.grade, lessonId: relPath, lesson: lesson.lesson, chapter: lesson.chapter };
+  if (onlyIds) attempt.meta.part = true;
   attempt.full = lesson;
   attempt.relPath = relPath;
   if (!onlyIds) {
@@ -754,6 +824,7 @@ function leaveLesson() {
   document.getElementById('breadcrumb').textContent = '';
   const back = lessonBack; lessonBack = null;
   if (back) { try { back(); } catch (e) { showLaunch(); } return; }
+  markLessons();
   showOnly('home');
 }
 async function openLesson(relPath, mode = 'practice', back = null) {

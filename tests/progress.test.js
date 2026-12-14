@@ -291,12 +291,31 @@ test('mở bài từ "Bài cần làm lại": Quay lại về đúng màn hình 
   const grab = (re) => re.exec(app)[0];
   const code = grab(/let lessonBack = null;\nfunction leaveLesson\(\) \{[\s\S]*?\n\}\n/);
   const calls = []; const crumb = { textContent: 'x' };
-  const ctx = { document: { getElementById: () => crumb }, showOnly: (id) => calls.push('only:' + id), showLaunch: () => calls.push('launch') };
+  const ctx = { document: { getElementById: () => crumb }, showOnly: (id) => calls.push('only:' + id), markLessons: () => calls.push('mark'), showLaunch: () => calls.push('launch') };
   vm.runInNewContext(code + '; this.set = (f) => { lessonBack = f; }; this.leave = leaveLesson;', ctx);
-  ctx.leave(); assert.deepEqual(calls, ['only:home']);                       // mở từ danh sách môn: như cũ
+  ctx.leave(); assert.deepEqual(calls, ['mark', 'only:home']);               // mở từ danh sách môn: cập nhật dấu ✓ rồi về danh sách
   calls.length = 0; ctx.set(() => calls.push('custom')); ctx.leave(); ctx.leave();
-  assert.deepEqual(calls, ['custom', 'only:home']);                           // dùng một lần rồi trả về mặc định
+  assert.deepEqual(calls, ['custom', 'mark', 'only:home']);                   // dùng một lần rồi trả về mặc định
   calls.length = 0; ctx.set(() => { throw new Error('x'); }); ctx.leave();
   assert.deepEqual(calls, ['launch']);                                        // lỗi thì vẫn về màn hình chính
   assert.equal(crumb.textContent, '');
+});
+
+test('kết quả từng bài cho danh mục: điểm cao nhất, đạt hay chưa, bỏ lượt chỉ làm lại câu sai', () => {
+  const data = P.load(null);
+  P.recordAttempt(data, meta({ lessonId: 'toan/a', correct: 6, total: 10 }), [], [], T0);
+  P.recordAttempt(data, meta({ lessonId: 'toan/a', correct: 4, total: 4, part: true }), [], [], T0 + 1);
+  P.recordAttempt(data, meta({ lessonId: 'toan/b', correct: 6, total: 10 }), [], [], T0 + 2);
+  P.recordAttempt(data, meta({ lessonId: 'toan/b', correct: 9, total: 10 }), [], [], T0 + 3);
+  P.recordAttempt(data, meta({ lessonId: 'toan/b', correct: 7, total: 10 }), [], [], T0 + 4);
+  const s = P.lessonStatus(data);
+  assert.equal(data.attempts[1].part, true);
+  assert.equal(data.attempts[0].part, undefined);
+  assert.deepEqual(s['toan/a'], { best: 60, bestCorrect: 6, bestTotal: 10, last: 60, done: false, tries: 1 });
+  assert.deepEqual(s['toan/b'], { best: 90, bestCorrect: 9, bestTotal: 10, last: 70, done: true, tries: 3 });
+  assert.equal(s['toan/c'], undefined);
+  // Lượt chỉ làm lại câu sai (4/4) không làm bài biến mất khỏi danh sách cần làm lại.
+  assert.deepEqual(P.redoList(data, 0).map((x) => x.lessonId), ['toan/b', 'toan/a']); // toan/b: lần gần nhất 70% vẫn chưa đạt
+  data.goals.passBy = { toan: 60 };
+  assert.equal(P.lessonStatus(data)['toan/a'].done, true);
 });
