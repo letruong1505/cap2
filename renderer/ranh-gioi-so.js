@@ -29,6 +29,7 @@
   let ctx = { license: () => ({}), onBuy() {}, onExit() {} };
   let body;
 
+  const tracked = (key) => key !== 'phuhuynh' && key !== 'phuluc';
   function canOpen(key) { return FREE.includes(key) || owned(ctx.license()); }
   function shortTitle(key) {
     const t = (content()[key] || {}).title || key;
@@ -46,6 +47,7 @@
           h('span', { class: 'lesson-no' }, no(k)), h('span', { class: 'lesson-name' }, shortTitle(k)),
           FREE.includes(k) && !own ? h('span', { class: 'lesson-tag' }, 'Xem thử') : null);
         if (!open) { const l = h('span', { class: 'lesson-lock', title: 'Cần mua khóa' }); l.innerHTML = LOCK; r.append(l); r.setAttribute('aria-label', no(k) + ' ' + shortTitle(k) + ' (cần mua khóa)'); }
+        if (open && window.VungSkills && tracked(k)) window.VungSkills.markRow(r, COURSE_ID, k);
         return h('li', {}, r);
       }))));
     body.replaceChildren(
@@ -53,7 +55,8 @@
       h('header', { class: 'screen-head' }, h('p', { class: 'screen-kicker' }, 'Khóa Kỹ năng'), h('h1', {}, 'Ranh giới số'),
         h('p', { class: 'screen-sub' }, own ? 'Đã mua khóa này. Mỗi tuần học khoảng 2 bài, thực hành ngay trên điện thoại, tài khoản của bạn và viết “Ranh giới của bạn” vào sổ tay.'
           : 'Dành cho học sinh THPT và tân sinh viên: Tư duy phản biện và xử lý thông tin trước khi chia sẻ, bảo vệ dữ liệu và các mối quan hệ, nhận ra bẫy việc làm, cho thuê tài khoản, vay tín chấp và “tiền nhanh”, dùng AI đúng cách và xây hồ sơ số để lập nghiệp. Mỗi bài có hình minh họa, quy định pháp luật liên quan, phần thực hành và tình huống. Phần mở đầu, Bài 1 và phần Dành cho phụ huynh xem miễn phí; các bài còn lại mở khi mua khóa.'),
-        own ? null : h('button', { class: 'primary', type: 'button', onclick: () => ctx.onBuy(COURSE_ID) }, 'Mua khóa Ranh giới số')),
+        own ? null : h('button', { class: 'primary', type: 'button', onclick: () => ctx.onBuy(COURSE_ID) }, 'Mua khóa Ranh giới số'),
+        window.VungSkills ? window.VungSkills.summaryLine(COURSE_ID, PARTS.flatMap((p) => p.keys).filter((k) => content()[k] && tracked(k))) : null),
       ...sections);
     window.scrollTo(0, 0);
   }
@@ -64,6 +67,8 @@
     if (window.NLCourse && owned(ctx.license()) && window.NLCourse.ensureLesson(COURSE_ID, L, true, () => lessonScreen(key, true), (m) => body.replaceChildren(h('button', { class: 'back-link', type: 'button', onclick: listScreen }, '← Các bài của khóa Ranh giới số'), h('p', {}, m)), retried)) return;
     const box = h('article', { class: 'aiw-lesson hmds-lesson' });
     if (L && canOpen(key)) box.innerHTML = '<h2>' + L.title + '</h2>' + (L.sub ? '<p class="sub">' + L.sub + '</p>' : '') + L.html;
+    // Tự chấm các tình huống và nút "Em đã học xong bài này" (không áp dụng cho phần dành cho bố mẹ, phụ lục).
+    if (L && canOpen(key) && tracked(key) && window.VungSkills) window.VungSkills.enhance(box, { course: COURSE_ID, key, title: L.title });
     else box.append(h('p', {}, L ? 'Bài này mở khi mua khóa Ranh giới số.' : 'Bài này sắp có.'));
     const keys = PARTS.flatMap((p) => p.keys).filter((k) => content()[k]);
     const i = keys.indexOf(key), prev = keys[i - 1], next = keys[i + 1];

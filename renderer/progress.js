@@ -12,7 +12,7 @@
 
   const DEFAULT_PASS = 80; // ngưỡng đạt mặc định: dưới 80% câu đúng thì báo không đạt
   const DEFAULT_GOALS = { daily: 50, weekend: 80, weekly: 5, pass: DEFAULT_PASS, passBy: {} }; // T2–T6: 50 câu/ngày; T7, CN: 80 câu/ngày; 5 ngày học/tuần
-  function empty() { return { attempts: [], notebook: [], reviews: [], goals: Object.assign({}, DEFAULT_GOALS, { passBy: {} }), reward: cleanReward({}), badgeDays: {}, badges: null, seen: {} }; }
+  function empty() { return { attempts: [], notebook: [], reviews: [], goals: Object.assign({}, DEFAULT_GOALS, { passBy: {} }), reward: cleanReward({}), badgeDays: {}, badges: null, seen: {}, skills: {} }; }
 
   /* Điểm thang 10 của một bài (làm tròn 1 chữ số). */
   function score10(correct, total) { return total ? Math.round((correct / total) * 100) / 10 : 0; }
@@ -118,12 +118,54 @@
     return wd === 0 || wd === 6 ? (g.weekend || DEFAULT_GOALS.weekend) : (g.daily || DEFAULT_GOALS.daily);
   }
 
+  /* Bài dài được chia thành nhiều lượt (meta.round = 0..rounds-1). Mỗi lượt ghi một dòng nhật ký riêng;
+     khi đã có kết quả của đủ các lượt thì coi như làm xong cả bài, điểm cả bài là tổng lần gần nhất của từng lượt.
+     Trả về danh sách lượt làm "cả bài" (bỏ lượt chỉ làm lại câu sai), theo thời gian. */
+  function wholeAttempts(data) {
+    const out = []; const sets = {};
+    (data.attempts || []).filter((a) => a && a.total > 0 && a.lessonId && !a.part).sort((a, b) => a.t - b.t).forEach((a) => {
+      if (!(a.rounds > 1) || !(a.round >= 0)) { out.push(a); return; }
+      const key = a.lessonId + '|' + a.rounds;
+      const set = sets[key] || (sets[key] = {});
+      set[a.round] = a;
+      let correct = 0; let total = 0; let seconds = 0;
+      for (let i = 0; i < a.rounds; i++) {
+        if (!set[i]) return;
+        correct += set[i].correct; total += set[i].total; seconds += set[i].seconds || 0;
+      }
+      out.push({ t: a.t, subject: a.subject, grade: a.grade, lessonId: a.lessonId, lesson: a.lesson, chapter: a.chapter || '', correct, total, seconds, rounds: a.rounds });
+    });
+    return out;
+  }
+  /* Kết quả từng lượt của một bài chia lượt: mảng dài `rounds`, mỗi phần tử null (chưa làm) hoặc { correct, total, pct, passed } của lần gần nhất. */
+  function roundStatus(data, lessonId, rounds) {
+    const out = new Array(Math.max(0, rounds | 0)).fill(null);
+    (data.attempts || []).filter((a) => a && a.lessonId === lessonId && a.rounds === rounds && a.round >= 0 && a.round < rounds && a.total > 0 && !a.part)
+      .sort((a, b) => a.t - b.t).forEach((a) => {
+        const pct = Math.round((100 * a.correct) / a.total);
+        out[a.round] = { correct: a.correct, total: a.total, pct, passed: pct >= passFor(data.goals, a.subject) };
+      });
+    return out;
+  }
+  /* Bài chia lượt đang làm dở (chưa đủ các lượt): lessonId → { done, rounds } (done = số lượt đã làm). */
+  function roundProgress(data) {
+    const by = {};
+    (data.attempts || []).forEach((a) => {
+      if (!a || !(a.rounds > 1) || !(a.round >= 0) || a.part || !a.total) return;
+      const x = by[a.lessonId] || (by[a.lessonId] = { rounds: a.rounds, seen: {} });
+      if (a.rounds !== x.rounds) { x.rounds = a.rounds; x.seen = {}; }
+      x.seen[a.round] = 1;
+    });
+    const out = {};
+    Object.keys(by).forEach((k) => { out[k] = { rounds: by[k].rounds, done: Object.keys(by[k].seen).length }; });
+    return out;
+  }
+
   /* Bài cần làm lại: lần làm gần nhất của bài đó chưa đạt ngưỡng của môn (mới nhất trước, tối đa 12). grade: 0 là mọi lớp. */
   function redoList(data, grade) {
     const last = {};
-    (data.attempts || []).forEach((a) => {
+    wholeAttempts(data).forEach((a) => {
       if (grade && a.grade !== grade) return;
-      if (!a.total || a.part) return;
       if (!last[a.lessonId] || a.t >= last[a.lessonId].t) last[a.lessonId] = a;
     });
     return Object.values(last).map((a) => ({
@@ -138,7 +180,7 @@
     now = now == null ? Date.now() : now;
     const pct = (a) => Math.round((100 * a.correct) / a.total);
     const byLesson = {};
-    (data.attempts || []).filter((a) => a.total > 0 && a.lessonId && !a.part).sort((a, b) => a.t - b.t).forEach((a) => { (byLesson[a.lessonId] = byLesson[a.lessonId] || []).push(a); });
+    wholeAttempts(data).forEach((a) => { (byLesson[a.lessonId] = byLesson[a.lessonId] || []).push(a); });
     const done = [];
     Object.values(byLesson).forEach((list) => {
       for (let i = 1; i < list.length; i++) {
@@ -157,7 +199,7 @@
      Chỉ tính lượt làm cả bài (bỏ lượt chỉ làm lại câu sai). */
   function lessonStatus(data) {
     const out = {};
-    (data.attempts || []).filter((a) => a.total > 0 && a.lessonId && !a.part).sort((a, b) => a.t - b.t).forEach((a) => {
+    wholeAttempts(data).forEach((a) => {
       const pct = Math.round((100 * a.correct) / a.total);
       const s = out[a.lessonId] || (out[a.lessonId] = { best: 0, bestCorrect: 0, bestTotal: 0, last: 0, done: false, tries: 0 });
       if (s.tries === 0 || pct > s.best) { s.best = pct; s.bestCorrect = a.correct; s.bestTotal = a.total; }
@@ -181,8 +223,70 @@
         badgeDays: d.badgeDays && typeof d.badgeDays === 'object' && !Array.isArray(d.badgeDays) ? d.badgeDays : {},
         badges: d.badges && typeof d.badges === 'object' ? d.badges : null,
         seen: d.seen && typeof d.seen === 'object' && !Array.isArray(d.seen) ? d.seen : {},
+        skills: cleanSkills(d.skills),
       };
     } catch (e) { return empty(); }
+  }
+
+  /* Khóa Kỹ năng: { mã khóa: { mã bài: { done, c, n, r, at, title } } }.
+     c/n: số tình huống em tự chấm "đúng như em nghĩ" trên tổng số tình huống của bài (n = 0 nếu bài không có tình huống);
+     r: lựa chọn từng tình huống (1 đúng, 0 khác, -1 chưa chấm). */
+  const SKILL_ID = /^[a-z0-9][a-z0-9-]{0,48}$/;
+  function cleanSkills(v) {
+    const out = {};
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+    Object.keys(v).slice(0, 40).forEach((course) => {
+      const lessons = v[course];
+      if (!SKILL_ID.test(course) || !lessons || typeof lessons !== 'object' || Array.isArray(lessons)) return;
+      const o = {};
+      Object.keys(lessons).slice(0, 80).forEach((key) => {
+        const x = lessons[key];
+        if (!SKILL_ID.test(key) || !x || typeof x !== 'object') return;
+        const n = clampInt(x.n, 0, 30, 0);
+        o[key] = {
+          done: x.done === true, c: Math.min(n, clampInt(x.c, 0, 30, 0)), n,
+          r: (Array.isArray(x.r) ? x.r : []).slice(0, 30).map((k) => (k === 1 || k === 0 ? k : -1)),
+          at: clampInt(x.at, 0, 1e14, 0), title: String(x.title || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+        };
+      });
+      if (Object.keys(o).length) out[course] = o;
+    });
+    return out;
+  }
+  /* Ghi lựa chọn tự chấm của một tình huống (chưa tính là học xong bài). */
+  function rateSkill(data, course, key, index, value, total) {
+    if (!SKILL_ID.test(course) || !SKILL_ID.test(key)) return data;
+    const all = data.skills || (data.skills = {});
+    const c = all[course] || (all[course] = {});
+    const x = c[key] || (c[key] = { done: false, c: 0, n: 0, r: [], at: 0, title: '' });
+    const n = clampInt(total, 0, 30, x.n);
+    x.n = n;
+    while (x.r.length < n) x.r.push(-1);
+    x.r.length = n;
+    if (index >= 0 && index < n) x.r[index] = value === 1 ? 1 : value === 0 ? 0 : -1;
+    if (x.done) x.c = x.r.filter((k) => k === 1).length;
+    return data;
+  }
+  /* Em bấm "Em đã học xong bài này": điểm = số tình huống tự chấm đúng. */
+  function finishSkill(data, course, key, total, title, now) {
+    if (!SKILL_ID.test(course) || !SKILL_ID.test(key)) return data;
+    rateSkill(data, course, key, -1, null, total);
+    const x = data.skills[course][key];
+    x.done = true; x.c = x.r.filter((k) => k === 1).length; x.at = now || Date.now();
+    if (title) x.title = String(title).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    return data;
+  }
+  /* Tổng hợp cho báo cáo: mỗi khóa đã học { course, done, correct, total, last, lessons: [{ key, title, c, n, at }] } (bài học xong gần nhất trước). */
+  function skillSummary(data) {
+    const all = data.skills || {};
+    return Object.keys(all).map((course) => {
+      const lessons = Object.keys(all[course]).filter((k) => all[course][k].done).map((k) => Object.assign({ key: k }, all[course][k]))
+        .sort((a, b) => b.at - a.at);
+      return {
+        course, done: lessons.length, correct: lessons.reduce((n, x) => n + x.c, 0), total: lessons.reduce((n, x) => n + x.n, 0),
+        last: lessons.length ? lessons[0].at : 0, lessons,
+      };
+    }).filter((x) => x.done).sort((a, b) => b.last - a.last);
   }
 
   function save(storage, data) {
@@ -203,8 +307,13 @@
     now = now || Date.now();
     // Huy hiệu chỉ tính lần làm đầu của mỗi bài: nhớ các bài đã làm (kể cả khi nhật ký cũ đã bị cắt bớt).
     const seen = data.seen || (data.seen = {});
-    const first = !seen[meta.lessonId] && !data.attempts.some((a) => a.lessonId === meta.lessonId);
-    seen[meta.lessonId] = 1;
+    // Bài chia lượt: mỗi lượt là một phần riêng của bài, lần làm đầu tính theo từng lượt.
+    const rounds = meta.rounds > 1 && meta.round >= 0 && meta.round < meta.rounds ? { round: Math.round(meta.round), rounds: Math.round(meta.rounds) } : null;
+    const seenKey = rounds ? `${meta.lessonId}#r${rounds.round}/${rounds.rounds}` : meta.lessonId;
+    const first = !seen[seenKey] && !data.attempts.some((a) => a.lessonId === meta.lessonId && (rounds
+      ? (a.round === rounds.round && a.rounds === rounds.rounds) || !(a.rounds > 1)
+      : true));
+    seen[seenKey] = 1;
     const seenKeys = Object.keys(seen);
     if (seenKeys.length > 4000) seenKeys.slice(0, seenKeys.length - 4000).forEach((k) => { delete seen[k]; });
     data.attempts.push({
@@ -214,6 +323,7 @@
     });
     // Lượt chỉ làm lại các câu sai: ghi nhật ký nhưng không coi là kết quả của cả bài.
     if (meta.part) data.attempts[data.attempts.length - 1].part = true;
+    if (rounds) Object.assign(data.attempts[data.attempts.length - 1], rounds);
     if (data.attempts.length > MAX_ATTEMPTS) data.attempts.splice(0, data.attempts.length - MAX_ATTEMPTS);
 
     const key = (it) => meta.lessonId + '#' + it.id;
@@ -362,5 +472,5 @@
     };
   }
 
-  return { lessonStatus, redoSummary, redoList, KEY, INTERVALS, DEFAULT_GOALS, DEFAULT_PASS, goalFor, passFor, markPass, cleanPassBy, score10, points, setGoals, cleanReward, setReward, weekStart, weekCount, evaluate, markShown, giveReward, rewardState, progress, report, load, save, recordAttempt, grade, due, weekly, slimItem };
+  return { cleanSkills, rateSkill, finishSkill, skillSummary, lessonStatus, wholeAttempts, roundStatus, roundProgress, redoSummary, redoList, KEY, INTERVALS, DEFAULT_GOALS, DEFAULT_PASS, goalFor, passFor, markPass, cleanPassBy, score10, points, setGoals, cleanReward, setReward, weekStart, weekCount, evaluate, markShown, giveReward, rewardState, progress, report, load, save, recordAttempt, grade, due, weekly, slimItem };
 });

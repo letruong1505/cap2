@@ -1562,3 +1562,58 @@ button.tt-chip { cursor: pointer; }
 .badge-card .meta { margin: 0 0 16px; }
 .badge-card button, .reward-card button { min-height: 44px; padding: 0 22px; border-radius: 12px; border: 0; background: var(--sky); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .badge-medal { animation: none; } }
+
+/* Bài chia lượt: hàng chọn lượt và thanh "Câu x/y" dính đầu màn hình khi làm bài */
+.round-nav { margin: 4px 0 10px; }
+.round-nav[hidden] { display: none; }
+.round-note { margin: 0 0 8px; color: var(--mute); }
+.round-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.round-chip { border: 1.5px solid var(--rule); background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 15px; cursor: pointer; }
+.round-chip.on { border-color: var(--sky); background: var(--sky); color: #fff; font-weight: 600; }
+.round-chip.ok:not(.on) { border-color: #2f9e57; color: #1c7c4a; }
+.round-chip.try:not(.on) { border-color: #e39a2d; color: #9a5b00; }
+.quiz-progress { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; padding: 8px 14px; border-radius: 10px; background: #fff; border: 1px solid var(--rule); box-shadow: 0 2px 6px rgba(21, 50, 78, .08); }
+.quiz-progress[hidden] { display: none; }
+.qp-text { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.qp-bar { flex: 1; height: 10px; border-radius: 999px; background: #e6ecf3; overflow: hidden; }
+.qp-fill { display: block; height: 100%; background: var(--sky); border-radius: 999px; transition: width .25s; }
+.quiz-progress.done .qp-fill { background: #2f9e57; }
+@media (prefers-reduced-motion: reduce) { .qp-fill { transition: none; } }
+.lr-whole { margin-top: 10px; }
+.lr-play { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 12px 0 4px; padding: 10px 12px; border-radius: 10px; background: #fff7dc; border: 1px solid #f3d77a; }
+.lr-play p { margin: 0; flex: 1 1 260px; }
+.q-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.q-hint-btn { font: inherit; font-size: 15px; padding: 7px 14px; border-radius: 10px; border: 1.5px dashed #e3b23c; background: #fffaf0; color: #7a5300; cursor: pointer; }
+.q-hint-btn:hover { background: #fff3d6; }
+.q-hint-btn:focus-visible { outline: 3px solid #f3d77a; outline-offset: 2px; }
+.q-hint { margin-top: 10px; padding: 10px 12px; border-left: 4px solid #e3b23c; background: #fffaf0; border-radius: 8px; }
+.q-hint[hidden] { display: none; }
+.q-hint-label { margin: 0 0 8px; font-weight: 600; color: #7a5300; }
+.q-hint .g-card, .q-hint .example { margin: 0; }
+
+/* Màu và biểu tượng riêng của từng môn */
+.subject-btn[data-subj] { flex-direction: column; gap: 10px; border-top: 5px solid var(--subj); background: var(--subj-bg); color: var(--ink); }
+.subject-btn[data-subj]:hover { border-color: var(--subj); }
+.subject-btn .subj-ico { width: 46px; height: 46px; border-radius: 14px; background: #fff !important; }
+.subject-btn .subj-ico svg { width: 28px; height: 28px; }
+.subj-title[data-subj] { display: flex; align-items: center; gap: 12px; }
+.subj-title .subj-ico { width: 44px; height: 44px; }
+#home[data-subj] .lesson-row.is-next .lesson-mark.next { background: var(--subj-bg); color: var(--subj); }
+#lesson[data-subj] .screen-head { border-left: 6px solid var(--subj); padding-left: 14px; }
+#lesson[data-subj] #quiz-heading { color: var(--subj); }
+#lesson[data-subj] .qp-fill { background: var(--subj); }
+#lesson[data-subj] .quiz-progress.done .qp-fill { background: #2f9e57; }
+#lesson[data-subj] .round-chip.on { background: var(--subj); border-color: var(--subj); }
+
+/* Khóa Kỹ năng: tự chấm tình huống và hoàn thành bài */
+.sk-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 14px; }
+.sk-rate[hidden] { display: none; }
+.sk-rate-q { color: var(--mute); margin-right: 4px; }
+.sk-rate-btn { font: inherit; font-size: 15px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--rule); background: #fff; color: var(--ink); cursor: pointer; }
+.sk-rate-btn[aria-pressed="true"] { border-color: #2f9e57; background: #e6f5ec; color: #1c6b3e; font-weight: 600; }
+.sk-rate-btn:nth-of-type(2)[aria-pressed="true"] { border-color: #e39a2d; background: #fff3e0; color: #8a5200; }
+.sk-finish-box { margin: 24px 0 8px; padding: 14px 16px; border-radius: 12px; background: var(--paper); border: 1px solid var(--rule); }
+.sk-finish-box h3 { margin: 0 0 6px; }
+.sk-status { margin: 0 0 8px; }
+.sk-note { margin: 0 0 10px; color: var(--mute); font-size: 15px; }
+.sk-report-list { margin: 4px 0 10px; padding-left: 20px; color: var(--mute); }

@@ -322,7 +322,12 @@ function renderTheory(lesson) {
 function renderExamples(lesson) {
   const box = document.getElementById('examples');
   box.replaceChildren();
-  lesson.examples.forEach((ex, i) => {
+  lesson.examples.forEach((ex, i) => box.append(exampleNode(ex, i)));
+  // Bài không có ví dụ tính toán (Lịch sử, Địa lí) thì ẩn cả mục "Ví dụ".
+  document.getElementById('sec-examples').hidden = lesson.examples.length === 0;
+}
+
+function exampleNode(ex, i) {
     const wrap = el('div', { class: 'example' });
     wrap.append(el('p', { class: 'example-label' }, `Ví dụ ${i + 1}`), el('p', { class: 'example-problem' }, mt(ex.problem)));
     if (ex.figureSvg) {
@@ -335,10 +340,20 @@ function renderExamples(lesson) {
     if (ex.answer !== undefined) {
       wrap.append(el('p', { class: 'example-answer' }, 'Đáp số: ', el('b', {}, mt(viNumber(ex.answer)))));
     }
-    box.append(wrap);
-  });
-  // Bài không có ví dụ tính toán (Lịch sử, Địa lí) thì ẩn cả mục "Ví dụ".
-  document.getElementById('sec-examples').hidden = lesson.examples.length === 0;
+    return wrap;
+}
+
+// Nút "Gợi ý" dưới câu: mở ngay dưới câu thẻ lý thuyết, cách làm hoặc ví dụ mẫu gần nhất với câu (không lộ đáp án của câu).
+function hintNode(lesson, target) {
+  if (target.kind === 'example') {
+    const ex = lesson.examples[target.index];
+    return { label: `Xem lại ví dụ ${target.index + 1} ở phần Ví dụ mẫu:`, node: exampleNode(ex, target.index) };
+  }
+  const block = lesson.theory[target.index];
+  if (block.type === 'method') return { label: 'Xem lại cách làm trong phần Lý thuyết:', node: methodBlock(block) };
+  const card = Object.assign({}, block);
+  delete card.try; delete card.collapse;
+  return { label: block.n ? `Xem lại thẻ lý thuyết số ${block.n}:` : 'Xem lại phần lý thuyết này:', node: grammarCard(card) };
 }
 
 function renderQuiz(lesson, attempt) {
@@ -377,6 +392,7 @@ function renderQuiz(lesson, attempt) {
         input.addEventListener('change', () => {
           const st = attempt.checked && attempt.checked[item.id];
           if (st) st.retry = choice; else attempt.answers[item.id] = choice;
+          updateQuizProgress();
         });
         label.append(input, el('span', {}, mt(choice)));
         q.append(label);
@@ -392,13 +408,35 @@ function renderQuiz(lesson, attempt) {
         const v = input.value.trim() || null;
         const st = attempt.checked && attempt.checked[item.id];
         if (st) st.retry = v; else attempt.answers[item.id] = v;
+        updateQuizProgress();
       });
       q.append(input);
     }
 
     const check = el('button', { type: 'button', class: 'q-check' }, 'Kiểm tra');
     check.addEventListener('click', () => checkOne(item, q, attempt));
-    q.append(el('div', { class: 'q-actions' }, check));
+    const actions = el('div', { class: 'q-actions' }, check);
+    q.append(actions);
+    const LR = window.VungLessonResult;
+    const hintAt = LR && LR.hintTarget ? LR.hintTarget(item, lesson) : null;
+    if (hintAt) {
+      const hintBtn = el('button', { type: 'button', class: 'q-hint-btn', 'aria-expanded': 'false' }, 'Gợi ý');
+      const hintBox = el('div', { class: 'q-hint', hidden: 'hidden' });
+      hintBtn.addEventListener('click', () => {
+        if (!hintBox.childElementCount) {
+          try {
+            const h = hintNode(lesson, hintAt);
+            hintBox.append(el('p', { class: 'q-hint-label' }, h.label), h.node);
+          } catch (e) { hintBtn.hidden = true; return; }
+        }
+        const open = hintBox.hidden;
+        hintBox.hidden = !open;
+        hintBtn.setAttribute('aria-expanded', String(open));
+        hintBtn.textContent = open ? 'Ẩn gợi ý' : 'Gợi ý';
+      });
+      actions.append(hintBtn);
+      q.append(hintBox);
+    }
     q.append(el('div', { class: 'feedback', hidden: 'hidden', 'aria-live': 'polite' }));
     target.append(q);
   });
@@ -466,6 +504,11 @@ function lockQuestion(item, q) {
   q.querySelectorAll('input').forEach((i) => { i.disabled = true; });
   const btn = q.querySelector('.q-check');
   if (btn) btn.hidden = true;
+  // Đã có lời giải thì không cần gợi ý nữa.
+  const hb = q.querySelector('.q-hint-btn');
+  if (hb) hb.hidden = true;
+  const hbox = q.querySelector('.q-hint');
+  if (hbox) hbox.hidden = true;
   if (item.type === 'mcq') {
     q.querySelectorAll('.choice').forEach((label) => {
       const text = label.dataset.value !== undefined ? label.dataset.value : label.querySelector('span').textContent;
@@ -541,6 +584,7 @@ function submitAll(lesson, attempt) {
   });
   document.getElementById('btn-submit').disabled = true;
   updateScore(lesson, attempt);
+  updateQuizProgress();
   // Nộp bài luyện tập được tính là một ngày học (chuỗi ngày học).
   if (window.VungGames) window.VungGames.recordStudy();
   if (window.VungProgressUI) { window.VungProgressUI.record(lesson, attempt, attempt.meta); window.VungProgressUI.refreshBadge(); }
@@ -571,7 +615,7 @@ function showLessonResult(lesson, attempt) {
   const starRow = el('div', { class: 'lr-stars', role: 'img', 'aria-label': `${stars} trên 3 sao` });
   for (let i = 0; i < 3; i++) starRow.append(el('span', { class: 'lr-star' + (i < stars ? ' on' : ''), 'aria-hidden': 'true' }, '★'));
   const head = el('div', { class: 'lr-head' }, starRow, el('h2', { class: 'lr-title' }, msg.title));
-  const facts = el('p', { class: 'lr-facts' }, el('b', {}, `${correct}/${total}`), ' câu đúng');
+  const facts = el('p', { class: 'lr-facts' }, attempt.rounds ? `Lượt ${attempt.round + 1}/${attempt.rounds}: ` : '', el('b', {}, `${correct}/${total}`), ' câu đúng');
   if (P) facts.append(` · Điểm ${viNumber(P.score10(correct, total))}/10 · `, el('b', { class: 'lr-pts' }, `+${P.points(correct, total)} điểm thưởng`));
   box.replaceChildren(head, facts, el('p', { class: 'lr-text' }, msg.text));
   // Câu sai lần đầu nhưng em đã sửa đúng khi bấm Kiểm tra lại.
@@ -591,11 +635,40 @@ function showLessonResult(lesson, attempt) {
     } catch (e) { /* bỏ qua */ }
   }
 
+  // Bài chia lượt: kết quả cả bài khi đã làm đủ các lượt, và lượt nên làm tiếp.
+  let nextRound = -1;
+  if (attempt.rounds) {
+    const res = roundResults(attempt.relPath, attempt.rounds);
+    if (res.every((x) => x)) {
+      const c = res.reduce((n, x) => n + x.correct, 0); const t = res.reduce((n, x) => n + x.total, 0);
+      const passedAll = res.every((x) => x.passed);
+      box.append(el('p', { class: 'lr-text lr-whole' }, el('b', {}, `Cả bài: ${c}/${t} câu đúng`), passedAll ? ' · đạt đủ các lượt.' : ` · còn ${res.filter((x) => !x.passed).length} lượt chưa đạt.`));
+    }
+    const later = res.findIndex((x, i) => i > attempt.round && !x);
+    nextRound = later >= 0 ? later : res.findIndex((x, i) => i !== attempt.round && !(x && x.passed));
+  }
+  // Làm tốt (từ 80% trở lên) thì mời chơi một ván trò chơi của môn, nếu môn đã có bản quyền.
+  const subjectKey = attempt.relPath.split('/')[0];
+  if (total && correct / total >= 0.8 && window.VungGames && subjectLicensed(lastLicense, subjectKey)) {
+    const play = el('button', { type: 'button', class: 'ghost lr-play-btn' }, 'Chơi một ván');
+    play.addEventListener('click', () => {
+      window.VungGames.open({
+        subject: subjectKey,
+        label: SUBJECT_LABELS[subjectKey] || '',
+        kicker: `Lớp ${attempt.meta && attempt.meta.grade ? attempt.meta.grade : currentGrade}`,
+        manifest: manifestCache[subjectKey],
+        onBack: () => { showOnly('lesson'); box.scrollIntoView({ block: 'center' }); },
+      });
+    });
+    box.append(el('div', { class: 'lr-play' },
+      el('p', {}, el('b', {}, 'Phần thưởng: '), 'em làm tốt lắm, nghỉ tay chơi một ván trò chơi rồi học tiếp nhé.'), play));
+  }
+
   const btns = el('div', { class: 'lr-actions' });
   if (wrongIds.length) {
     const redo = el('button', { type: 'button', class: 'primary' }, `Làm lại ${wrongIds.length} câu sai`);
     redo.addEventListener('click', () => {
-      startPractice(attempt.full || lesson, attempt.relPath, wrongIds);
+      startPractice(attempt.full || lesson, attempt.relPath, wrongIds, { round: attempt.rounds ? attempt.round : undefined });
       const q = document.getElementById('quiz-heading');
       if (q) q.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
     });
@@ -606,11 +679,21 @@ function showLessonResult(lesson, attempt) {
     th.addEventListener('click', () => document.getElementById('sec-theory').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' }));
     btns.append(th);
   }
-  const subj = attempt.relPath.split('/')[0];
+  if (nextRound >= 0) {
+    const nr = el('button', { type: 'button', class: wrongIds.length ? 'ghost' : 'primary' }, `Lượt ${nextRound + 1}/${attempt.rounds} →`);
+    nr.setAttribute('aria-label', `Làm lượt ${nextRound + 1} trên ${attempt.rounds} của bài này`);
+    nr.addEventListener('click', () => {
+      startPractice(attempt.full || lesson, attempt.relPath, null, { round: nextRound, keep: true });
+      const q = document.getElementById('quiz-heading');
+      if (q) q.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    });
+    btns.append(nr);
+  }
+  const subj = subjectKey;
   const nx = LR.nextLesson(manifestCache[subj], subj, attempt.relPath);
   if (nx) {
     const back = lessonBack;
-    const next = el('button', { type: 'button', class: wrongIds.length ? 'ghost' : 'primary', title: nx.title }, 'Bài tiếp theo →');
+    const next = el('button', { type: 'button', class: wrongIds.length || nextRound >= 0 ? 'ghost' : 'primary', title: nx.title }, 'Bài tiếp theo →');
     if (nx.locked) {
       next.classList.add('locked');
       next.setAttribute('aria-label', `Bài tiếp theo: ${nx.title} (cần bản quyền)`);
@@ -704,9 +787,12 @@ function renderHome(manifest, subject) {
     if (l.locked) locked += 1;
   }
   const head = el('header', { class: 'screen-head' });
+  const homeTitle = el('h1', { class: 'subj-title' }, SUBJECT_LABELS[subject] || 'Chọn bài học');
+  paintSubject(homeTitle, subject, true);
+  paintSubject(home, subject, false);
   head.append(
     el('p', { class: 'screen-kicker' }, `Lớp ${currentGrade}`),
-    el('h1', {}, SUBJECT_LABELS[subject] || 'Chọn bài học'),
+    homeTitle,
     el('p', { class: 'screen-sub' }, locked > 0
       ? `${total} bài. Bạn đang dùng thử: 2 bài đầu mở sẵn, các bài có ổ khoá cần kích hoạt bản quyền.`
       : `${total} bài. Chọn một bài để học lý thuyết và luyện tập.`),
@@ -789,6 +875,21 @@ function renderHome(manifest, subject) {
   window.scrollTo(0, 0);
 }
 
+// Màu và biểu tượng riêng của từng môn: tô biến --subj (màu nét) và --subj-bg (màu nền) cho phần tử; withIcon thì thêm biểu tượng ở đầu.
+function paintSubject(node, subject, withIcon) {
+  const I = window.NL_ICONS;
+  const c = I && I.subjectColor ? I.subjectColor(subject) : null;
+  if (!node) return;
+  if (!c) { node.style.removeProperty('--subj'); node.style.removeProperty('--subj-bg'); node.removeAttribute('data-subj'); return; }
+  node.style.setProperty('--subj', c.ink);
+  node.style.setProperty('--subj-bg', c.bg);
+  node.setAttribute('data-subj', I.subjectKey(subject));
+  if (withIcon && !node.querySelector(':scope > .ico-badge')) {
+    const b = I.badge('subject', subject);
+    if (b) { b.classList.add('subj-ico'); node.prepend(b); }
+  }
+}
+
 // Đánh dấu kết quả trên danh mục bài: ✓ và điểm cho bài đã đạt, điểm màu cam cho bài chưa đạt,
 // "Học tiếp" cho bài đầu tiên chưa làm. Gọi lại khi quay về danh mục để cập nhật mà không mất vị trí cuộn.
 function markLessons() {
@@ -796,7 +897,8 @@ function markLessons() {
   const P = window.VungProgress;
   if (!home || !P) return;
   let status = {};
-  try { status = P.lessonStatus(P.load(window.localStorage)); } catch (e) { status = {}; }
+  let partial = {};
+  try { const d = P.load(window.localStorage); status = P.lessonStatus(d); partial = P.roundProgress ? P.roundProgress(d) : {}; } catch (e) { status = {}; }
   const rows = Array.from(home.querySelectorAll('.lesson-row[data-lesson-id]'));
   let done = 0; let tried = 0; let nextSet = false;
   rows.forEach((btn) => {
@@ -823,6 +925,15 @@ function markLessons() {
         btn.setAttribute('aria-label', `${label}, chưa đạt, điểm cao nhất ${score} trên 10`);
       }
       mark.title = st.tries > 1 ? `Đã làm ${st.tries} lần, điểm cao nhất ${score}/10` : `Điểm ${score}/10`;
+    } else if (partial[btn.dataset.lessonId]) {
+      // Bài chia lượt đang làm dở: hiện số lượt đã làm, đây là bài nên học tiếp.
+      const rp = partial[btn.dataset.lessonId];
+      nextSet = true;
+      btn.classList.add('is-next');
+      mark.classList.add('next');
+      mark.textContent = `Lượt ${rp.done}/${rp.rounds}`;
+      mark.title = `Đã làm ${rp.done} trên ${rp.rounds} lượt`;
+      btn.setAttribute('aria-label', `${label}, đã làm ${rp.done} trên ${rp.rounds} lượt, học tiếp`);
     } else if (!nextSet) {
       nextSet = true;
       btn.classList.add('is-next');
@@ -862,6 +973,11 @@ function setSections(mode) {
   if (!practice) { document.getElementById('sec-english-top').hidden = true; document.getElementById('sec-english-bottom').hidden = true; }
   document.getElementById('score').hidden = !practice;
   document.getElementById('sec-actions').hidden = !practice;
+  if (!practice) {
+    quizRun = null;
+    const nav = document.getElementById('round-nav'); if (nav) { nav.hidden = true; nav.replaceChildren(); }
+    const qp = document.getElementById('quiz-progress'); if (qp) qp.hidden = true;
+  }
   document.getElementById('quiz-heading').textContent = {
     practice: 'Luyện tập',
     review: 'Câu hỏi ôn tập tự luận',
@@ -889,30 +1005,107 @@ function renderEssays(lesson, mode) {
 
 // Một lượt luyện tập của bài. onlyIds: chỉ làm lại các câu này (nút "Làm lại câu sai"), giữ nguyên lý thuyết và ví dụ đang hiện.
 // Lượt làm lại vẫn được ghi vào nhật ký (không phải lần làm đầu nên không tính huy hiệu).
-function startPractice(lesson, relPath, onlyIds) {
-  const run = onlyIds ? Object.assign({}, lesson, { items: lesson.items.filter((it) => onlyIds.includes(it.id)) }) : lesson;
+// Bài dài (từ 16 câu) chia thành các lượt khoảng 10 câu: opts.round chọn lượt (mặc định lượt nên làm tiếp), opts.keep giữ nguyên lý thuyết đang hiện.
+function lessonRounds(lesson) {
+  const LR = window.VungLessonResult;
+  return LR && LR.splitRounds ? LR.splitRounds(lesson.items, LEVEL_ORDER) : [lesson.items.map((_, i) => i)];
+}
+function roundResults(relPath, count) {
+  const P = window.VungProgress;
+  try { return P && P.roundStatus ? P.roundStatus(P.load(window.localStorage), relPath, count) : new Array(count).fill(null); } catch (e) { return new Array(count).fill(null); }
+}
+function startPractice(lesson, relPath, onlyIds, opts) {
+  opts = opts || {};
+  const rounds = lessonRounds(lesson);
+  let round = null;
+  if (rounds.length > 1) {
+    const LR = window.VungLessonResult;
+    round = Number.isInteger(opts.round) && opts.round >= 0 && opts.round < rounds.length ? opts.round : LR.pickRound(roundResults(relPath, rounds.length));
+  }
+  const pool = round === null ? lesson.items : rounds[round].map((i) => lesson.items[i]);
+  const run = Object.assign({}, lesson, { items: onlyIds ? pool.filter((it) => onlyIds.includes(it.id)) : pool });
+  const how = 'Bấm "Kiểm tra" dưới mỗi câu để biết đúng sai ngay, làm xong bấm "Kiểm tra toàn bài" để xem kết quả.';
   document.getElementById('lesson-meta').textContent = onlyIds
-    ? `Làm lại ${run.items.length} câu sai. Bấm "Kiểm tra" dưới mỗi câu để biết đúng sai ngay, làm xong bấm "Kiểm tra toàn bài" để xem kết quả.`
-    : `Sách ${lesson.bookSeries}. ${lesson.items.length} câu luyện tập. Bấm "Kiểm tra" dưới mỗi câu để biết đúng sai ngay, làm xong bấm "Kiểm tra toàn bài" để xem kết quả.`;
+    ? `Làm lại ${run.items.length} câu sai. ${how}`
+    : round === null
+      ? `Sách ${lesson.bookSeries}. ${lesson.items.length} câu luyện tập. ${how}`
+      : `Sách ${lesson.bookSeries}. ${lesson.items.length} câu luyện tập, chia thành ${rounds.length} lượt ngắn. ${how}`;
   setSections('practice');
   const attempt = newAttempt(run);
   attempt.meta = { subject: lesson.subject, grade: lesson.grade, lessonId: relPath, lesson: lesson.lesson, chapter: lesson.chapter };
   if (onlyIds) attempt.meta.part = true;
+  if (round !== null) { attempt.meta.round = round; attempt.meta.rounds = rounds.length; attempt.round = round; attempt.rounds = rounds.length; }
   attempt.full = lesson;
   attempt.relPath = relPath;
-  if (!onlyIds) {
+  if (!onlyIds && !opts.keep) {
     renderTheory(lesson);
     if (window.NL_ENGLISH && window.NL_ENGLISH.render) {
       window.NL_ENGLISH.render(lesson, { top: document.getElementById('sec-english-top'), bottom: document.getElementById('sec-english-bottom') });
     }
     renderExamples(lesson);
   }
+  renderRoundNav(lesson, relPath, rounds.length, round, !!onlyIds);
   renderQuiz(run, attempt);
 
   const submit = document.getElementById('btn-submit');
   submit.disabled = false;
   submit.onclick = () => submitAll(run, attempt);
   updateScore(run, attempt);
+  quizRun = { lesson: run, attempt };
+  updateQuizProgress();
+}
+
+// Hàng chọn lượt của bài chia lượt: "Lượt 1 ✓ · Lượt 2 · …", lượt đang làm được tô đậm.
+function renderRoundNav(lesson, relPath, count, current, part) {
+  const nav = document.getElementById('round-nav');
+  if (!nav) return;
+  nav.replaceChildren();
+  nav.hidden = count < 2;
+  if (count < 2) return;
+  const res = roundResults(relPath, count);
+  const passed = res.filter((x) => x && x.passed).length;
+  nav.append(el('p', { class: 'round-note' }, part
+    ? `Đang làm lại câu sai của lượt ${current + 1}.`
+    : `Bài này có ${count} lượt, mỗi lượt khoảng ${Math.ceil(lesson.items.length / count)} câu. Đã đạt ${passed}/${count} lượt.`));
+  const row = el('div', { class: 'round-chips', role: 'group', 'aria-label': 'Chọn lượt' });
+  for (let i = 0; i < count; i++) {
+    const r = res[i];
+    const chip = el('button', { type: 'button', class: 'round-chip' + (i === current ? ' on' : '') + (r ? (r.passed ? ' ok' : ' try') : '') },
+      `Lượt ${i + 1}`, r ? el('span', { class: 'round-mark' }, r.passed ? ' ✓' : ` ${r.correct}/${r.total}`) : '');
+    if (i === current && !part) chip.setAttribute('aria-current', 'step');
+    chip.setAttribute('aria-label', `Lượt ${i + 1}` + (r ? (r.passed ? ', đã đạt' : `, đúng ${r.correct} trên ${r.total} câu, chưa đạt`) : ', chưa làm'));
+    chip.addEventListener('click', () => {
+      startPractice(lesson, relPath, null, { round: i, keep: true });
+      const h = document.getElementById('quiz-heading');
+      if (h) h.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    });
+    row.append(chip);
+  }
+  nav.append(row);
+}
+
+// Thanh "Câu x/y" dính ở đầu màn hình khi cuộn qua phần luyện tập: số câu đã trả lời trong lượt đang làm.
+let quizRun = null;
+function updateQuizProgress() {
+  const bar = document.getElementById('quiz-progress');
+  if (!bar) return;
+  if (!quizRun || !quizRun.lesson.items.length) { bar.hidden = true; return; }
+  const { lesson, attempt } = quizRun;
+  const total = lesson.items.length;
+  const done = lesson.items.filter((it) => {
+    const st = attempt.checked && attempt.checked[it.id];
+    return (st && st.done) || !isEmpty(attempt.answers[it.id]);
+  }).length;
+  const pct = Math.round((100 * done) / total);
+  const label = (attempt.rounds ? `Lượt ${attempt.round + 1}/${attempt.rounds} · ` : '') + `Câu ${done}/${total}`;
+  const fill = el('span', { class: 'qp-fill' });
+  fill.style.width = pct + '%';
+  bar.replaceChildren(
+    el('span', { class: 'qp-text' }, label),
+    el('span', { class: 'qp-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(total), 'aria-valuenow': String(done), 'aria-label': `Đã làm ${done} trên ${total} câu` }, fill),
+  );
+  bar.classList.toggle('done', done === total);
+  bar.hidden = !!attempt.submitted;
 }
 
 // Mỗi lần mở bài là một lượt làm mới (không khôi phục kết quả cũ).
@@ -930,6 +1123,7 @@ async function openLesson(relPath, mode = 'practice', back = null) {
   try {
     const lesson = await window.vungBai.loadLesson(relPath);
     mathOn = MATH_SUBJECTS.has(lesson.subject);
+    paintSubject(document.getElementById('lesson'), relPath.split('/')[0], false);
     document.getElementById('breadcrumb').textContent =
       `Lớp ${lesson.grade} › ${{ anh: 'Tiếng Anh', toan: 'Toán', ly: 'Vật lí', hoa: 'Hoá học', sinh: 'Sinh học', gdktpl: 'Giáo dục KT&PL', 'lich-su': 'Lịch sử', 'dia-li': 'Địa lí' }[lesson.subject] || lesson.subject} › ${lesson.chapter}`;
 
@@ -1649,7 +1843,8 @@ function showSubjects(grade) {
   const box = document.getElementById('subject-list');
   box.replaceChildren();
   for (const subject of GRADE_SUBJECTS[grade] || []) {
-    const btn = el('button', { class: 'grade subject-btn', type: 'button' }, SUBJECT_LABELS[subject]);
+    const btn = el('button', { class: 'grade subject-btn', type: 'button' }, el('span', { class: 'subj-name' }, SUBJECT_LABELS[subject]));
+    paintSubject(btn, subject, true);
     btn.addEventListener('click', () => renderHome(manifestCache[subject], subject));
     box.append(btn);
   }
