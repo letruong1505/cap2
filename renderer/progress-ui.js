@@ -9,7 +9,8 @@
   function h(tag, attrs, ...kids) {
     const n = document.createElement(tag);
     Object.entries(attrs || {}).forEach(([k, v]) => { if (v !== false && v != null) n.setAttribute(k, v); });
-    kids.forEach((k) => n.append(k));
+    // Mảng con (vd. danh sách <li> từ .map) được trải ra; null/false bỏ qua, không thành chữ "null" hay "[object HTMLLIElement]".
+    kids.flat(Infinity).forEach((k) => { if (k != null && k !== false) n.append(k); });
     return n;
   }
   const U = window.VungUsage;
@@ -827,5 +828,5 @@
     if (gained.length) toastBadge(gained);
   }
 
-  window.VungProgressUI = { scope: 0, renderGoals, record, badgeBox, renderReview, renderReport, renderParentView, refreshBadge, dueCount, checkReward, confetti };
+  window.VungProgressUI = { scope: 0, renderGoals, record, badgeBox, renderReview, renderReport, renderParentView, refreshBadge, dueCount, checkReward, confetti, failBox };
 })();

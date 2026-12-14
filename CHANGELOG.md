@@ -1,8 +1,10 @@
 ## Bản mới
-- Bài luyện tập: nút "Kiểm tra" dưới mỗi câu để biết đúng sai ngay; chọn sai thì hiện giải thích phương án đó và cho thử lại một lần, điểm vẫn tính theo lần chọn đầu
+- Báo cáo học tập (app học và app Phụ huynh): mục "Môn chưa đạt" hiện đúng tên môn và tỉ lệ đúng, không còn hiện chữ lỗi "[object HTMLLIElement]"
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Bài luyện tập: nút "Kiểm tra" dưới mỗi câu để biết đúng sai ngay; chọn sai thì hiện giải thích phương án đó và cho thử lại một lần, điểm vẫn tính theo lần chọn đầu
+- Android: bản này yêu cầu cài apk mới
 - Màn hình chính có thẻ "Hôm nay học gì": nút học tiếp bài đang dở (hoặc làm lại bài chưa đạt), ôn câu đến hạn trong Sổ câu sai, tiến độ hôm nay; lời chào gọi tên con
 - Máy đã mua khóa: màn hình đầu chỉ còn phần học, giá tiền, bản quyền và bán hàng gom vào mục "Khóa học, bản quyền và dành cho bố mẹ" (thu gọn); máy dùng thử vẫn thấy giá và nút Mua như cũ
 - Danh mục bài: bài đã đạt có dấu ✓ và điểm, bài chưa đạt hiện điểm màu cam, bài nên học tiếp được đánh dấu; đầu danh mục có thanh số bài đã đạt
