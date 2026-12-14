@@ -84,27 +84,51 @@ function figureBlock(svg, caption) {
   return fig;
 }
 
+// Phân số dạng sách giáo khoa (tử trên, mẫu dưới) cho Toán, Lí, Hóa, Sinh: chuyển lúc hiển thị, không sửa nội dung bài.
+// Chữ "1/2" vẫn có trong trang cho trình đọc màn hình; phần vẽ dọc ẩn với trình đọc.
+const MATH_SUBJECTS = new Set(['toan', 'ly', 'hoa', 'sinh']);
+let mathOn = false;
+function appendMath(parent, text) {
+  const M = window.VungMath;
+  const str = String(text == null ? '' : text);
+  if (!mathOn || !M || str.indexOf('/') < 0) { parent.append(str); return; }
+  for (const p of M.split(str)) {
+    if (p.t === 'text') { parent.append(p.v); continue; }
+    const num = el('span', { class: 'frac-num' });
+    const den = el('span', { class: 'frac-den' });
+    appendMath(num, p.num);
+    appendMath(den, p.den);
+    parent.append(el('span', { class: 'frac' }, el('span', { class: 'sr-only' }, p.raw), el('span', { class: 'frac-box', 'aria-hidden': 'true' }, num, den)));
+  }
+}
+function mt(text) {
+  const frag = document.createDocumentFragment();
+  appendMath(frag, text);
+  return frag;
+}
+function setMath(node, text) { node.replaceChildren(mt(text)); }
+
 function methodBlock(m) {
   // Khung "Cách giải" cho một dạng bài: nhận dạng, các bước, lưu ý và ví dụ mẫu.
   const wrap = el('div', { class: 'method' });
-  wrap.append(el('p', { class: 'method-title' }, 'Cách giải: ', m.title));
-  if (m.when) wrap.append(el('p', { class: 'method-when' }, el('b', {}, 'Nhận dạng: '), m.when));
+  wrap.append(el('p', { class: 'method-title' }, 'Cách giải: ', mt(m.title)));
+  if (m.when) wrap.append(el('p', { class: 'method-when' }, el('b', {}, 'Nhận dạng: '), mt(m.when)));
   const steps = el('ol', { class: 'method-steps' });
-  m.steps.forEach((t, i) => steps.append(el('li', {}, el('b', {}, `Bước ${i + 1}. `), t)));
+  m.steps.forEach((t, i) => steps.append(el('li', {}, el('b', {}, `Bước ${i + 1}. `), mt(t))));
   wrap.append(steps);
   if (Array.isArray(m.notes) && m.notes.length) {
     const notes = el('div', { class: 'method-notes' }, el('p', { class: 'method-notes-title' }, 'Lưu ý'));
     const ul = el('ul');
-    m.notes.forEach((t) => ul.append(el('li', {}, t)));
+    m.notes.forEach((t) => ul.append(el('li', {}, mt(t))));
     notes.append(ul);
     wrap.append(notes);
   }
   if (m.sample) {
-    const sm = el('div', { class: 'method-sample' }, el('p', { class: 'method-sample-label' }, 'Ví dụ mẫu'), el('p', { class: 'method-sample-problem' }, m.sample.problem));
+    const sm = el('div', { class: 'method-sample' }, el('p', { class: 'method-sample-label' }, 'Ví dụ mẫu'), el('p', { class: 'method-sample-problem' }, mt(m.sample.problem)));
     const ol = el('ol');
-    m.sample.steps.forEach((t) => ol.append(el('li', {}, t)));
+    m.sample.steps.forEach((t) => ol.append(el('li', {}, mt(t))));
     sm.append(ol);
-    if (m.sample.answer) sm.append(el('p', { class: 'example-answer' }, 'Kết quả: ', el('b', {}, m.sample.answer)));
+    if (m.sample.answer) sm.append(el('p', { class: 'example-answer' }, 'Kết quả: ', el('b', {}, mt(m.sample.answer))));
     wrap.append(sm);
   }
   return wrap;
@@ -145,12 +169,12 @@ function appendSubs(parent, text) {
   const re = /_(\{[^}]+\}|[A-Za-z0-9ĐĐ]+)/g;
   let last = 0; let m;
   while ((m = re.exec(text))) {
-    if (m.index > last) parent.append(text.slice(last, m.index));
+    if (m.index > last) appendMath(parent, text.slice(last, m.index));
     const sub = m[1].startsWith('{') ? m[1].slice(1, -1) : m[1];
     parent.append(el('sub', {}, sub));
     last = m.index + m[0].length;
   }
-  if (last < text.length) parent.append(text.slice(last));
+  if (last < text.length) appendMath(parent, text.slice(last));
 }
 
 function plainText(str) { return String(str).replace(/\{[svck] ([^}]+)\}/g, '$1'); }
@@ -270,7 +294,7 @@ function renderTheory(lesson) {
     if (block.type === 'figure') {
       box.append(figureBlock(block.figureSvg, block.caption));
     } else if (block.type === 'formula') {
-      box.append(el('p', { class: 'formula' }, block.content));
+      box.append(el('p', { class: 'formula' }, mt(block.content)));
     } else if (block.type === 'method') {
       box.append(methodBlock(block));
     } else if (block.type === 'summary') {
@@ -284,7 +308,7 @@ function renderTheory(lesson) {
     } else if (block.type === 'card') {
       box.append(grammarCard(block));
     } else {
-      box.append(el('p', {}, block.content));
+      box.append(el('p', {}, mt(block.content)));
     }
   }
 }
@@ -294,16 +318,16 @@ function renderExamples(lesson) {
   box.replaceChildren();
   lesson.examples.forEach((ex, i) => {
     const wrap = el('div', { class: 'example' });
-    wrap.append(el('p', { class: 'example-label' }, `Ví dụ ${i + 1}`), el('p', { class: 'example-problem' }, ex.problem));
+    wrap.append(el('p', { class: 'example-label' }, `Ví dụ ${i + 1}`), el('p', { class: 'example-problem' }, mt(ex.problem)));
     if (ex.figureSvg) {
       wrap.append(figureNode(ex.figureSvg, `Hình minh họa ví dụ ${i + 1}`));
     }
     const steps = el('ol');
-    ex.steps.forEach((s) => steps.append(el('li', {}, s)));
+    ex.steps.forEach((s) => steps.append(el('li', {}, mt(s))));
     wrap.append(steps);
     // Ví dụ chứng minh hoặc lập luận không có đáp số riêng: các bước đã kết thúc bằng kết luận.
     if (ex.answer !== undefined) {
-      wrap.append(el('p', { class: 'example-answer' }, 'Đáp số: ', el('b', {}, viNumber(ex.answer))));
+      wrap.append(el('p', { class: 'example-answer' }, 'Đáp số: ', el('b', {}, mt(viNumber(ex.answer)))));
     }
     box.append(wrap);
   });
@@ -334,7 +358,7 @@ function renderQuiz(lesson, attempt) {
       }
     }
     const q = el('div', { class: 'question', 'data-id': item.id });
-    q.append(el('div', { class: 'stem' }, `${idx + 1}. ${item.stem}`));
+    q.append(el('div', { class: 'stem' }, mt(`${idx + 1}. ${item.stem}`)));
     if (item.figureSvg) q.append(figureNode(item.figureSvg, `Hình minh họa câu ${idx + 1}`));
 
     // Chọn đáp án chỉ ghi nhận lựa chọn. Bấm "Kiểm tra" dưới câu để biết đúng sai ngay;
@@ -342,13 +366,13 @@ function renderQuiz(lesson, attempt) {
     if (item.type === 'mcq') {
       attempt.order[item.id].forEach((origIndex) => {
         const choice = item.choices[origIndex];
-        const label = el('label', { class: 'choice' });
+        const label = el('label', { class: 'choice', 'data-value': choice });
         const input = el('input', { type: 'radio', name: item.id });
         input.addEventListener('change', () => {
           const st = attempt.checked && attempt.checked[item.id];
           if (st) st.retry = choice; else attempt.answers[item.id] = choice;
         });
-        label.append(input, el('span', {}, choice));
+        label.append(input, el('span', {}, mt(choice)));
         q.append(label);
       });
     } else {
@@ -407,7 +431,7 @@ function showResult(item, feedback, value) {
 
   if (isEmpty(value)) {
     feedback.className = 'feedback bad';
-    feedback.textContent = `Chưa trả lời, tính là sai. Đáp án đúng: ${correctText(item)}. Lời giải: ${explain}`;
+    setMath(feedback, `Chưa trả lời, tính là sai. Đáp án đúng: ${correctText(item)}. Lời giải: ${explain}`);
     return;
   }
   if (item.type === 'fill') {
@@ -415,20 +439,20 @@ function showResult(item, feedback, value) {
       R.parse(value);
     } catch {
       feedback.className = 'feedback bad';
-      feedback.textContent = `Chưa đúng định dạng (nhập số như 3/4 hoặc 0,75). Đáp án đúng: ${correctText(item)}. Lời giải: ${explain}`;
+      setMath(feedback, `Chưa đúng định dạng (nhập số như 3/4 hoặc 0,75). Đáp án đúng: ${correctText(item)}. Lời giải: ${explain}`);
       return;
     }
   }
   if (isCorrect(item, value)) {
     feedback.className = 'feedback ok';
-    feedback.textContent = 'Đúng. ' + explain;
+    setMath(feedback, 'Đúng. ' + explain);
     return;
   }
   feedback.className = 'feedback bad';
   const idx = item.type === 'mcq' ? item.choices.indexOf(value) : -1;
   const note = idx >= 0 ? item.wrong_explain[String(idx)] : null;
-  feedback.textContent = (note ? note + ' ' : '') +
-    `Đáp án đúng: ${correctText(item)}. Lời giải: ${explain}`;
+  setMath(feedback, (note ? note + ' ' : '') +
+    `Đáp án đúng: ${correctText(item)}. Lời giải: ${explain}`);
 }
 
 // Khóa một câu và tô phương án đúng (cùng phương án đã chọn sai nếu có).
@@ -438,7 +462,7 @@ function lockQuestion(item, q) {
   if (btn) btn.hidden = true;
   if (item.type === 'mcq') {
     q.querySelectorAll('.choice').forEach((label) => {
-      const text = label.querySelector('span').textContent;
+      const text = label.dataset.value !== undefined ? label.dataset.value : label.querySelector('span').textContent;
       if (text === item.choices[item.answer]) label.classList.add('is-right');
       else if (label.querySelector('input').checked) label.classList.add('is-wrong');
     });
@@ -474,7 +498,7 @@ function checkOne(item, q, attempt) {
     const idx = item.type === 'mcq' ? item.choices.indexOf(value) : -1;
     const note = idx >= 0 && item.wrong_explain ? item.wrong_explain[String(idx)] : null;
     fb.className = 'feedback bad';
-    fb.textContent = (note ? note + ' ' : 'Chưa đúng. ') + 'Em thử lại một lần nữa nhé.';
+    setMath(fb, (note ? note + ' ' : 'Chưa đúng. ') + 'Em thử lại một lần nữa nhé.');
     if (item.type === 'mcq') {
       q.querySelectorAll('.choice').forEach((label) => {
         const inp = label.querySelector('input');
@@ -489,7 +513,7 @@ function checkOne(item, q, attempt) {
   lockQuestion(item, q);
   if (step === 'right') {
     fb.className = 'feedback ok';
-    fb.textContent = (st ? 'Đúng rồi, lần này em sửa đúng. Câu này vẫn tính theo lần chọn đầu nên sẽ có trong Sổ câu sai để ôn lại. ' : 'Đúng rồi! ') + item.explain;
+    setMath(fb, (st ? 'Đúng rồi, lần này em sửa đúng. Câu này vẫn tính theo lần chọn đầu nên sẽ có trong Sổ câu sai để ôn lại. ' : 'Đúng rồi! ') + item.explain);
   } else {
     showResult(item, fb, value);
   }
@@ -639,7 +663,7 @@ function updateScore(lesson, attempt) {
   if (wrong.length > 0) {
     const list = el('ul', { class: 'wrong-list' });
     for (const w of wrong) {
-      list.append(el('li', {}, `Câu ${w.no}: Đáp án đúng là ${w.answer}`));
+      list.append(el('li', {}, mt(`Câu ${w.no}: Đáp án đúng là ${w.answer}`)));
     }
     box.append(list);
   }
@@ -846,13 +870,13 @@ function renderEssays(lesson, mode) {
   box.replaceChildren();
   lesson.questions.forEach((q, idx) => {
     const card = el('div', { class: 'question essay', 'data-id': q.id });
-    card.append(el('div', { class: 'stem' }, `${idx + 1}. ${q.stem}`));
+    card.append(el('div', { class: 'stem' }, mt(`${idx + 1}. ${q.stem}`)));
     if (q.figureSvg) card.append(figureNode(q.figureSvg, `Hình minh họa câu ${idx + 1}`));
     if (mode === 'solutions') {
       const steps = el('ol');
-      q.steps.forEach((s) => steps.append(el('li', {}, s)));
+      q.steps.forEach((s) => steps.append(el('li', {}, mt(s))));
       card.append(steps);
-      card.append(el('p', { class: 'answer' }, `Đáp số: ${q.answer}`));
+      card.append(el('p', { class: 'answer' }, mt(`Đáp số: ${q.answer}`)));
     }
     box.append(card);
   });
@@ -900,6 +924,7 @@ async function openLesson(relPath, mode = 'practice', back = null) {
   lessonBack = typeof back === 'function' ? back : null;
   try {
     const lesson = await window.vungBai.loadLesson(relPath);
+    mathOn = MATH_SUBJECTS.has(lesson.subject);
     document.getElementById('breadcrumb').textContent =
       `Lớp ${lesson.grade} › ${{ anh: 'Tiếng Anh', toan: 'Toán', ly: 'Vật lí', hoa: 'Hoá học', sinh: 'Sinh học', gdktpl: 'Giáo dục KT&PL', 'lich-su': 'Lịch sử', 'dia-li': 'Địa lí' }[lesson.subject] || lesson.subject} › ${lesson.chapter}`;
 
