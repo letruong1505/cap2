@@ -337,14 +337,16 @@ function renderQuiz(lesson, attempt) {
     q.append(el('div', { class: 'stem' }, `${idx + 1}. ${item.stem}`));
     if (item.figureSvg) q.append(figureNode(item.figureSvg, `Hình minh họa câu ${idx + 1}`));
 
-    // Chỉ ghi nhận lựa chọn, không hiện đúng sai khi chọn.
+    // Chọn đáp án chỉ ghi nhận lựa chọn. Bấm "Kiểm tra" dưới câu để biết đúng sai ngay;
+    // sau lần kiểm tra đầu, lựa chọn mới là lần thử lại, không đổi đáp án được chấm điểm.
     if (item.type === 'mcq') {
       attempt.order[item.id].forEach((origIndex) => {
         const choice = item.choices[origIndex];
         const label = el('label', { class: 'choice' });
         const input = el('input', { type: 'radio', name: item.id });
         input.addEventListener('change', () => {
-          attempt.answers[item.id] = choice;
+          const st = attempt.checked && attempt.checked[item.id];
+          if (st) st.retry = choice; else attempt.answers[item.id] = choice;
         });
         label.append(input, el('span', {}, choice));
         q.append(label);
@@ -357,12 +359,17 @@ function renderQuiz(lesson, attempt) {
         autocomplete: 'off',
       });
       input.addEventListener('input', () => {
-        attempt.answers[item.id] = input.value.trim() || null;
+        const v = input.value.trim() || null;
+        const st = attempt.checked && attempt.checked[item.id];
+        if (st) st.retry = v; else attempt.answers[item.id] = v;
       });
       q.append(input);
     }
 
-    q.append(el('div', { class: 'feedback', hidden: 'hidden' }));
+    const check = el('button', { type: 'button', class: 'q-check' }, 'Kiểm tra');
+    check.addEventListener('click', () => checkOne(item, q, attempt));
+    q.append(el('div', { class: 'q-actions' }, check));
+    q.append(el('div', { class: 'feedback', hidden: 'hidden', 'aria-live': 'polite' }));
     target.append(q);
   });
 }
@@ -424,6 +431,70 @@ function showResult(item, feedback, value) {
     `Đáp án đúng: ${correctText(item)}. Lời giải: ${explain}`;
 }
 
+// Khóa một câu và tô phương án đúng (cùng phương án đã chọn sai nếu có).
+function lockQuestion(item, q) {
+  q.querySelectorAll('input').forEach((i) => { i.disabled = true; });
+  const btn = q.querySelector('.q-check');
+  if (btn) btn.hidden = true;
+  if (item.type === 'mcq') {
+    q.querySelectorAll('.choice').forEach((label) => {
+      const text = label.querySelector('span').textContent;
+      if (text === item.choices[item.answer]) label.classList.add('is-right');
+      else if (label.querySelector('input').checked) label.classList.add('is-wrong');
+    });
+  }
+}
+
+// Nút "Kiểm tra" dưới một câu: đúng thì hiện lời giải; sai lần đầu thì hiện giải thích của phương án đó
+// và cho thử lại một lần; sai lần thử lại thì hiện đáp án đúng. Điểm câu vẫn tính theo lần chọn đầu.
+function checkOne(item, q, attempt) {
+  if (attempt.submitted) return;
+  if (!attempt.checked) attempt.checked = {};
+  const st = attempt.checked[item.id];
+  if (st && st.done) return;
+  const value = st ? st.retry : attempt.answers[item.id];
+  const fb = q.querySelector('.feedback');
+  const hint = (text) => { fb.hidden = false; fb.className = 'feedback hint'; fb.textContent = text; };
+  if (isEmpty(value) || (st && value === st.first)) {
+    hint(st ? (item.type === 'mcq' ? 'Em chọn một phương án khác rồi bấm Kiểm tra lại nhé.' : 'Em nhập đáp án khác rồi bấm Kiểm tra lại nhé.')
+      : (item.type === 'mcq' ? 'Em chọn một phương án rồi bấm Kiểm tra nhé.' : 'Em nhập đáp án rồi bấm Kiểm tra nhé.'));
+    return;
+  }
+  if (item.type === 'fill') {
+    try { R.parse(value); } catch {
+      hint('Chưa đúng định dạng. Em nhập số như 3/4 hoặc 0,75 rồi bấm Kiểm tra.');
+      return;
+    }
+  }
+  const ok = isCorrect(item, value);
+  const step = window.VungLessonResult ? window.VungLessonResult.checkStep(st ? 1 : 0, ok) : (ok ? 'right' : (st ? 'reveal' : 'retry'));
+  fb.hidden = false;
+  if (step === 'retry') {
+    attempt.checked[item.id] = { first: value, retry: null };
+    const idx = item.type === 'mcq' ? item.choices.indexOf(value) : -1;
+    const note = idx >= 0 && item.wrong_explain ? item.wrong_explain[String(idx)] : null;
+    fb.className = 'feedback bad';
+    fb.textContent = (note ? note + ' ' : 'Chưa đúng. ') + 'Em thử lại một lần nữa nhé.';
+    if (item.type === 'mcq') {
+      q.querySelectorAll('.choice').forEach((label) => {
+        const inp = label.querySelector('input');
+        if (inp.checked) { label.classList.add('is-wrong'); inp.disabled = true; }
+      });
+    }
+    const btn = q.querySelector('.q-check');
+    if (btn) btn.textContent = 'Kiểm tra lại';
+    return;
+  }
+  if (st) { st.done = true; st.fixed = ok; } else attempt.checked[item.id] = { first: value, done: true };
+  lockQuestion(item, q);
+  if (step === 'right') {
+    fb.className = 'feedback ok';
+    fb.textContent = (st ? 'Đúng rồi, lần này em sửa đúng. Câu này vẫn tính theo lần chọn đầu nên sẽ có trong Sổ câu sai để ôn lại. ' : 'Đúng rồi! ') + item.explain;
+  } else {
+    showResult(item, fb, value);
+  }
+}
+
 // Chấm toàn bài: hiện kết quả từng câu, khóa mọi ô nhập, cập nhật điểm.
 function submitAll(lesson, attempt) {
   if (attempt.submitted) return;
@@ -432,16 +503,11 @@ function submitAll(lesson, attempt) {
   lesson.items.forEach((item) => {
     const q = document.querySelector(`.question[data-id="${item.id}"]`);
     if (!q) return;
-    showResult(item, q.querySelector('.feedback'), attempt.answers[item.id]);
-    q.querySelectorAll('input').forEach((i) => { i.disabled = true; });
-    // Tô phương án đúng và phương án đã chọn sai.
-    if (item.type === 'mcq') {
-      q.querySelectorAll('.choice').forEach((label) => {
-        const text = label.querySelector('span').textContent;
-        if (text === item.choices[item.answer]) label.classList.add('is-right');
-        else if (label.querySelector('input').checked) label.classList.add('is-wrong');
-      });
-    }
+    // Câu đã kiểm tra xong giữ nguyên phần giải thích đang hiện.
+    const st = attempt.checked && attempt.checked[item.id];
+    if (!(st && st.done)) showResult(item, q.querySelector('.feedback'), attempt.answers[item.id]);
+    // Khóa ô nhập, tô phương án đúng và phương án đã chọn sai.
+    lockQuestion(item, q);
   });
   document.getElementById('btn-submit').disabled = true;
   updateScore(lesson, attempt);
@@ -478,6 +544,9 @@ function showLessonResult(lesson, attempt) {
   const facts = el('p', { class: 'lr-facts' }, el('b', {}, `${correct}/${total}`), ' câu đúng');
   if (P) facts.append(` · Điểm ${viNumber(P.score10(correct, total))}/10 · `, el('b', { class: 'lr-pts' }, `+${P.points(correct, total)} điểm thưởng`));
   box.replaceChildren(head, facts, el('p', { class: 'lr-text' }, msg.text));
+  // Câu sai lần đầu nhưng em đã sửa đúng khi bấm Kiểm tra lại.
+  const fixed = Object.values(attempt.checked || {}).filter((c) => c && c.fixed).length;
+  if (fixed) box.append(el('p', { class: 'lr-text lr-fixed' }, `Em đã tự sửa đúng ${fixed} câu sau khi kiểm tra. Điểm vẫn tính theo lần chọn đầu, làm lại các câu này để nhớ lâu nhé.`));
 
   // Tiến độ mục tiêu hôm nay (tính trên mọi lớp, giống khung Mục tiêu học tập ở màn hình chính).
   if (P && data) {
@@ -794,8 +863,8 @@ function renderEssays(lesson, mode) {
 function startPractice(lesson, relPath, onlyIds) {
   const run = onlyIds ? Object.assign({}, lesson, { items: lesson.items.filter((it) => onlyIds.includes(it.id)) }) : lesson;
   document.getElementById('lesson-meta').textContent = onlyIds
-    ? `Làm lại ${run.items.length} câu sai. Làm xong bấm "Kiểm tra toàn bài" để xem kết quả.`
-    : `Sách ${lesson.bookSeries}. ${lesson.items.length} câu luyện tập, làm xong bấm "Kiểm tra toàn bài" để xem kết quả.`;
+    ? `Làm lại ${run.items.length} câu sai. Bấm "Kiểm tra" dưới mỗi câu để biết đúng sai ngay, làm xong bấm "Kiểm tra toàn bài" để xem kết quả.`
+    : `Sách ${lesson.bookSeries}. ${lesson.items.length} câu luyện tập. Bấm "Kiểm tra" dưới mỗi câu để biết đúng sai ngay, làm xong bấm "Kiểm tra toàn bài" để xem kết quả.`;
   setSections('practice');
   const attempt = newAttempt(run);
   attempt.meta = { subject: lesson.subject, grade: lesson.grade, lessonId: relPath, lesson: lesson.lesson, chapter: lesson.chapter };

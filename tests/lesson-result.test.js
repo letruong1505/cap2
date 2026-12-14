@@ -44,3 +44,11 @@ test('bài tiếp theo trong mục lục, bỏ qua bài chưa có nội dung', (
   assert.equal(LR.nextLesson(m, 'toan8', 'toan8/khong-co.json'), null);
   assert.equal(LR.nextLesson(null, 'toan8', 'x'), null);
 });
+
+test('nút Kiểm tra từng câu: đúng, thử lại một lần, rồi hiện đáp án', () => {
+  assert.equal(LR.checkStep(0, true), 'right');
+  assert.equal(LR.checkStep(0, false), 'retry');
+  assert.equal(LR.checkStep(1, true), 'right');
+  assert.equal(LR.checkStep(1, false), 'reveal');
+  assert.equal(LR.checkStep(undefined, false), 'retry');
+});
