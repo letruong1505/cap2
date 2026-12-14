@@ -1,9 +1,10 @@
 ## Bản mới
-- Màn hình chính có thẻ "Hôm nay học gì": nút học tiếp bài đang dở (hoặc làm lại bài chưa đạt), ôn câu đến hạn trong Sổ câu sai, tiến độ hôm nay; lời chào gọi tên con
-- Máy đã mua khóa: màn hình đầu chỉ còn phần học, giá tiền, bản quyền và bán hàng gom vào mục "Khóa học, bản quyền và dành cho bố mẹ" (thu gọn); máy dùng thử vẫn thấy giá và nút Mua như cũ
+- Bài luyện tập: nút "Kiểm tra" dưới mỗi câu để biết đúng sai ngay; chọn sai thì hiện giải thích phương án đó và cho thử lại một lần, điểm vẫn tính theo lần chọn đầu
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Màn hình chính có thẻ "Hôm nay học gì": nút học tiếp bài đang dở (hoặc làm lại bài chưa đạt), ôn câu đến hạn trong Sổ câu sai, tiến độ hôm nay; lời chào gọi tên con
+- Máy đã mua khóa: màn hình đầu chỉ còn phần học, giá tiền, bản quyền và bán hàng gom vào mục "Khóa học, bản quyền và dành cho bố mẹ" (thu gọn); máy dùng thử vẫn thấy giá và nút Mua như cũ
 - Danh mục bài: bài đã đạt có dấu ✓ và điểm, bài chưa đạt hiện điểm màu cam, bài nên học tiếp được đánh dấu; đầu danh mục có thanh số bài đã đạt
 - Kết quả cuối bài: hiện sao, điểm thưởng, tiến độ hôm nay và nút Làm lại câu sai, Bài tiếp theo
 - Android: bản này yêu cầu cài apk mới

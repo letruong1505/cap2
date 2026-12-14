@@ -208,6 +208,12 @@ h2 { font-size: 20px; font-weight: 700; margin: 32px 0 12px; color: var(--ink); 
 .feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 15px; max-width: 72ch; }
 .feedback.ok { background: #e6f5ec; color: #16603a; }
 .feedback.bad { background: #fdeeee; color: #8a1f1f; }
+.feedback.hint { background: #fff6dc; color: #6b4e00; }
+.q-actions { margin-top: 10px; }
+.q-check { font: inherit; font-size: 15px; font-weight: 600; padding: 7px 16px; border-radius: 10px; border: 1.5px solid var(--sky); background: #fff; color: var(--ink); cursor: pointer; }
+.q-check:hover { background: #eaf2fb; }
+.q-check:focus-visible { outline: 3px solid #bcd6f2; outline-offset: 2px; }
+.lr-fixed { color: #16603a; }
 
 .actions { margin-top: 24px; }
 button.primary {

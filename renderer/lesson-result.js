@@ -42,5 +42,13 @@
     return { file: n.file, title: n.title, mode: n.mode || 'practice', locked: !!n.locked, relPath: subject + '/' + n.file };
   }
 
-  return { stars, message, nextLesson };
+  /* Nút "Kiểm tra" dưới một câu: tries là số lần đã kiểm tra câu này trước đó.
+     Đúng: 'right'. Sai lần đầu: 'retry' (cho thử lại một lần). Sai lần thử lại: 'reveal' (hiện đáp án và lời giải).
+     Điểm của câu luôn tính theo lần chọn đầu tiên. */
+  function checkStep(tries, correct) {
+    if (correct) return 'right';
+    return (Number(tries) || 0) >= 1 ? 'reveal' : 'retry';
+  }
+
+  return { stars, message, nextLesson, checkStep };
 });
