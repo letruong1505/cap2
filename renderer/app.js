@@ -1092,6 +1092,20 @@ function renderLicense(license) {
     el('div', { class: 'license-fold-body' }, ...children));
   if (infoWasOpen) infoDet.open = true;
   info.replaceChildren(infoDet);
+  setOwned(license.status === 'ok' && !license.trial);
+}
+
+// Máy đã mua (khóa thật, không phải dùng thử): màn hình đầu chỉ còn phần học, ẩn giá và thu gọn phần khóa học, bản quyền, bố mẹ.
+// Máy dùng thử hoặc chưa kích hoạt: vẫn thấy giá và nút Mua như cũ.
+function setOwned(owned) {
+  const launch = document.getElementById('launch');
+  const zone = document.getElementById('parent-zone');
+  if (!launch) return;
+  const was = launch.classList.contains('owned');
+  launch.classList.toggle('owned', owned);
+  if (!zone) return;
+  if (!owned) zone.open = true;
+  else if (!was) zone.open = false;
 }
 
 // Mã gia đình: phụ huynh mua trên app Phụ huynh, máy của con nhập mã một lần rồi tự nhận khóa mỗi khi có mạng.
@@ -1416,8 +1430,88 @@ function ttSyncNotifications() { if (window.VungTimetable) window.VungTimetable.
 
 function showLaunch() {
   ttBanner('tt-banner-launch', GRADES.map((g) => g.grade));
+  try { renderToday(); } catch (e) { /* thẻ Hôm nay là phụ, không chặn màn hình chính */ }
   document.getElementById('breadcrumb').textContent = '';
   showOnly('launch');
+}
+
+/* Thẻ "Hôm nay học gì": chào theo tên con, nút học tiếp bài đang dở, ôn Sổ câu sai, vào lại lớp đang học. */
+const LAST_GRADE_KEY = 'vungbai.lastGrade';
+function renderToday() {
+  const box = document.getElementById('today-card');
+  const T = window.VungToday; const P = window.VungProgress;
+  if (!box || !T) return;
+  const ls = window.localStorage;
+  const name = T.loadName(ls);
+  const hello = document.querySelector('#launch .hello');
+  if (hello) hello.textContent = T.hello(name);
+  let data = null;
+  try { data = P ? P.load(ls) : null; } catch (e) { data = null; }
+  const pr = data ? P.progress(data, Date.now()) : null;
+
+  const head = el('div', { class: 'today-head' });
+  const titleRow = el('div', { class: 'today-title-row' }, el('h2', {}, 'Hôm nay học gì?'));
+  const nameBtn = el('button', { type: 'button', class: 'today-name-btn' }, name ? 'Đổi tên của con' : 'Thêm tên của con');
+  nameBtn.addEventListener('click', () => editName());
+  titleRow.append(nameBtn);
+  head.append(titleRow, el('p', { class: 'today-text' }, T.todayLine(pr ? { done: pr.todayDone, goal: pr.todayGoal } : null)));
+  if (pr && pr.todayGoal) {
+    const pct = Math.min(100, Math.round((100 * pr.todayDone) / pr.todayGoal));
+    const fill = el('span'); fill.style.width = pct + '%';
+    head.append(el('div', { class: 'today-bar', role: 'progressbar', 'aria-label': 'Số câu hôm nay', 'aria-valuemin': '0', 'aria-valuemax': String(pr.todayGoal), 'aria-valuenow': String(pr.todayDone) }, fill));
+  }
+
+  const acts = el('div', { class: 'today-actions' });
+  const tgt = data ? T.continueTarget(data.attempts, manifestCache, (s) => P.passFor(data.goals, s)) : null;
+  if (tgt && manifestCache[tgt.subject]) {
+    const { no, name: lname } = splitLessonTitle(tgt.title);
+    const subjLabel = `${SUBJECT_LABELS[tgt.subject] || ''} ${tgt.grade || ''}`.trim();
+    const b = el('button', { type: 'button', class: 'today-go primary' },
+      el('span', { class: 'today-go-kicker' }, tgt.kind === 'redo' ? `Làm lại cho đạt · ${subjLabel}` : `Học tiếp · ${subjLabel}`),
+      el('span', { class: 'today-go-title' }, no ? `${no}. ${lname}` : lname));
+    b.addEventListener('click', () => {
+      currentGrade = tgt.grade || currentGrade;
+      const back = () => renderHome(manifestCache[tgt.subject], tgt.subject);
+      openLesson(tgt.relPath, tgt.mode, back);
+    });
+    acts.append(b);
+  } else {
+    let last = 0;
+    try { last = Number(ls.getItem(LAST_GRADE_KEY)) || 0; } catch (e) { last = 0; }
+    if (last && GRADE_SUBJECTS[last]) {
+      const b = el('button', { type: 'button', class: 'today-go primary' },
+        el('span', { class: 'today-go-kicker' }, 'Vào học'), el('span', { class: 'today-go-title' }, `Lớp ${last}`));
+      b.addEventListener('click', () => showSubjects(last));
+      acts.append(b);
+    }
+  }
+  let due = 0;
+  try { due = window.VungProgressUI ? window.VungProgressUI.dueCount(0) : 0; } catch (e) { due = 0; }
+  if (due > 0) {
+    const b = el('button', { type: 'button', class: 'today-go' },
+      el('span', { class: 'today-go-kicker' }, 'Sổ câu sai'), el('span', { class: 'today-go-title' }, `Ôn ${due} câu đến hạn`));
+    b.addEventListener('click', () => { const r = document.getElementById('open-review'); if (r) r.click(); });
+    acts.append(b);
+  }
+  box.replaceChildren(head);
+  if (acts.childElementCount) box.append(acts);
+  box.hidden = false;
+}
+function editName() {
+  const T = window.VungToday; const box = document.getElementById('today-card');
+  if (!T || !box) return;
+  const ls = window.localStorage;
+  const form = el('form', { class: 'today-name-form' });
+  const input = el('input', { type: 'text', maxlength: '24', placeholder: 'Ví dụ: An', 'aria-label': 'Tên của con', autocomplete: 'off' });
+  input.value = T.loadName(ls);
+  const save = el('button', { type: 'submit', class: 'primary' }, 'Lưu');
+  const cancel = el('button', { type: 'button' }, 'Hủy');
+  form.append(el('label', {}, 'Tên của con: ', input), save, cancel);
+  form.addEventListener('submit', (e) => { e.preventDefault(); T.saveName(ls, input.value); renderToday(); });
+  cancel.addEventListener('click', () => renderToday());
+  const head = box.querySelector('.today-head');
+  if (head) head.append(form); else box.append(form);
+  input.focus();
 }
 
 // Chọn môn sau khi đã chọn lớp.
@@ -1425,6 +1519,7 @@ let currentGrade = 7;
 function showSubjects(grade) {
   currentGrade = grade || currentGrade;
   grade = currentGrade;
+  try { window.localStorage.setItem(LAST_GRADE_KEY, String(grade)); } catch (e) { /* bỏ qua */ }
   const title = document.querySelector('#subjects h1');
   if (title) title.textContent = 'Chọn môn học';
   document.getElementById('subjects-kicker').textContent = `Lớp ${grade}`;

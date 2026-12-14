@@ -725,9 +725,9 @@ button.ghost:hover { background: var(--paper); }
 .buy-status { margin: 12px 0 4px; font-size: 14.5px; font-weight: 600; color: var(--ink); }
 .buy-ok { font-size: 17px; font-weight: 700; color: #1d6a37; }
 
-.launch-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
-.launch-tools button { padding: 10px 16px; border-radius: 10px; border: 1px solid #b8c7d1; background: #f4f9fc; cursor: pointer; font-size: 15px; }
-.launch-tools button:hover { background: #e3f0f7; }
+.launch-tools, .parent-zone-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.launch-tools button, .parent-zone-tools button { padding: 10px 16px; border-radius: 10px; border: 1px solid #b8c7d1; background: #f4f9fc; cursor: pointer; font-size: 15px; }
+.launch-tools button:hover, .parent-zone-tools button:hover { background: #e3f0f7; }
 .report-list { line-height: 1.8; margin: 12px 0 18px 20px; }
 #report-body input[type="text"] { display: block; margin: 10px 0; padding: 8px; width: 280px; max-width: 100%; }
 .goal-box { margin: 16px 0; padding: 14px 16px; border: 1px solid #cfe0ea; border-radius: 12px; background: #f7fbfd; }
@@ -1480,3 +1480,34 @@ button.tt-chip { cursor: pointer; }
 .tt-day.ok { background: #e3f4ea; color: #1f6b3d; }
 .tt-day.missed { background: #fde3dc; color: #a12d0a; }
 .tt-day.pending { background: #fff4d6; color: #8a5a00; }
+
+/* Thẻ "Hôm nay học gì" ở đầu màn hình chính. */
+.today-card { margin: 0 0 18px; padding: 18px 20px; border: 2px solid #cfe0f2; border-radius: 16px; background: linear-gradient(135deg, #f3f8fe 0%, #fdfbf2 100%); }
+.today-card[hidden] { display: none; }
+.today-title-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.today-title-row h2 { margin: 0; font-size: 22px; color: var(--ink); }
+.today-name-btn { background: none; border: 0; padding: 2px 4px; color: var(--sky); font-size: 14px; cursor: pointer; text-decoration: underline; }
+.today-text { margin: 6px 0 10px; font-size: 16px; color: var(--ink); }
+.today-bar { height: 10px; border-radius: 999px; background: #dde8f3; overflow: hidden; max-width: 520px; }
+.today-bar span { display: block; height: 100%; background: #2f9e57; border-radius: 999px; transition: width .3s; }
+.today-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.today-go { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 200px; max-width: 100%; padding: 11px 18px; border-radius: 12px; border: 1px solid var(--rule); background: #fff; color: var(--ink); text-align: left; cursor: pointer; }
+.today-go:hover { border-color: var(--sky); }
+.today-go.primary { border-color: var(--ink); }
+.today-go-kicker { font-size: 13px; font-weight: 600; opacity: .85; }
+.today-go-title { font-size: 16px; font-weight: 700; }
+.today-name-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.today-name-form input { padding: 7px 10px; font-size: 15px; border: 1px solid var(--rule); border-radius: 8px; }
+.today-name-form button { padding: 7px 14px; font-size: 15px; border-radius: 8px; cursor: pointer; }
+.today-go:focus-visible, .today-name-btn:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
+/* Máy đã mua: ẩn giá, thu gọn phần khóa học, bản quyền và bố mẹ. Máy dùng thử hoặc chưa kích hoạt: hiện như cũ. */
+#launch.owned .grade-price, #launch.owned .age-card-price, #launch.owned .pricing-terms { display: none; }
+.parent-zone { margin: 8px 0 0; }
+.parent-zone > summary { list-style: none; cursor: pointer; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); font-size: 15px; font-weight: 700; color: var(--mute); }
+.parent-zone > summary::-webkit-details-marker { display: none; }
+.parent-zone > summary::before { content: '▸ '; }
+.parent-zone[open] > summary { margin-bottom: 4px; }
+.parent-zone[open] > summary::before { content: '▾ '; }
+.parent-zone > summary:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+#launch:not(.owned) .parent-zone > summary { display: none; }

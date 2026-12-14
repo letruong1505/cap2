@@ -1,9 +1,12 @@
 ## Bản mới
-- Danh mục bài: bài đã đạt có dấu ✓ và điểm, bài chưa đạt hiện điểm màu cam, bài nên học tiếp được đánh dấu; đầu danh mục có thanh số bài đã đạt
-- Kết quả cuối bài: hiện sao, điểm thưởng, tiến độ hôm nay và nút Làm lại câu sai, Bài tiếp theo
+- Màn hình chính có thẻ "Hôm nay học gì": nút học tiếp bài đang dở (hoặc làm lại bài chưa đạt), ôn câu đến hạn trong Sổ câu sai, tiến độ hôm nay; lời chào gọi tên con
+- Máy đã mua khóa: màn hình đầu chỉ còn phần học, giá tiền, bản quyền và bán hàng gom vào mục "Khóa học, bản quyền và dành cho bố mẹ" (thu gọn); máy dùng thử vẫn thấy giá và nút Mua như cũ
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Danh mục bài: bài đã đạt có dấu ✓ và điểm, bài chưa đạt hiện điểm màu cam, bài nên học tiếp được đánh dấu; đầu danh mục có thanh số bài đã đạt
+- Kết quả cuối bài: hiện sao, điểm thưởng, tiến độ hôm nay và nút Làm lại câu sai, Bài tiếp theo
+- Android: bản này yêu cầu cài apk mới
 - Thời khóa biểu: tối trước ngày học phải làm bài đủ các môn của ngày hôm sau mới được tính là đáp ứng; app nhắc môn còn thiếu và hiện kết quả 7 buổi tối gần nhất
 - Android: bản này yêu cầu cài apk mới
 - Biểu tượng riêng cho từng khóa Kỹ năng: Gia sư AI hình chip AI, Tư duy Scratch hình khối lệnh, Python hình mã lệnh, các khóa AI đi làm hình riêng
