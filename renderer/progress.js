@@ -241,7 +241,7 @@
   }
   function cleanFeats(v) {
     v = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-    return { chapters: cleanSet(v.chapters, 500), perfect: cleanSet(v.perfect, 3000), clears: cleanSet(v.clears, 400), race: clampInt(v.race, 0, 999, 0) };
+    return { chapters: cleanSet(v.chapters, 500), perfect: cleanSet(v.perfect, 3000), clears: cleanSet(v.clears, 400), masters: cleanSet(v.masters, 500), race: clampInt(v.race, 0, 999, 0) };
   }
   function noteFeat(data, kind, key) {
     const f = data.feats || (data.feats = cleanFeats({}));
@@ -349,17 +349,22 @@
     if (rounds) Object.assign(data.attempts[data.attempts.length - 1], rounds);
     if (data.attempts.length > MAX_ATTEMPTS) data.attempts.splice(0, data.attempts.length - MAX_ATTEMPTS);
 
-    const key = (it) => meta.lessonId + '#' + it.id;
+    // Câu Ôn tập chương mang bài gốc (srcLessonId, srcId): vào Sổ câu sai đúng bài của nó.
+    // Câu sắp xếp bước chứng minh không ôn lại được trong sổ nên không ghi vào sổ.
+    const key = (it) => (it.srcLessonId || meta.lessonId) + '#' + (it.srcId || it.id);
+    wrong = (wrong || []).filter((it) => it && it.type !== 'order');
+    right = (right || []).filter((it) => it && it.type !== 'order');
     // Đáp án em đã nhập hoặc chọn ở lần làm sai gần nhất (null nếu bỏ trống).
     const given = meta.given || {};
     const givenOf = (it) => (given[it.id] === undefined || given[it.id] === null || given[it.id] === '' ? null : String(given[it.id]));
     (wrong || []).forEach((it) => {
       const k = key(it);
       const found = data.notebook.find((n) => n.key === k);
-      if (found) { found.box = 0; found.due = now + DAY; found.misses = (found.misses || 1) + 1; found.item = slimItem(it); found.given = givenOf(it); }
+      const slim = Object.assign(slimItem(it), it.srcId ? { id: it.srcId } : {});
+      if (found) { found.box = 0; found.due = now + DAY; found.misses = (found.misses || 1) + 1; found.item = slim; found.given = givenOf(it); }
       else data.notebook.push({
-        key: k, subject: meta.subject, grade: meta.grade, lessonId: meta.lessonId, lesson: meta.lesson,
-        chapter: meta.chapter || '', box: 0, due: now + DAY, misses: 1, added: now, item: slimItem(it), given: givenOf(it),
+        key: k, subject: meta.subject, grade: meta.grade, lessonId: it.srcLessonId || meta.lessonId, lesson: it.srcLesson || meta.lesson,
+        chapter: meta.chapter || '', box: 0, due: now + DAY, misses: 1, added: now, item: slim, given: givenOf(it),
       });
     });
     (right || []).forEach((it) => {

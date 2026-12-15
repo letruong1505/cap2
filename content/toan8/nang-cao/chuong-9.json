@@ -10,120 +10,257 @@
   "theory": [
     {
       "type": "text",
-      "content": "Các câu nâng cao của chương, gộp từ các bài đã học. Tên bài hiển thị trong ngoặc ở đầu mỗi câu. Hãy ôn lại lý thuyết và ví dụ của bài đó trước khi làm."
+      "content": "Bài nâng cao chia theo dạng bài và 3 mức khó. Câu có hình vẽ có nút \"Vẽ hình từng bước\"; bài chứng minh làm bằng cách sắp xếp các bước cho đúng thứ tự."
     }
   ],
   "examples": [],
+  "groups": [
+    {
+      "id": "g1",
+      "tier": 1,
+      "title": "Tính độ dài bằng tam giác đồng dạng",
+      "method": "Tìm cặp tam giác đồng dạng có chung một góc (hoặc có một cặp góc bằng nhau), viết tỉ số các cạnh tương ứng rồi thay số. Với đường cao AH của tam giác ABC vuông tại A: ΔHBA ∽ ΔABC nên AB² = BH · BC."
+    },
+    {
+      "id": "g2",
+      "tier": 2,
+      "title": "Chứng minh hệ thức trong tam giác vuông",
+      "method": "Muốn chứng minh tích bằng tích (AB² = BH · BC), đổi thành tỉ số bằng nhau (BH/AB = AB/BC) rồi tìm hai tam giác chứa các cạnh đó và chứng minh chúng đồng dạng."
+    },
+    {
+      "id": "g3",
+      "tier": 2,
+      "title": "Bài toán thực tế: đo chiều cao cây, tòa nhà bằng bóng nắng",
+      "method": "Cùng một lúc, tia nắng song song nên vật và bóng của nó tạo thành các tam giác vuông đồng dạng: chiều cao vật : bóng vật = chiều cao cọc : bóng cọc."
+    },
+    {
+      "id": "g4",
+      "tier": 3,
+      "title": "Chứng minh hai tam giác đồng dạng rồi suy ra góc hoặc tỉ số diện tích",
+      "method": "Sau khi có hai tam giác đồng dạng theo tỉ số k: các góc tương ứng bằng nhau, tỉ số chu vi bằng k và tỉ số diện tích bằng k²."
+    }
+  ],
   "items": [
     {
-      "id": "b33-n01",
+      "id": "n9-g1-1",
       "level": "Nâng cao",
+      "group": "g1",
       "type": "fill",
-      "stem": "[Bài 33] ΔA′B′C′ ∽ ΔABC theo tỉ số 3/2, diện tích ΔABC là 20 cm². Tính diện tích ΔA′B′C′ (cm²).",
+      "stem": "Tam giác ABC vuông tại A, đường cao AH, AB = 6 cm, AC = 8 cm. Tính BH (cm).",
+      "expr": "6*6/10",
+      "answer": "3.6",
+      "explain": "BC² = 6² + 8² = 100 nên BC = 10. ΔHBA ∽ ΔABC (chung góc B, cùng có một góc vuông) nên BH/AB = AB/BC, suy ra BH = AB² : BC = 36 : 10 = 3,6 (cm).",
+      "hints": [
+        "Tính BC bằng định lí Pythagore: BC² = 6² + 8².",
+        "ΔHBA ∽ ΔABC (chung góc B, cùng có một góc vuông) nên BH/AB = AB/BC.",
+        "BH = AB² : BC."
+      ],
+      "figure": "figures/nc8-c9-g1-1.svg",
+      "figureSteps": [
+        "Vẽ tam giác ABC vuông tại A.",
+        "Kẻ đường cao AH vuông góc với BC.",
+        "Ghi các số đo đề bài cho."
+      ]
+    },
+    {
+      "id": "n9-g1-2",
+      "level": "Nâng cao",
+      "group": "g1",
+      "type": "fill",
+      "stem": "Tam giác ABC vuông tại A, đường cao AH, AB = 9 cm, AC = 12 cm. Tính CH (cm).",
+      "expr": "12*12/15",
+      "answer": "9.6",
+      "explain": "BC² = 81 + 144 = 225 nên BC = 15. ΔHAC ∽ ΔABC (chung góc C) nên CH/AC = AC/BC, CH = AC² : BC = 144 : 15 = 9,6 (cm).",
+      "hints": [
+        "BC² = 9² + 12² nên BC = 15.",
+        "ΔHAC ∽ ΔABC (chung góc C, cùng có một góc vuông) nên CH/AC = AC/BC.",
+        "CH = AC² : BC."
+      ],
+      "figure": "figures/nc8-c9-g1-2.svg",
+      "figureSteps": [
+        "Vẽ tam giác ABC vuông tại A.",
+        "Kẻ đường cao AH vuông góc với BC.",
+        "Ghi các số đo đề bài cho."
+      ]
+    },
+    {
+      "id": "n9-g1-3",
+      "level": "Nâng cao",
+      "group": "g1",
+      "type": "fill",
+      "stem": "Tam giác ABC vuông tại A, đường cao AH, BH = 9 cm, CH = 16 cm. Tính AH (cm).",
+      "expr": "9*16/12",
+      "answer": "12",
+      "explain": "ΔHBA ∽ ΔHAC (góc BAH = góc ACH, cùng phụ với góc B) nên HB/HA = HA/HC, tức AH² = BH · CH = 9 · 16 = 144, AH = 12 (cm).",
+      "hints": [
+        "Tìm cặp tam giác vuông có chung đỉnh H: ΔHBA và ΔHAC.",
+        "Góc BAH = góc ACH (cùng phụ với góc B) nên ΔHBA ∽ ΔHAC.",
+        "Suy ra AH² = BH · CH."
+      ],
+      "figure": "figures/nc8-c9-g1-3.svg",
+      "figureSteps": [
+        "Vẽ tam giác ABC vuông tại A.",
+        "Kẻ đường cao AH vuông góc với BC.",
+        "Ghi các số đo đề bài cho."
+      ]
+    },
+    {
+      "id": "n9-g1-4",
+      "level": "Nâng cao",
+      "group": "g1",
+      "type": "fill",
+      "stem": "Tam giác ABC, điểm D thuộc cạnh AB sao cho góc ACD = góc ABC, AD = 4 cm, DB = 5 cm. Tính AC (cm).",
+      "expr": "4*9/6",
+      "answer": "6",
+      "explain": "ΔACD ∽ ΔABC (chung góc A, góc ACD = góc ABC) nên AC/AB = AD/AC, tức AC² = AD · AB = 4 · 9 = 36, AC = 6 (cm).",
+      "hints": [
+        "AB = AD + DB = 9 cm.",
+        "ΔACD và ΔABC có chung góc A và góc ACD = góc ABC.",
+        "Từ AC/AB = AD/AC suy ra AC² = AD · AB."
+      ],
+      "figure": "figures/nc8-c9-g1-4.svg",
+      "figureSteps": [
+        "Vẽ tam giác ABC.",
+        "Lấy D trên AB, nối CD và đánh dấu hai góc bằng nhau.",
+        "Ghi các số đo đề bài cho."
+      ]
+    },
+    {
+      "id": "n9-g1-5",
+      "level": "Nâng cao",
+      "group": "g1",
+      "type": "fill",
+      "stem": "Tam giác ABC có D thuộc AB, E thuộc AC sao cho DE song song với BC. Biết AD = 3 cm, DB = 6 cm, BC = 12 cm. Tính DE (cm).",
+      "expr": "12*3/9",
+      "answer": "4",
+      "explain": "DE song song với BC nên ΔADE ∽ ΔABC, DE/BC = AD/AB = 3/9, DE = 12 · 3 : 9 = 4 (cm).",
+      "hints": [
+        "AB = AD + DB = 9 cm.",
+        "DE song song với BC nên ΔADE ∽ ΔABC, suy ra DE/BC = AD/AB."
+      ],
+      "figure": "figures/nc8-c9-g1-5.svg",
+      "figureSteps": [
+        "Vẽ tam giác ABC.",
+        "Kẻ DE song song với BC.",
+        "Ghi các số đo đề bài cho."
+      ]
+    },
+    {
+      "id": "n9-g2-1",
+      "level": "Nâng cao",
+      "group": "g2",
+      "type": "order",
+      "stem": "Tam giác ABC vuông tại A, đường cao AH. Chứng minh AB² = BH · BC. Sắp xếp các bước chứng minh cho đúng thứ tự:",
+      "lines": [
+        "Góc BHA = góc BAC = 90°",
+        "ΔHBA và ΔABC có chung góc B",
+        "Suy ra ΔHBA ∽ ΔABC (g.g)",
+        "Nên BH/AB = AB/BC, tức AB² = BH · BC"
+      ],
+      "explain": "Trước hết chỉ ra hai cặp góc bằng nhau (góc vuông và góc chung B), từ đó hai tam giác đồng dạng (g.g), rồi mới viết tỉ số cạnh tương ứng và nhân chéo.",
+      "hints": [
+        "Bước cuối luôn là điều phải chứng minh: AB² = BH · BC.",
+        "Muốn kết luận hai tam giác đồng dạng (g.g) thì phải có hai cặp góc bằng nhau trước."
+      ],
+      "figure": "figures/nc8-c9-g2.svg"
+    },
+    {
+      "id": "n9-g2-2",
+      "level": "Nâng cao",
+      "group": "g2",
+      "type": "order",
+      "stem": "Cùng hình trên, chứng minh AH² = BH · CH. Sắp xếp các bước chứng minh cho đúng thứ tự:",
+      "lines": [
+        "Góc AHB = góc CHA = 90°",
+        "Góc BAH = góc ACH (cùng phụ với góc B)",
+        "Suy ra ΔHBA ∽ ΔHAC (g.g)",
+        "Nên HB/HA = HA/HC, tức AH² = BH · CH"
+      ],
+      "explain": "Hai tam giác vuông HBA và HAC có thêm một cặp góc nhọn bằng nhau (cùng phụ với góc B) nên đồng dạng; từ tỉ số cạnh tương ứng suy ra AH² = BH · CH.",
+      "hints": [
+        "Tìm hai tam giác chứa AH, BH, CH: đó là ΔHBA và ΔHAC.",
+        "Cặp góc nhọn bằng nhau: góc BAH và góc ACH cùng phụ với góc B."
+      ],
+      "figure": "figures/nc8-c9-g2.svg"
+    },
+    {
+      "id": "n9-g3-1",
+      "level": "Nâng cao",
+      "group": "g3",
+      "type": "fill",
+      "stem": "Cùng một lúc, một cái thước dài 1,5 m dựng thẳng đứng có bóng dài 1 m, còn cột điện có bóng dài 8 m. Tính chiều cao cột điện (m).",
+      "expr": "1.5*8/1",
+      "answer": "12",
+      "explain": "Tia nắng song song nên hai tam giác vuông (vật, bóng, tia nắng) đồng dạng: chiều cao cột : 8 = 1,5 : 1, nên chiều cao cột = 12 m.",
+      "hints": [
+        "Thước và bóng của nó, cột và bóng của nó tạo thành hai tam giác vuông đồng dạng.",
+        "Chiều cao cột : bóng cột = chiều cao thước : bóng thước."
+      ],
+      "figure": "figures/nc-toan8-b37-n02.svg"
+    },
+    {
+      "id": "n9-g3-2",
+      "level": "Nâng cao",
+      "group": "g3",
+      "type": "fill",
+      "stem": "Cùng một lúc, cọc cao 2 m có bóng dài 1,5 m, còn cái cây có bóng dài 12 m. Tính chiều cao của cây (m).",
+      "expr": "2*12*2/3",
+      "answer": "16",
+      "explain": "Chiều cao cây : 12 = 2 : 1,5 nên chiều cao cây = 12 · 2 : 1,5 = 16 (m).",
+      "hints": [
+        "Lập tỉ lệ: chiều cao cây : bóng cây = chiều cao cọc : bóng cọc.",
+        "Chiều cao cây = 12 · 2 : 1,5."
+      ],
+      "figure": "figures/nc8-c9-g3-2.svg"
+    },
+    {
+      "id": "n9-g4-1",
+      "level": "Nâng cao",
+      "group": "g4",
+      "type": "fill",
+      "stem": "ΔA′B′C′ ∽ ΔABC theo tỉ số 3/2, diện tích ΔABC là 20 cm². Tính diện tích ΔA′B′C′ (cm²).",
       "expr": "20*9/4",
       "answer": "45",
-      "explain": "Diện tích gấp k² = 9/4 lần: 20·9/4 = 45 (cm²).",
-      "figure": "figures/nc-toan8-b33-n01.svg"
+      "explain": "Tỉ số diện tích bằng bình phương tỉ số đồng dạng: (3/2)² = 9/4, nên S = 20 · 9/4 = 45 (cm²).",
+      "hints": [
+        "Tỉ số diện tích của hai tam giác đồng dạng bằng k².",
+        "k = 3/2 nên k² = 9/4."
+      ]
     },
     {
-      "id": "b33-n02",
+      "id": "n9-g4-2",
       "level": "Nâng cao",
+      "group": "g4",
       "type": "fill",
-      "stem": "[Bài 33] Hai tam giác đồng dạng có chu vi 24 cm và 36 cm. Cạnh AB của tam giác nhỏ dài 5 cm. Tính cạnh tương ứng của tam giác lớn (cm).",
-      "expr": "5*36/24",
-      "answer": "7.5",
-      "explain": "Tỉ số đồng dạng = 36/24 = 1,5 nên cạnh tương ứng là 5·1,5 = 7,5 (cm).",
-      "figure": "figures/nc-toan8-b33-n02.svg"
-    },
-    {
-      "id": "b34-n01",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 34] Tam giác ABC vuông tại A có AB = 9 cm, AC = 12 cm; tam giác DEF vuông tại D có DE = 6 cm, DF = 8 cm. Hai tam giác đồng dạng (c.g.c). Tính tỉ số diện tích SABC : SDEF.",
-      "expr": "54/24",
-      "answer": "2.25",
-      "explain": "Diện tích ABC = 9·12/2 = 54, diện tích DEF = 6·8/2 = 24. Tỉ số 54/24 = 2,25 = (3/2)² đúng bằng bình phương tỉ số đồng dạng.",
-      "figure": "figures/nc-toan8-b34-n01.svg"
-    },
-    {
-      "id": "b34-n02",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 34] Tam giác ABC, điểm D thuộc cạnh AB sao cho góc ACD = góc ABC, AD = 4 cm, DB = 5 cm. Tính AC (cm).",
-      "expr": "(4*9)/6",
-      "answer": "6",
-      "explain": "ΔACD ∽ ΔABC (g.g) ⇒ AC/AB = AD/AC ⇒ AC² = AD·AB = 4·9 = 36 ⇒ AC = 6.",
-      "figure": "figures/nc-toan8-b34-n02.svg"
-    },
-    {
-      "id": "b35-n01",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 35] Tam giác ABC vuông tại A có AB = 15 cm, AC = 20 cm. Tính đường cao AH (cm).",
-      "expr": "15*20/25",
-      "answer": "12",
-      "explain": "BC = 25 (Pythagore). Diện tích: AB·AC = BC·AH nên AH = 15·20 : 25 = 12 (cm).",
-      "figure": "figures/nc-toan8-b35-n01.svg"
-    },
-    {
-      "id": "b35-n02",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 35] Hình hộp chữ nhật có ba kích thước 3 cm, 4 cm, 12 cm. Tính độ dài đường chéo của hình hộp (cm).",
-      "expr": "(9+16+144)/13",
-      "answer": "13",
-      "explain": "Đường chéo² = 3² + 4² + 12² = 169 nên đường chéo là 13 cm (áp dụng Pythagore hai lần).",
-      "figure": "figures/nc-toan8-b35-n02.svg"
-    },
-    {
-      "id": "b36-n01",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 36] Tam giác ABC vuông tại A có AB = 6 cm, AC = 8 cm; AH ⊥ BC. Tỉ số diện tích SHBA : SABC bằng bao nhiêu?",
-      "expr": "6*6/100",
+      "stem": "Tam giác ABC vuông tại A, AB = 6 cm, AC = 8 cm, đường cao AH. Tính tỉ số diện tích SHBA : SABC (viết dạng số thập phân).",
+      "expr": "36/100",
       "answer": "0.36",
-      "explain": "ΔHBA ∽ ΔABC với tỉ số AB/BC = 6/10 nên tỉ số diện tích là (6/10)² = 0,36.",
+      "explain": "ΔHBA ∽ ΔABC theo tỉ số AB/BC = 6/10 nên tỉ số diện tích là (6/10)² = 0,36.",
+      "hints": [
+        "BC = 10 cm (Pythagore).",
+        "ΔHBA ∽ ΔABC với tỉ số đồng dạng k = AB/BC.",
+        "Tỉ số diện tích là k²."
+      ],
       "figure": "figures/nc-toan8-b36-n01.svg"
     },
     {
-      "id": "b36-n02",
+      "id": "n9-g4-3",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 36] Cùng tam giác trên, SABC = 24 cm². Tính diện tích ΔHBA (cm²).",
-      "expr": "24*36/100",
-      "answer": "8.64",
-      "explain": "S(HBA) = 0,36·24 = 8,64 (cm²).",
-      "figure": "figures/nc-toan8-b36-n02.svg"
-    },
-    {
-      "id": "b36-n03",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 36] Tam giác ABC vuông tại A có AB = 9 cm, AC = 12 cm; AH ⊥ BC. Tính CH (cm).",
-      "expr": "12*12/15",
-      "answer": "9.6",
-      "explain": "BC = 15. Hệ thức AC² = CH·BC nên CH = 144 : 15 = 9,6 (cm).",
-      "figure": "figures/nc-toan8-b36-n03.svg"
-    },
-    {
-      "id": "b37-n01",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 37] Bản vẽ tỉ lệ 1 : 200 của một căn phòng hình chữ nhật có kích thước 4 cm × 3 cm. Tính diện tích thực tế của phòng (m²).",
-      "expr": "4*2*3*2",
-      "answer": "48",
-      "explain": "Thực tế: 4·200 = 800 cm = 8 m và 3·200 = 600 cm = 6 m. Diện tích = 8·6 = 48 (m²).",
-      "figure": "figures/nc-toan8-b37-n01.svg"
-    },
-    {
-      "id": "b37-n02",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 37] Cùng một lúc, thước dài 1,5 m có bóng 1 m, cột điện có bóng 8 m. Tính chiều cao cột điện (m).",
-      "expr": "1.5*8/1",
-      "answer": "12",
-      "explain": "Hai tam giác đồng dạng: cao/8 = 1,5/1 nên cột điện cao 12 m.",
-      "figure": "figures/nc-toan8-b37-n02.svg"
+      "group": "g4",
+      "type": "order",
+      "stem": "Tam giác ABC có D thuộc AB, E thuộc AC sao cho AD · AB = AE · AC. Chứng minh góc ADE = góc ACB. Sắp xếp các bước cho đúng thứ tự:",
+      "lines": [
+        "Từ AD · AB = AE · AC suy ra AD/AC = AE/AB",
+        "ΔADE và ΔACB có chung góc A",
+        "Suy ra ΔADE ∽ ΔACB (c.g.c)",
+        "Nên góc ADE = góc ACB (hai góc tương ứng)"
+      ],
+      "explain": "Đổi tích thành tỉ số để có hai cặp cạnh tỉ lệ, thêm góc A chung thì hai tam giác đồng dạng (c.g.c), từ đó suy ra cặp góc tương ứng bằng nhau.",
+      "hints": [
+        "Đổi đẳng thức tích thành tỉ số bằng nhau trước.",
+        "Trường hợp c.g.c cần hai cặp cạnh tỉ lệ và góc xen giữa bằng nhau (góc A chung)."
+      ],
+      "figure": "figures/nc8-c9-g4-3.svg"
     }
   ]
 }

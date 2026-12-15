@@ -52,6 +52,8 @@ function newAttempt(lesson) {
     order = {};
     for (const item of lesson.items) {
       if (item.type === 'mcq') order[item.id] = shuffle(item.choices.map((_, i) => i));
+      // Câu sắp xếp bước: thứ tự ban đầu luôn khác thứ tự đúng.
+      if (item.type === 'order' && window.VungChapterExtras) order[item.id] = window.VungChapterExtras.shuffleOrder(item.lines.length);
     }
     if (lesson.items.length < 3 || JSON.stringify({ questions, order }) !== lastOrders[key]) break;
   }
@@ -359,6 +361,8 @@ function hintNode(lesson, target) {
 function renderQuiz(lesson, attempt) {
   const box = document.getElementById('quiz');
   box.replaceChildren();
+  const CXm = window.VungChapterExtras;
+  const tiered = !!(CXm && CXm.hasTiers(lesson));
 
   const advBox = document.getElementById('quiz-adv');
   advBox.replaceChildren();
@@ -369,18 +373,37 @@ function renderQuiz(lesson, attempt) {
   document.getElementById('theory-heading').textContent = lesson.book === 'Bài tập nâng cao' ? 'Hướng dẫn' : 'Lý thuyết';
 
   let currentLevel = null;
+  let currentGroup = null;
+  let groupBox = null;
   attempt.questions.forEach((itemIndex, idx) => {
     const item = lesson.items[itemIndex];
-    const target = item.level === 'Nâng cao' ? advBox : box;
+    let target = item.level === 'Nâng cao' ? advBox : box;
     if (item.level !== currentLevel) {
       currentLevel = item.level;
       if (item.level !== 'Nâng cao') {
         target.append(el('h3', { class: 'level-heading' }, `Mức ${currentLevel}`));
       }
     }
-    const q = el('div', { class: 'question', 'data-id': item.id });
-    q.append(el('div', { class: 'stem' }, mt(`${idx + 1}. ${item.stem}`)));
-    if (item.figureSvg) q.append(figureNode(item.figureSvg, `Hình minh họa câu ${idx + 1}`));
+    // Bài nâng cao dạng mới: các câu gom theo dạng bài, mỗi dạng có thẻ "Cách làm".
+    if (tiered) {
+      if (item.group !== currentGroup) {
+        currentGroup = item.group;
+        groupBox = groupCard(lesson, item.group, attempt);
+        advBox.append(groupBox);
+      }
+      target = groupBox;
+    }
+    const q = el('div', { class: 'question' + (item.type === 'order' ? ' q-order' : ''), 'data-id': item.id });
+    // Bài gốc của câu: câu Ôn tập chương mang srcNo; câu nâng cao cũ ghi "[Bài N]" ở đầu đề.
+    let stem = item.stem;
+    let src = item.srcNo || '';
+    const m = /^\[(Bài \d+)\]\s*/.exec(stem);
+    if (m) { src = src || m[1]; stem = stem.slice(m[0].length); }
+    const stemEl = el('div', { class: 'stem' });
+    if (src) stemEl.append(el('span', { class: 'src-badge', title: item.srcLesson || '' }, src), ' ');
+    stemEl.append(mt(`${idx + 1}. ${stem}`));
+    q.append(stemEl);
+    if (item.figureSvg) q.append(item.figureSteps ? stepFigure(item, idx) : figureNode(item.figureSvg, `Hình minh họa câu ${idx + 1}`));
 
     // Chọn đáp án chỉ ghi nhận lựa chọn. Bấm "Kiểm tra" dưới câu để biết đúng sai ngay;
     // sau lần kiểm tra đầu, lựa chọn mới là lần thử lại, không đổi đáp án được chấm điểm.
@@ -397,11 +420,13 @@ function renderQuiz(lesson, attempt) {
         label.append(input, el('span', {}, mt(choice)));
         q.append(label);
       });
+    } else if (item.type === 'order') {
+      q.append(orderList(item, attempt));
     } else {
       const input = el('input', {
         type: 'text',
         'aria-label': 'Đáp án',
-        placeholder: 'Ví dụ: 3/4 hoặc 0,75',
+        placeholder: item.placeholder || 'Ví dụ: 3/4 hoặc 0,75',
         autocomplete: 'off',
       });
       input.addEventListener('input', () => {
@@ -413,33 +438,169 @@ function renderQuiz(lesson, attempt) {
       q.append(input);
     }
 
-    const check = el('button', { type: 'button', class: 'q-check' }, 'Kiểm tra');
+    const check = el('button', { type: 'button', class: 'q-check' }, item.type === 'order' ? 'Kiểm tra thứ tự' : 'Kiểm tra');
     check.addEventListener('click', () => checkOne(item, q, attempt));
     const actions = el('div', { class: 'q-actions' }, check);
     q.append(actions);
-    const LR = window.VungLessonResult;
-    const hintAt = LR && LR.hintTarget ? LR.hintTarget(item, lesson) : null;
-    if (hintAt) {
-      const hintBtn = el('button', { type: 'button', class: 'q-hint-btn', 'aria-expanded': 'false' }, 'Gợi ý');
-      const hintBox = el('div', { class: 'q-hint', hidden: 'hidden' });
-      hintBtn.addEventListener('click', () => {
-        if (!hintBox.childElementCount) {
-          try {
-            const h = hintNode(lesson, hintAt);
-            hintBox.append(el('p', { class: 'q-hint-label' }, h.label), h.node);
-          } catch (e) { hintBtn.hidden = true; return; }
-        }
-        const open = hintBox.hidden;
-        hintBox.hidden = !open;
-        hintBtn.setAttribute('aria-expanded', String(open));
-        hintBtn.textContent = open ? 'Ẩn gợi ý' : 'Gợi ý';
-      });
-      actions.append(hintBtn);
-      q.append(hintBox);
+    if (Array.isArray(item.hints) && item.hints.length) {
+      stepHints(item, q, actions, attempt);
+    } else if (item.type === 'order') {
+      const sample = el('button', { type: 'button', class: 'q-hint-btn q-solution' }, 'Xem bài chứng minh mẫu');
+      sample.addEventListener('click', () => viewSolution(item, q, attempt));
+      actions.append(sample);
+    } else {
+      const LR = window.VungLessonResult;
+      const hintAt = LR && LR.hintTarget ? LR.hintTarget(item, lesson) : null;
+      if (hintAt) {
+        const hintBtn = el('button', { type: 'button', class: 'q-hint-btn', 'aria-expanded': 'false' }, 'Gợi ý');
+        const hintBox = el('div', { class: 'q-hint', hidden: 'hidden' });
+        hintBtn.addEventListener('click', () => {
+          if (!hintBox.childElementCount) {
+            try {
+              const h = hintNode(lesson, hintAt);
+              hintBox.append(el('p', { class: 'q-hint-label' }, h.label), h.node);
+            } catch (e) { hintBtn.hidden = true; return; }
+          }
+          const open = hintBox.hidden;
+          hintBox.hidden = !open;
+          hintBtn.setAttribute('aria-expanded', String(open));
+          hintBtn.textContent = open ? 'Ẩn gợi ý' : 'Gợi ý';
+        });
+        actions.append(hintBtn);
+        q.append(hintBox);
+      }
     }
     q.append(el('div', { class: 'feedback', hidden: 'hidden', 'aria-live': 'polite' }));
     target.append(q);
   });
+}
+
+// Thẻ một dạng bài của Bài nâng cao: "Dạng k  Tên dạng", nhãn mức, số câu đúng, và "Cách làm".
+function groupCard(lesson, groupId, attempt) {
+  const CXm = window.VungChapterExtras;
+  const g = CXm.groupOf(lesson, { group: groupId }) || { id: groupId, title: '' };
+  const full = lesson.ncAll || lesson;
+  const no = CXm.groupNo(full.groups, groupId);
+  const tier = Number(g.tier || 1);
+  const ids = lesson.items.filter((it) => it.group === groupId).map((it) => it.id);
+  const card = el('section', { class: 'nc-group', 'data-group': groupId });
+  const count = el('span', { class: 'nc-count', hidden: '' });
+  card.append(el('header', { class: 'nc-group-head' },
+    el('span', { class: 'nc-no' }, no ? `Dạng ${no}` : 'Dạng'),
+    el('span', { class: 'nc-title' }, mt(g.title || '')),
+    el('span', { class: 'nc-tier t' + tier }, `Mức ${tier}`), count));
+  if (g.method) card.append(el('p', { class: 'nc-method' }, el('b', {}, 'Cách làm: '), mt(g.method)));
+  card.refreshCount = () => {
+    const done = ids.filter((id) => attempt.checked && attempt.checked[id] && attempt.checked[id].done);
+    if (!done.length) { count.hidden = true; return; }
+    const right = done.filter((id) => { const it = lesson.items.find((x) => x.id === id); return isCorrect(it, attempt.answers[id]); }).length;
+    count.hidden = false;
+    count.className = 'nc-count' + (right === ids.length ? ' ok' : '');
+    count.textContent = (right === ids.length ? '✓ ' : '') + `${right}/${ids.length}`;
+  };
+  return card;
+}
+function refreshGroupCount(q) {
+  const card = q && q.closest ? q.closest('.nc-group') : null;
+  if (card && card.refreshCount) card.refreshCount();
+}
+
+// Hình vẽ từng bước: hình hiện dần theo đề (vẽ tam giác, rồi đường cao, rồi số đo) để em học cách tự vẽ hình.
+function stepFigure(item, idx) {
+  const CXm = window.VungChapterExtras;
+  const wrap = el('div', { class: 'step-figure' });
+  const img = el('img', { class: 'figure', alt: `Hình minh họa câu ${idx + 1}`, src: figureSrc(item.figureSvg) });
+  const cap = el('p', { class: 'step-cap', hidden: '' });
+  const btn = el('button', { type: 'button', class: 'ghost step-btn' }, 'Vẽ hình từng bước');
+  const n = item.figureSteps.length;
+  let step = 0; // 0: hình đầy đủ
+  const canParse = typeof DOMParser !== 'undefined' && typeof XMLSerializer !== 'undefined';
+  btn.addEventListener('click', () => {
+    step = step >= n ? 0 : step + 1;
+    const svg = step ? CXm.figureAtStep(item.figureSvg, step, new DOMParser(), new XMLSerializer()) : item.figureSvg;
+    img.src = figureSrc(svg);
+    cap.hidden = !step;
+    cap.replaceChildren();
+    if (step) cap.append(el('b', {}, `Bước ${step}/${n}: `), mt(item.figureSteps[step - 1]));
+    btn.textContent = step === 0 ? 'Vẽ hình từng bước' : step < n ? 'Bước tiếp theo' : 'Xem hình đầy đủ';
+  });
+  wrap.append(img, cap);
+  if (canParse) wrap.append(btn);
+  return wrap;
+}
+
+// Câu sắp xếp các bước chứng minh: mỗi dòng có nút ↑ ↓ để đổi chỗ.
+function orderList(item, attempt) {
+  const list = el('ol', { class: 'order-list' });
+  const perm = attempt.order[item.id].slice();
+  const draw = () => {
+    list.replaceChildren();
+    perm.forEach((lineIdx, pos) => {
+      const up = el('button', { type: 'button', class: 'ord-btn', 'aria-label': `Đưa bước ${pos + 1} lên trên` }, '↑');
+      const down = el('button', { type: 'button', class: 'ord-btn', 'aria-label': `Đưa bước ${pos + 1} xuống dưới` }, '↓');
+      up.disabled = pos === 0; down.disabled = pos === perm.length - 1;
+      const move = (d) => {
+        const st = attempt.checked && attempt.checked[item.id];
+        if (st && st.done) return;
+        [perm[pos], perm[pos + d]] = [perm[pos + d], perm[pos]];
+        const v = window.VungChapterExtras.orderValue(perm);
+        if (st) st.retry = v; else attempt.answers[item.id] = v;
+        draw();
+        updateQuizProgress();
+        const b = list.children[pos + d] && list.children[pos + d].querySelector(d < 0 ? '.ord-btn' : '.ord-btn:last-child');
+        if (b && !b.disabled) b.focus();
+      };
+      up.addEventListener('click', () => move(-1));
+      down.addEventListener('click', () => move(1));
+      list.append(el('li', { class: 'order-row', 'data-line': String(lineIdx) }, el('span', { class: 'order-text' }, mt(item.lines[lineIdx])), el('span', { class: 'ord-btns' }, up, down)));
+    });
+  };
+  draw();
+  list.lock = () => list.querySelectorAll('.ord-btn').forEach((b) => { b.disabled = true; });
+  list.showRight = () => {
+    perm.splice(0, perm.length, ...item.lines.map((_, i) => i));
+    draw();
+    list.lock();
+    list.querySelectorAll('.order-row').forEach((r) => r.classList.add('is-right'));
+  };
+  return list;
+}
+
+// Gợi ý từng bước: mỗi lần bấm hiện thêm một bước; xem hết gợi ý mới có nút "Xem lời giải".
+// Câu đã xem lời giải tính là chưa tự làm được.
+function stepHints(item, q, actions, attempt) {
+  const n = item.hints.length;
+  let shown = 0;
+  const hintBox = el('div', { class: 'q-steps', hidden: 'hidden' });
+  const btn = el('button', { type: 'button', class: 'q-hint-btn' }, 'Gợi ý bước 1');
+  const sol = el('button', { type: 'button', class: 'q-hint-btn q-solution', hidden: '' }, item.type === 'order' ? 'Xem bài chứng minh mẫu' : 'Xem lời giải');
+  btn.addEventListener('click', () => {
+    if (shown >= n) return;
+    shown += 1;
+    hintBox.hidden = false;
+    hintBox.append(el('div', { class: 'q-step' }, el('p', { class: 'q-hint-label' }, `Gợi ý bước ${shown}/${n}`), el('p', {}, mt(item.hints[shown - 1]))));
+    if (shown >= n) { btn.hidden = true; sol.hidden = false; } else btn.textContent = `Gợi ý bước ${shown + 1}`;
+  });
+  sol.addEventListener('click', () => viewSolution(item, q, attempt));
+  actions.append(btn, sol);
+  q.append(hintBox);
+}
+
+// Xem lời giải trước khi tự làm đúng: khóa câu, hiện lời giải; câu này tính là sai (chưa tự làm được).
+function viewSolution(item, q, attempt) {
+  if (attempt.submitted) return;
+  if (!attempt.checked) attempt.checked = {};
+  const st = attempt.checked[item.id];
+  if (st && st.done) return;
+  attempt.answers[item.id] = null;
+  attempt.checked[item.id] = { first: null, done: true, viewed: true };
+  lockQuestion(item, q);
+  const fb = q.querySelector('.feedback');
+  fb.hidden = false;
+  fb.className = 'feedback hint';
+  setMath(fb, (item.type === 'order' ? '' : `Đáp án: ${correctText(item)}. `) + `Lời giải: ${item.explain} Câu này tính là chưa tự làm được, em làm lại sau để nhớ cách làm nhé.`);
+  updateQuizProgress();
+  refreshGroupCount(q);
 }
 
 function isEmpty(value) {
@@ -451,6 +612,7 @@ function isEmpty(value) {
 function isCorrect(item, value) {
   if (isEmpty(value)) return false;
   if (item.type === 'mcq') return value === item.choices[item.answer];
+  if (item.type === 'order') return !!window.VungChapterExtras && window.VungChapterExtras.orderCorrect(value, item.lines.length);
   try {
     return R.sameValue(value, item.answer);
   } catch {
@@ -465,6 +627,7 @@ function viNumber(v) {
 }
 
 function correctText(item) {
+  if (item.type === 'order') return item.lines.map((l, i) => `(${i + 1}) ${l}`).join(' ');
   return item.type === 'mcq' ? item.choices[item.answer] : viNumber(item.answer);
 }
 
@@ -475,7 +638,9 @@ function showResult(item, feedback, value) {
 
   if (isEmpty(value)) {
     feedback.className = 'feedback bad';
-    setMath(feedback, `Chưa trả lời, tính là sai. Đáp án đúng: ${correctText(item)}. Lời giải: ${explain}`);
+    setMath(feedback, item.type === 'order'
+      ? `Chưa sắp xếp, tính là sai. Thứ tự đúng: ${correctText(item)}. ${explain}`
+      : `Chưa trả lời, tính là sai. Đáp án đúng: ${correctText(item)}. Lời giải: ${explain}`);
     return;
   }
   if (item.type === 'fill') {
@@ -493,8 +658,9 @@ function showResult(item, feedback, value) {
     return;
   }
   feedback.className = 'feedback bad';
+  if (item.type === 'order') { setMath(feedback, `Thứ tự chưa đúng. Thứ tự đúng: ${correctText(item)}. ${explain}`); return; }
   const idx = item.type === 'mcq' ? item.choices.indexOf(value) : -1;
-  const note = idx >= 0 ? item.wrong_explain[String(idx)] : null;
+  const note = idx >= 0 && item.wrong_explain ? item.wrong_explain[String(idx)] : null;
   setMath(feedback, (note ? note + ' ' : '') +
     `Đáp án đúng: ${correctText(item)}. Lời giải: ${explain}`);
 }
@@ -509,6 +675,11 @@ function lockQuestion(item, q) {
   if (hb) hb.hidden = true;
   const hbox = q.querySelector('.q-hint');
   if (hbox) hbox.hidden = true;
+  if (item.type === 'order') {
+    const list = q.querySelector('.order-list');
+    if (list && list.showRight) list.showRight();
+  }
+  q.querySelectorAll('.q-actions .q-hint-btn').forEach((b) => { b.hidden = true; });
   if (item.type === 'mcq') {
     q.querySelectorAll('.choice').forEach((label) => {
       const text = label.dataset.value !== undefined ? label.dataset.value : label.querySelector('span').textContent;
@@ -529,7 +700,8 @@ function checkOne(item, q, attempt) {
   const fb = q.querySelector('.feedback');
   const hint = (text) => { fb.hidden = false; fb.className = 'feedback hint'; fb.textContent = text; };
   if (isEmpty(value) || (st && value === st.first)) {
-    hint(st ? (item.type === 'mcq' ? 'Em chọn một phương án khác rồi bấm Kiểm tra lại nhé.' : 'Em nhập đáp án khác rồi bấm Kiểm tra lại nhé.')
+    if (item.type === 'order') hint(st ? 'Em đổi chỗ các bước bằng nút ↑ ↓ rồi bấm Kiểm tra lại nhé.' : 'Em sắp xếp lại các bước bằng nút ↑ ↓ rồi bấm Kiểm tra thứ tự nhé.');
+    else hint(st ? (item.type === 'mcq' ? 'Em chọn một phương án khác rồi bấm Kiểm tra lại nhé.' : 'Em nhập đáp án khác rồi bấm Kiểm tra lại nhé.')
       : (item.type === 'mcq' ? 'Em chọn một phương án rồi bấm Kiểm tra nhé.' : 'Em nhập đáp án rồi bấm Kiểm tra nhé.'));
     return;
   }
@@ -545,6 +717,16 @@ function checkOne(item, q, attempt) {
   if (window.VungSound) window.VungSound.play(step === 'right' ? 'right' : 'wrong');
   if (step === 'retry') {
     attempt.checked[item.id] = { first: value, retry: null };
+    if (item.type === 'order') {
+      // Chỉ ra bước đặt sai chỗ đầu tiên, không lộ cả thứ tự đúng.
+      const pos = window.VungChapterExtras.firstWrong(value);
+      q.querySelectorAll('.order-row').forEach((r, i) => r.classList.toggle('is-wrong', i === pos));
+      fb.className = 'feedback bad';
+      setMath(fb, `Chưa đúng: dòng thứ ${pos + 1} đang đặt sai chỗ. Em nghĩ xem bước nào phải có trước thì mới suy ra được bước sau, rồi thử lại một lần nữa nhé.`);
+      const b = q.querySelector('.q-check');
+      if (b) b.textContent = 'Kiểm tra lại';
+      return;
+    }
     const idx = item.type === 'mcq' ? item.choices.indexOf(value) : -1;
     const note = idx >= 0 && item.wrong_explain ? item.wrong_explain[String(idx)] : null;
     fb.className = 'feedback bad';
@@ -561,6 +743,7 @@ function checkOne(item, q, attempt) {
   }
   if (st) { st.done = true; st.fixed = ok; } else attempt.checked[item.id] = { first: value, done: true };
   lockQuestion(item, q);
+  refreshGroupCount(q);
   if (step === 'right') {
     fb.className = 'feedback ok';
     setMath(fb, (st ? 'Đúng rồi, lần này em sửa đúng. Câu này vẫn tính theo lần chọn đầu nên sẽ có trong Sổ câu sai để ôn lại. ' : 'Đúng rồi! ') + item.explain);
@@ -666,6 +849,31 @@ function showLessonResult(lesson, attempt) {
       el('p', {}, el('b', {}, 'Phần thưởng: '), 'em làm tốt lắm, nghỉ tay chơi một ván trò chơi rồi học tiếp nhé.'), play));
   }
 
+  // Ôn tập chương: kết quả theo từng bài; bài dưới 70% có nút "Ôn lại".
+  const CXm = window.VungChapterExtras;
+  const virt = CXm ? CXm.parsePath(attempt.relPath) : null;
+  const review = lesson.kind === 'chapter-review';
+  const reviewWeak = [];
+  if (review && CXm) {
+    const rows = CXm.breakdown(lesson, (it) => isCorrect(it, attempt.answers[it.id]));
+    const tbl = el('div', { class: 'lr-breakdown' }, el('p', { class: 'lr-bd-title' }, el('b', {}, 'Kết quả theo từng bài')));
+    rows.forEach((r) => {
+      const fill = el('span'); fill.style.width = (r.total ? Math.round((100 * r.correct) / r.total) : 0) + '%';
+      const line = el('div', { class: 'lr-bd-row' + (r.pct < 70 ? ' weak' : '') },
+        el('span', { class: 'lr-bd-name', title: r.title }, r.title),
+        el('span', { class: 'lr-bd-bar', role: 'img', 'aria-label': `${r.correct} trên ${r.total} câu đúng` }, fill),
+        el('b', { class: 'lr-bd-num' }, `${r.correct}/${r.total}`));
+      if (r.pct < 70) {
+        reviewWeak.push(r);
+        const go = el('button', { type: 'button', class: 'link-btn' }, `Ôn lại ${r.no || 'bài này'} →`);
+        go.addEventListener('click', () => openLesson(r.relPath, 'practice', lessonBack));
+        line.append(go);
+      }
+      tbl.append(line);
+    });
+    box.append(tbl);
+  }
+
   const btns = el('div', { class: 'lr-actions' });
   if (wrongIds.length) {
     const redo = el('button', { type: 'button', class: 'primary' }, `Làm lại ${wrongIds.length} câu sai`);
@@ -692,8 +900,33 @@ function showLessonResult(lesson, attempt) {
     btns.append(nr);
   }
   const subj = subjectKey;
-  const nx = LR.nextLesson(manifestCache[subj], subj, attempt.relPath);
-  if (nx) {
+  const nx = virt ? null : LR.nextLesson(manifestCache[subj], subj, attempt.relPath);
+  if (review && CXm) {
+    if (reviewWeak.length) {
+      const w = reviewWeak[0];
+      const b = el('button', { type: 'button', class: 'ghost' }, `Ôn lại ${w.no || 'bài yếu nhất'}`);
+      b.addEventListener('click', () => openLesson(w.relPath, 'practice', lessonBack));
+      btns.append(b);
+    }
+    // Đạt từ 8/10 thì nút chính mời sang Bài nâng cao của chương.
+    const ch = CXm.findChapter(manifestCache[subj], subj, virt.chapterId);
+    if (ch && ch.nc) {
+      const good = total && correct / total >= 0.8;
+      const b = el('button', { type: 'button', class: good ? 'primary' : 'ghost' }, 'Sang Bài nâng cao →');
+      if (good && wrongIds.length) { const r = btns.querySelector('.primary'); if (r) r.className = 'ghost'; }
+      b.addEventListener('click', () => (ch.nc.locked ? showLockedNotice() : openLesson(ch.nc.tiers ? CXm.tierPath(ch.nc.relPath, nextTier(ch.nc)) : ch.nc.relPath, 'practice', lessonBack)));
+      btns.append(b);
+    }
+  } else if (virt && virt.kind === 'tier' && CXm && lesson.ncAll) {
+    // Mức tiếp theo của Bài nâng cao.
+    const counts = CXm.tierCounts(lesson.ncAll);
+    const k = counts.findIndex((n, i) => i + 1 > lesson.tier && n > 0);
+    if (k >= 0) {
+      const b = el('button', { type: 'button', class: wrongIds.length ? 'ghost' : 'primary' }, `Sang Mức ${k + 1} →`);
+      b.addEventListener('click', () => openLesson(CXm.tierPath(virt.file, k + 1), 'practice', lessonBack));
+      btns.append(b);
+    } else box.append(el('p', { class: 'lr-text meta' }, 'Đây là mức cao nhất của Bài nâng cao chương này.'));
+  } else if (nx) {
     const back = lessonBack;
     const next = el('button', { type: 'button', class: wrongIds.length || nextRound >= 0 ? 'ghost' : 'primary', title: nx.title }, 'Bài tiếp theo →');
     if (nx.locked) {
@@ -705,13 +938,40 @@ function showLessonResult(lesson, attempt) {
       next.addEventListener('click', () => openLesson(nx.relPath, nx.mode, back));
     }
     btns.append(next);
-  } else {
+  } else if (!virt) {
     box.append(el('p', { class: 'lr-text meta' }, 'Đây là bài cuối của môn này.'));
   }
   const home = el('button', { type: 'button', class: 'ghost' }, lessonBack ? '← Quay lại' : 'Về danh mục bài');
   home.addEventListener('click', leaveLesson);
   btns.append(home);
   box.append(btns);
+
+  // Thẻ Gia sư AI sau Ôn tập chương và Bài nâng cao (lớp 7 trở lên): gợi ý đúng bài hoặc dạng em còn yếu.
+  if (CXm && (review || lesson.book === 'Bài tập nâng cao')) {
+    const grade = Number(lesson.grade || currentGrade);
+    let opts = { subject: subj, grade, chapter: lesson.chapter, back: () => showOnly('lesson') };
+    if (review) {
+      const w = reviewWeak[0];
+      const name = w ? (splitLessonTitle(w.title).name || w.title) : '';
+      opts = Object.assign(opts, { where: 'review', weak: name, showPrompt: true,
+        weakNote: w ? `Em vừa sai ${w.total - w.correct} câu ở ${w.no || 'một bài'} (${name}).` : '' });
+    } else {
+      // Dạng bài có nhiều câu sai nhất.
+      const tally = {};
+      lesson.items.forEach((it) => { if (!isCorrect(it, attempt.answers[it.id]) && it.group) tally[it.group] = (tally[it.group] || 0) + 1; });
+      const gid = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0];
+      const g = gid ? CXm.groupOf(lesson, { group: gid }) : null;
+      const no = g ? CXm.groupNo((lesson.ncAll || lesson).groups, g.id) : 0;
+      const proof = lesson.items.some((it) => it.type === 'order' || it.figure);
+      opts = Object.assign(opts, {
+        where: 'nang-cao', proof, weak: g ? g.title.toLowerCase() : '',
+        title: g ? `Bí ở Dạng ${no}? Hỏi Gia sư AI` : 'Hỏi Gia sư AI khi em bí',
+        text: g ? `Gia sư AI sẽ dẫn em tự tìm ra cách làm dạng "${g.title}", từng bước một, không giải hộ.` : 'Gia sư AI sẽ dẫn em tự tìm ra cách làm, từng bước một, không giải hộ.',
+      });
+    }
+    const card = giaSuCard(opts);
+    if (card) box.append(card);
+  }
 
   box.hidden = false;
   if (stars === 3 && !reducedMotion() && window.VungProgressUI && window.VungProgressUI.confetti) {
@@ -825,10 +1085,16 @@ function renderHome(manifest, subject) {
   });
   head.append(gamesBtn);
   home.replaceChildren(back, head);
+  home.setAttribute('data-subj-id', subject);
   head.insertBefore(el('div', { class: 'lesson-progress', hidden: '' }), gamesBtn);
 
+  // Bài nâng cao nằm ngay cuối từng chương (ô Bài nâng cao), không gom thành phần riêng ở cuối danh mục.
+  const CXm = window.VungChapterExtras;
+  const extrasOf = {};
+  if (CXm) CXm.chapters(manifest, subject).forEach((c) => { extrasOf[c.book + '|' + c.title] = c; });
   for (const book of manifest.books) {
     const advanced = book.title === 'Bài tập nâng cao';
+    if (advanced && CXm) continue;
     const part = el('section', { class: 'book' + (advanced ? ' book-advanced' : '') });
     part.append(el('h2', { class: 'book-title' }, book.title));
     if (advanced) part.append(el('p', { class: 'screen-sub' }, 'Các câu khó gom theo chương, dành cho bạn muốn thử sức thêm.'));
@@ -868,6 +1134,8 @@ function renderHome(manifest, subject) {
         list.append(li);
       }
       block.append(list);
+      const ex = extrasOf[book.title + '|' + chapter.title];
+      if (ex) { const tiles = chapterTiles(ex, subject); if (tiles) block.append(tiles); }
       part.append(block);
     }
     home.append(part);
@@ -875,6 +1143,95 @@ function renderHome(manifest, subject) {
   markLessons();
   showOnly('home');
   window.scrollTo(0, 0);
+}
+
+// Cuối mỗi chương: ô Ôn tập chương và ô Bài nâng cao (xem chapter-extras.js). Thẻ Gia sư AI do markLessons đặt
+// dưới chương đang học. Trả về null nếu chương chưa có bài luyện tập nào.
+function chapterTiles(ex, subject) {
+  const CXm = window.VungChapterExtras;
+  if (!CXm || !ex.lessons.length) return null;
+  const box = el('div', { class: 'chapter-extras', 'data-chapter': ex.id });
+  const tiles = el('div', { class: 'cx-tiles' });
+  if (ex.lessons.length >= 2) {
+    const first = ex.lessons[0].no || ''; const last = ex.lessons[ex.lessons.length - 1].no || '';
+    const t = el('button', { type: 'button', class: 'cx-tile cx-review' + (ex.reviewLocked ? ' locked' : '') });
+    t.dataset.reviewId = ex.reviewPath;
+    t.append(
+      el('span', { class: 'cx-head' }, el('span', { class: 'cx-ico', 'aria-hidden': 'true' }, '↺'), el('span', { class: 'cx-name' }, 'Ôn tập chương'), el('span', { class: 'cx-mark', hidden: '' })),
+      el('span', { class: 'cx-text' }, `${CXm.REVIEW_SIZE} câu trộn từ ${first && last ? `${first} đến ${last}` : 'các bài của chương'}, chấm điểm và chỉ ra bài nào còn yếu.`),
+      el('span', { class: 'cx-chips' }, el('span', { class: 'cx-chip' }, 'Biết'), el('span', { class: 'cx-chip' }, 'Hiểu'), el('span', { class: 'cx-chip' }, 'Vận dụng'), el('span', { class: 'cx-chip cx-after', hidden: '' }, last ? `Nên làm sau ${last}` : '')),
+    );
+    if (ex.reviewLocked) { const lock = el('span', { class: 'lesson-lock', title: 'Cần bản quyền' }); lock.innerHTML = LOCK_SVG; t.querySelector('.cx-head').append(lock); }
+    t.setAttribute('aria-label', `Ôn tập chương: ${ex.title}` + (ex.reviewLocked ? ' (cần bản quyền)' : ''));
+    t.addEventListener('click', () => (ex.reviewLocked ? showLockedNotice() : openLesson(ex.reviewPath, 'practice')));
+    tiles.append(t);
+  }
+  if (ex.nc) {
+    const nc = ex.nc;
+    const names = CXm.tierNames(currentGrade);
+    const t = el('button', { type: 'button', class: 'cx-tile cx-nc' + (nc.locked ? ' locked' : '') });
+    t.dataset.ncId = nc.relPath;
+    if (nc.tiers) t.dataset.tiers = nc.tiers.join(',');
+    const text = nc.tiers
+      ? `${nc.groups ? nc.groups + ' dạng bài, ' : ''}3 mức khó: ${names.join(', ')}.`
+      : 'Các câu khó của chương, gom theo bài đã học.';
+    const chips = el('span', { class: 'cx-chips' });
+    if (nc.tiers) nc.tiers.forEach((n, i) => { if (n) chips.append(el('span', { class: 'cx-chip', 'data-tier': String(i + 1) }, `Mức ${i + 1}`)); });
+    t.append(el('span', { class: 'cx-head' }, el('span', { class: 'cx-ico', 'aria-hidden': 'true' }, '▲'), el('span', { class: 'cx-name' }, 'Bài nâng cao'), el('span', { class: 'cx-mark', hidden: '' })),
+      el('span', { class: 'cx-text' }, text), chips);
+    if (nc.locked) { const lock = el('span', { class: 'lesson-lock', title: 'Cần bản quyền' }); lock.innerHTML = LOCK_SVG; t.querySelector('.cx-head').append(lock); }
+    t.setAttribute('aria-label', `Bài nâng cao: ${ex.title}` + (nc.locked ? ' (cần bản quyền)' : ''));
+    t.addEventListener('click', () => {
+      if (nc.locked) { showLockedNotice(); return; }
+      openLesson(nc.tiers ? CXm.tierPath(nc.relPath, nextTier(nc)) : nc.relPath, 'practice');
+    });
+    tiles.append(t);
+  }
+  if (!tiles.childElementCount) return null;
+  box.append(tiles);
+  return box;
+}
+
+// Mức nên làm tiếp của Bài nâng cao: mức đầu tiên chưa đạt (đã đạt cả thì mức 1).
+function nextTier(nc) {
+  const P = window.VungProgress; const CXm = window.VungChapterExtras;
+  let st = {};
+  try { st = P ? P.lessonStatus(P.load(window.localStorage)) : {}; } catch (e) { st = {}; }
+  for (let i = 0; i < 3; i++) if (nc.tiers[i] && !(st[CXm.tierPath(nc.relPath, i + 1)] || {}).done) return i + 1;
+  return 1;
+}
+
+// Khóa Gia sư AI đã mua chưa.
+function giaSuOwned() {
+  return !!(lastLicense && lastLicense.status === 'ok' && Array.isArray(lastLicense.courses) && lastLicense.courses.includes('gia-su-ai'));
+}
+// Mở khóa Gia sư AI từ thẻ cuối chương: đã mua thì vào thẳng bài Tự tìm lỗ hổng kiến thức; "Quay lại" về đúng chỗ vừa bấm.
+function openGiaSuFrom(back, start) {
+  document.getElementById('breadcrumb').textContent = '';
+  window.GiaSuAi.open({
+    license: () => lastLicense,
+    onBuy: (id) => { showPurchase(id); },
+    onExit: back,
+    exitLabel: '← Quay lại bài học',
+    start: start || null,
+  });
+  showOnly('giasu');
+}
+// Thẻ Gia sư AI (lớp 7 trở lên). o: { subject, grade, chapter, weak, weakNote, where, title, text, showPrompt, proof, back }.
+function giaSuCard(o) {
+  const CXm = window.VungChapterExtras;
+  if (!CXm || !window.GiaSuAi || !CXm.aiAllowed(o.grade)) return null;
+  const ch = CXm.splitChapter(o.chapter);
+  const prompt = CXm.aiPrompt({ grade: o.grade, subjectLabel: (SUBJECT_LABELS[o.subject] || '').toLowerCase(), chapter: o.chapter, weak: o.weak, where: o.where, proof: o.proof });
+  return CXm.aiCard({
+    h: el, grade: o.grade, owned: giaSuOwned(),
+    title: o.title || `Đào sâu ${ch.short} với Gia sư AI`,
+    text: o.text || ((o.weakNote ? o.weakNote + ' ' : '') + 'Gia sư AI sẽ hỏi em từng câu ngắn để tìm đúng chỗ chưa hiểu, không giải hộ.'),
+    prompt, showPrompt: !!o.showPrompt,
+    onOpen: () => openGiaSuFrom(o.back, 'bai5'),
+    onTry: () => openGiaSuFrom(o.back, null),
+    onBuy: () => showPurchase('gia-su-ai'),
+  });
 }
 
 // Chương chứa bài (để tính huy hiệu Xong chương): khóa chương và danh sách bài luyện tập của chương.
@@ -967,6 +1324,7 @@ function markLessons() {
       btn.removeAttribute('aria-label');
     }
   });
+  markChapterExtras(home, status);
   const summary = home.querySelector('.lesson-progress');
   if (!summary) return;
   if (!tried || !rows.length) { summary.hidden = true; summary.replaceChildren(); return; }
@@ -981,6 +1339,77 @@ function markLessons() {
     bar,
   );
   summary.hidden = false;
+}
+
+// Điểm trên ô Ôn tập chương và Bài nâng cao, nhãn "Nên làm sau Bài …", và thẻ Gia sư AI dưới chương đang học
+// (chương có bài "Học tiếp"; học hết rồi thì chương có bài chưa đạt gần nhất).
+function markChapterExtras(home, status) {
+  const CXm = window.VungChapterExtras;
+  if (!CXm) return;
+  const subject = home.getAttribute('data-subj-id');
+  home.querySelectorAll('.cx-ai-slot').forEach((n) => n.remove());
+  const blocks = Array.from(home.querySelectorAll('.chapter-extras'));
+  const scoreText = (st) => `${viNumber(window.VungProgress.score10(st.bestCorrect, st.bestTotal))}/10`;
+  blocks.forEach((box) => {
+    const chapterEl = box.parentElement;
+    const rows = Array.from(chapterEl.querySelectorAll('.lesson-row[data-lesson-id]'));
+    const allDone = rows.length && rows.every((r) => (status[r.dataset.lessonId] || {}).done);
+    const rv = box.querySelector('.cx-review');
+    if (rv) {
+      const st = status[rv.dataset.reviewId];
+      const mark = rv.querySelector('.cx-mark');
+      mark.hidden = !st;
+      mark.className = 'cx-mark' + (st ? (st.done ? ' done' : ' try') : '');
+      mark.textContent = st ? (st.done ? '✓ ' : '') + scoreText(st) : '';
+      const after = rv.querySelector('.cx-after');
+      if (after) after.hidden = !!st || allDone;
+    }
+    const nc = box.querySelector('.cx-nc');
+    if (nc) {
+      if (nc.dataset.tiers) {
+        nc.querySelectorAll('.cx-chip[data-tier]').forEach((chip) => {
+          const k = Number(chip.dataset.tier);
+          const st = status[CXm.tierPath(nc.dataset.ncId, k)];
+          chip.className = 'cx-chip' + (st ? (st.done ? ' ok' : ' try') : '');
+          chip.textContent = `Mức ${k}` + (st ? `: ${st.bestCorrect}/${st.bestTotal}` : '');
+        });
+      } else {
+        const st = status[nc.dataset.ncId];
+        const mark = nc.querySelector('.cx-mark');
+        mark.hidden = !st;
+        mark.className = 'cx-mark' + (st ? (st.done ? ' done' : ' try') : '');
+        mark.textContent = st ? (st.done ? '✓ ' : '') + scoreText(st) : '';
+      }
+    }
+  });
+  // Thẻ Gia sư AI: một thẻ duy nhất, dưới chương đang học.
+  if (!subject || !CXm.aiAllowed(currentGrade)) return;
+  const next = home.querySelector('.lesson-row.is-next');
+  let target = next ? next.closest('.chapter') : null;
+  if (!target) {
+    const tried = Array.from(home.querySelectorAll('.lesson-row.is-try'));
+    target = tried.length ? tried[tried.length - 1].closest('.chapter') : null;
+  }
+  const box = target ? target.querySelector('.chapter-extras') : null;
+  if (!box) return;
+  const ex = CXm.findChapter(manifestCache[subject], subject, box.dataset.chapter);
+  if (!ex) return;
+  // Bài yếu nhất của chương: điểm cao nhất thấp nhất trong các bài đã làm mà chưa đạt.
+  let weak = null;
+  ex.lessons.forEach((l) => {
+    const st = status[l.relPath];
+    if (!st || st.done) return;
+    const pct = st.bestTotal ? st.bestCorrect / st.bestTotal : 0;
+    if (!weak || pct < weak.pct) weak = { l, st, pct };
+  });
+  const name = weak ? (splitLessonTitle(weak.l.title).name || weak.l.title) : '';
+  const card = giaSuCard({
+    subject, grade: currentGrade, chapter: ex.title, where: 'home',
+    weak: name || '',
+    weakNote: weak ? `${weak.l.no || 'Một bài'} (${name}) em mới đạt ${scoreText(weak.st)}.` : '',
+    back: () => { markLessons(); showOnly('home'); },
+  });
+  if (card) box.append(el('div', { class: 'cx-ai-slot' }, card));
 }
 
 // Chế độ hiển thị: luyện tập (có lý thuyết và chấm điểm), ôn tập tự luận, hoặc hướng dẫn giải.
@@ -1036,7 +1465,11 @@ function roundResults(relPath, count) {
 }
 function startPractice(lesson, relPath, onlyIds, opts) {
   opts = opts || {};
-  const rounds = lessonRounds(lesson);
+  const CXm = window.VungChapterExtras;
+  const tiered = !!(CXm && CXm.hasTiers(lesson));
+  const review = lesson.kind === 'chapter-review';
+  // Ôn tập chương và từng mức Bài nâng cao đã ngắn, không chia lượt.
+  const rounds = tiered || review ? [lesson.items.map((_, i) => i)] : lessonRounds(lesson);
   let round = null;
   if (rounds.length > 1) {
     const LR = window.VungLessonResult;
@@ -1045,8 +1478,13 @@ function startPractice(lesson, relPath, onlyIds, opts) {
   const pool = round === null ? lesson.items : rounds[round].map((i) => lesson.items[i]);
   const run = Object.assign({}, lesson, { items: onlyIds ? pool.filter((it) => onlyIds.includes(it.id)) : pool });
   const how = 'Bấm "Kiểm tra" dưới mỗi câu để biết đúng sai ngay, làm xong bấm "Kiểm tra toàn bài" để xem kết quả.';
+  const tierName = tiered && lesson.tier ? CXm.tierNames(lesson.grade)[lesson.tier - 1] : '';
   document.getElementById('lesson-meta').textContent = onlyIds
     ? `Làm lại ${run.items.length} câu sai. ${how}`
+    : review
+      ? `${lesson.items.length} câu trộn từ ${(lesson.sources || []).length} bài của chương. Mỗi câu ghi rõ thuộc bài nào để em biết cần ôn lại chỗ nào. ${how}`
+    : tiered
+      ? `Mức ${lesson.tier} · ${tierName}: ${lesson.items.length} câu, chia theo dạng bài. Dành cho em muốn thử sức thêm, nên làm Ôn tập chương trước.`
     : round === null
       ? `Sách ${lesson.bookSeries}. ${lesson.items.length} câu luyện tập. ${how}`
       : `Sách ${lesson.bookSeries}. ${lesson.items.length} câu luyện tập, chia thành ${rounds.length} lượt ngắn. ${how}`;
@@ -1055,6 +1493,15 @@ function startPractice(lesson, relPath, onlyIds, opts) {
   attempt.meta = { subject: lesson.subject, grade: lesson.grade, lessonId: relPath, lesson: lesson.lesson, chapter: lesson.chapter };
   Object.assign(attempt.meta, chapterOf(relPath));
   if (onlyIds) attempt.meta.part = true;
+  if (tiered) {
+    attempt.questions = CXm.orderByGroup(run, attempt.questions);
+    const full = lesson.ncAll || lesson;
+    const base = relPath.replace(/#m\d$/, '');
+    const counts = CXm.tierCounts(full);
+    attempt.meta.lesson = `Bài nâng cao ${CXm.splitChapter(lesson.chapter).short} · Mức ${lesson.tier}`;
+    attempt.meta.ncKey = base;
+    attempt.meta.ncTiers = counts.map((n, i) => (n ? CXm.tierPath(base, i + 1) : null)).filter(Boolean);
+  }
   if (round !== null) { attempt.meta.round = round; attempt.meta.rounds = rounds.length; attempt.round = round; attempt.rounds = rounds.length; }
   attempt.full = lesson;
   attempt.relPath = relPath;
@@ -1065,7 +1512,14 @@ function startPractice(lesson, relPath, onlyIds, opts) {
     }
     renderExamples(lesson);
   }
-  renderRoundNav(lesson, relPath, rounds.length, round, !!onlyIds);
+  if (tiered) renderTierTabs(lesson, relPath);
+  else if (review) renderReviewSources(lesson);
+  else renderRoundNav(lesson, relPath, rounds.length, round, !!onlyIds);
+  if (tiered || review) {
+    // Không có lý thuyết, ví dụ riêng: mỗi dạng bài có thẻ "Cách làm", mỗi câu ôn tập ghi rõ bài gốc.
+    document.getElementById('sec-theory').hidden = true;
+    document.getElementById('sec-examples').hidden = true;
+  }
   renderQuiz(run, attempt);
 
   const submit = document.getElementById('btn-submit');
@@ -1074,6 +1528,50 @@ function startPractice(lesson, relPath, onlyIds, opts) {
   updateScore(run, attempt);
   quizRun = { lesson: run, attempt };
   updateQuizProgress();
+}
+
+// Bài nâng cao: hàng chọn mức (Mức 1 · Vận dụng cao (6 câu) …). Mức nào cũng mở, điểm từng mức lưu riêng.
+function renderTierTabs(lesson, relPath) {
+  const CXm = window.VungChapterExtras;
+  const nav = document.getElementById('round-nav');
+  if (!nav) return;
+  const full = lesson.ncAll || lesson;
+  const base = relPath.replace(/#m\d$/, '');
+  const counts = CXm.tierCounts(full);
+  const names = CXm.tierNames(full.grade);
+  const P = window.VungProgress;
+  let st = {};
+  try { st = P ? P.lessonStatus(P.load(window.localStorage)) : {}; } catch (e) { st = {}; }
+  const row = el('div', { class: 'tier-tabs', role: 'group', 'aria-label': 'Chọn mức' });
+  counts.forEach((n, i) => {
+    if (!n) return;
+    const k = i + 1;
+    const r = st[CXm.tierPath(base, k)];
+    const b = el('button', { type: 'button', class: 'tier-tab' + (k === lesson.tier ? ' on' : '') + (r && r.done ? ' ok' : '') },
+      `Mức ${k} · ${names[i]} (${n} câu)`, r && r.done ? ' ✓' : '');
+    if (k === lesson.tier) b.setAttribute('aria-current', 'step');
+    b.addEventListener('click', () => { if (k !== lesson.tier) openLesson(CXm.tierPath(base, k), 'practice', lessonBack); });
+    row.append(b);
+  });
+  nav.replaceChildren(row);
+  nav.hidden = false;
+}
+
+// Ôn tập chương: dòng các bài trong chương kèm điểm hiện có (Bài 6 ✓ · Bài 7 6,5 · Bài 9).
+function renderReviewSources(lesson) {
+  const nav = document.getElementById('round-nav');
+  if (!nav) return;
+  const P = window.VungProgress;
+  let st = {};
+  try { st = P ? P.lessonStatus(P.load(window.localStorage)) : {}; } catch (e) { st = {}; }
+  const row = el('div', { class: 'src-chips', 'aria-label': 'Các bài trong chương' });
+  (lesson.sources || []).forEach((s) => {
+    const r = st[s.relPath];
+    const score = r ? viNumber(P.score10(r.bestCorrect, r.bestTotal)) : '';
+    row.append(el('span', { class: 'src-chip' + (r ? (r.done ? ' ok' : ' try') : ''), title: s.title }, s.no || s.title, r ? (r.done ? ' ✓' : ` · ${score}`) : ''));
+  });
+  nav.replaceChildren(row);
+  nav.hidden = false;
 }
 
 // Hàng chọn lượt của bài chia lượt: "Lượt 1 ✓ · Lượt 2 · …", lượt đang làm được tô đậm.
@@ -1140,10 +1638,35 @@ function leaveLesson() {
   markLessons();
   showOnly('home');
 }
+// Đề Ôn tập chương: nạp các bài luyện tập của chương (bài còn khóa thì không mở được ôn tập) rồi trộn câu.
+async function loadChapterReview(virt) {
+  const CXm = window.VungChapterExtras;
+  let manifest = manifestCache[virt.subject];
+  if (!manifest) manifest = manifestCache[virt.subject] = await window.vungBai.loadManifest(virt.subject);
+  const ch = CXm.findChapter(manifest, virt.subject, virt.chapterId);
+  if (!ch) throw new Error('Không tìm thấy chương');
+  if (ch.reviewLocked) throw new Error('LOCKED');
+  const sources = await Promise.all(ch.lessons.map((l) => window.vungBai.loadLesson(l.relPath)
+    .then((lesson) => ({ relPath: l.relPath, title: l.title, lesson })).catch((e) => { if (String(e && e.message).includes('NOT_DOWNLOADED')) throw e; return null; })));
+  const lesson = CXm.buildReview(ch, sources.filter(Boolean));
+  if (!lesson.items.length) throw new Error('Chương chưa có câu để ôn');
+  return lesson;
+}
 async function openLesson(relPath, mode = 'practice', back = null) {
   lessonBack = typeof back === 'function' ? back : null;
   try {
-    const lesson = await window.vungBai.loadLesson(relPath);
+    const CXm = window.VungChapterExtras;
+    const virt = CXm ? CXm.parsePath(relPath) : null;
+    let lesson;
+    let ncFull = null;
+    if (virt && virt.kind === 'review') {
+      lesson = await loadChapterReview(virt);
+    } else if (virt && virt.kind === 'tier') {
+      ncFull = await window.vungBai.loadLesson(virt.file);
+      lesson = CXm.hasTiers(ncFull) ? CXm.tierLesson(ncFull, virt.tier) : ncFull;
+    } else {
+      lesson = await window.vungBai.loadLesson(relPath);
+    }
     mathOn = MATH_SUBJECTS.has(lesson.subject);
     paintSubject(document.getElementById('lesson'), relPath.split('/')[0], false);
     document.getElementById('breadcrumb').textContent =
@@ -1170,14 +1693,23 @@ async function openLesson(relPath, mode = 'practice', back = null) {
       return;
     }
 
-    document.getElementById('lesson-kicker').textContent = lesson.book === 'Bài tập nâng cao' ? '' : (lesson.chapter || '');
-    document.getElementById('lesson-title').textContent = lesson.lesson;
-    startPractice(lesson, relPath);
+    const advanced = lesson.book === 'Bài tập nâng cao';
+    if (CXm && (advanced || lesson.kind === 'chapter-review')) {
+      // Ôn tập chương và Bài nâng cao: "Toán 8 · Chương II", tên chương ngắn gọn.
+      const ch = CXm.splitChapter(lesson.chapter);
+      document.getElementById('lesson-kicker').textContent = `${SUBJECT_LABELS[relPath.split('/')[0]] || ''} ${lesson.grade} · ${ch.short}`;
+      document.getElementById('lesson-title').textContent = lesson.kind === 'chapter-review' ? lesson.lesson : `Bài nâng cao: ${ch.name}`;
+    } else {
+      document.getElementById('lesson-kicker').textContent = advanced ? '' : (lesson.chapter || '');
+      document.getElementById('lesson-title').textContent = lesson.lesson;
+    }
+    startPractice(lesson, relPath, null, { ncFull });
 
     showOnly('lesson');
     window.scrollTo(0, 0);
   } catch (err) {
     console.error(err);
+    if (err && /LOCKED/.test(String(err.message || err))) { lessonBack = null; showLockedNotice(); return; }
     if (err && String(err.message || err).includes('NOT_DOWNLOADED')) {
       // Khóa đã có bản quyền nhưng nội dung chưa về máy: thử tải ngay và báo khách chờ.
       if (window.vungBai.packsSync) window.vungBai.packsSync().catch(() => {});
@@ -1647,6 +2179,8 @@ function showGiaSu() {
     license: () => lastLicense,
     onBuy: (id) => { showPurchase(id); },
     onExit: () => showLaunch(),
+    exitLabel: null,
+    start: null,
   });
   showOnly('giasu');
 }

@@ -120,9 +120,34 @@ function validateLesson(lesson, relPath) {
   const wr = lesson.writing;
   if (wr && (!wr.prompt || !Array.isArray(wr.keywords) || !Array.isArray(wr.checklist) || !wr.checklist.length || !Array.isArray(wr.sample) || !Number.isInteger(wr.minWords))) errs.push('phần viết: thiếu đề, từ khóa, bảng kiểm, bài mẫu hoặc số từ tối thiểu');
 
+  // Bài nâng cao dạng mới: dạng bài (groups) có mức 1–3 và thẻ "Cách làm"; câu thuộc một dạng.
+  const groupIds = new Set();
+  if (lesson.groups !== undefined) {
+    if (!Array.isArray(lesson.groups) || !lesson.groups.length) errs.push('groups phải là danh sách dạng bài');
+    for (const g of lesson.groups || []) {
+      if (!g.id || groupIds.has(g.id)) errs.push(`dạng bài ${g.id}: thiếu hoặc trùng mã`);
+      groupIds.add(g.id);
+      if (!g.title) errs.push(`dạng bài ${g.id}: thiếu tên`);
+      if (![1, 2, 3].includes(g.tier)) errs.push(`dạng bài ${g.id}: mức phải là 1, 2 hoặc 3`);
+      if (!g.method) errs.push(`dạng bài ${g.id}: thiếu cách làm`);
+    }
+    const used = new Set((lesson.items || []).map((i) => i.group));
+    for (const g of lesson.groups || []) if (!used.has(g.id)) errs.push(`dạng bài ${g.id}: chưa có câu nào`);
+  }
+
   const ids = new Set();
   for (const item of lesson.items || []) {
     const tag = `câu ${item.id}`;
+    if (lesson.groups !== undefined && !groupIds.has(item.group)) errs.push(`${tag}: không thuộc dạng bài nào trong groups`);
+    if (item.hints !== undefined && (!Array.isArray(item.hints) || !item.hints.length || item.hints.some((x) => typeof x !== 'string' || !x))) errs.push(`${tag}: gợi ý từng bước phải là danh sách câu chữ`);
+    if (item.figureSteps !== undefined) {
+      if (!item.figure) errs.push(`${tag}: có các bước vẽ hình nhưng không có hình`);
+      if (!Array.isArray(item.figureSteps) || item.figureSteps.length < 2) errs.push(`${tag}: cần ít nhất 2 bước vẽ hình`);
+      else if (item.figure && fs.existsSync(path.join(CONTENT_DIR, currentSubject, item.figure))) {
+        const svg = fs.readFileSync(path.join(CONTENT_DIR, currentSubject, item.figure), 'utf8');
+        for (let k = 1; k <= item.figureSteps.length; k++) if (!svg.includes(`data-step="${k}"`)) errs.push(`${tag}: hình thiếu phần data-step="${k}"`);
+      }
+    }
     if (ids.has(item.id)) errs.push(`${tag}: trùng mã câu`);
     ids.add(item.id);
     if (!LEVELS.includes(item.level)) errs.push(`${tag}: mức độ không hợp lệ (${item.level})`);
@@ -166,6 +191,11 @@ function validateLesson(lesson, relPath) {
       } else {
         errs.push(...checkExpr(item.expr, item.answer, tag));
       }
+    } else if (item.type === 'order') {
+      // Sắp xếp các bước chứng minh: lines theo đúng thứ tự, không có hai dòng giống nhau.
+      if (!Array.isArray(item.lines) || item.lines.length < 3) errs.push(`${tag}: cần ít nhất 3 bước để sắp xếp`);
+      else if (new Set(item.lines).size !== item.lines.length) errs.push(`${tag}: có hai bước giống nhau`);
+      if (item.expr || item.answer !== undefined) errs.push(`${tag}: câu sắp xếp không dùng expr, answer`);
     } else {
       errs.push(`${tag}: loại câu không được hỗ trợ (${item.type})`);
     }

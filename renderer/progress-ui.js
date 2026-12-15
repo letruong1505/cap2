@@ -52,6 +52,11 @@
       const st = P.lessonStatus(data);
       if (meta.chapterLessons.every((id) => st[id] && st[id].done)) P.noteFeat(data, 'chapters', meta.chapterKey);
     }
+    // Cao thủ chương: đạt đủ các mức của Bài nâng cao một chương.
+    if (meta.ncKey && Array.isArray(meta.ncTiers) && meta.ncTiers.length && P.noteFeat) {
+      const st = P.lessonStatus(data);
+      if (meta.ncTiers.every((id) => st[id] && st[id].done)) P.noteFeat(data, 'masters', meta.ncKey);
+    }
     const gained = updateBadges(data);
     P.save(store(), data);
     if (gained.length) toastBadge(gained);
@@ -129,6 +134,7 @@
     const glyph = { 'diem-10': '10', 'dua-60': '60' }[family];
     if (glyph) { const tx = add('text', { x: '32', y: '46', 'text-anchor': 'middle', 'font-size': '16', 'font-weight': '800', 'font-family': 'inherit', fill: tier >= 0 ? '#15324e' : '#f4f6f9' }); tx.textContent = glyph; }
     else if (family === 'xong-chuong') add('path', { d: 'M22 33h9v14h-9zM33 33h9v14h-9z', fill: 'none', stroke: tier >= 0 ? '#15324e' : '#f4f6f9', 'stroke-width': '2.6', 'stroke-linejoin': 'round' });
+    else if (family === 'cao-thu') add('path', { d: 'M23 47l5-15 4 7 4-7 5 15z', fill: tier >= 0 ? '#ffffff' : '#f4f6f9', stroke: tier >= 0 ? '#15324e' : '#b3bcc8', 'stroke-width': '1.8', 'stroke-linejoin': 'round' });
     else if (family === 'so-sach') add('path', { d: 'M32 28l2.6 7.4L42 38l-7.4 2.6L32 48l-2.6-7.4L22 38l7.4-2.6z', fill: tier >= 0 ? '#ffffff' : '#f4f6f9', stroke: tier >= 0 ? '#15324e' : '#b3bcc8', 'stroke-width': '1.6', 'stroke-linejoin': 'round' });
     else if (tier === 3) add('path', { d: 'M32 30l8 8-8 12-8-12z', fill: '#ffffff', stroke: '#15324e', 'stroke-width': '1.6', 'stroke-linejoin': 'round' });
     else add('path', { d: 'M24 41l6 6 11-12', fill: 'none', stroke: tier >= 0 ? '#15324e' : '#f4f6f9', 'stroke-width': '4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
@@ -409,7 +415,7 @@
       });
       sec.append(box);
       if (window.vungBai && window.vungBai.loadLesson) {
-        window.vungBai.loadLesson(lessonId).then((lesson) => {
+        window.vungBai.loadLesson(String(lessonId).split('#')[0]).then((lesson) => {
           const kids = [h('div', { class: 'meta' }, 'Kiến thức cần nắm')];
           (lesson.requirements || []).forEach((r) => kids.push(h('div', { class: 'kt-line' }, '• ' + r)));
           (lesson.theory || []).forEach((t) => {
