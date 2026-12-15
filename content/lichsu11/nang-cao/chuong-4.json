@@ -16,13 +16,24 @@
   "examples": [],
   "items": [
     {
+      "id": "b7-n01",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 7] Ba lần kháng chiến chống Mông – Nguyên diễn ra vào các năm 1258, 1285 và 1287–1288. Từ lần thứ nhất đến lần thứ ba (1288) cách nhau bao nhiêu năm?",
-      "expr": "1288-1258",
-      "answer": "30",
-      "explain": "1288 − 1258 = 30 năm.",
-      "id": "b7-n01"
+      "type": "mcq",
+      "stem": "[Bài 7] Vì sao nhà Trần ba lần đánh thắng quân Mông – Nguyên hùng mạnh?",
+      "choices": [
+        "Nhờ khối đoàn kết toàn dân (Hội nghị Diên Hồng), nghệ thuật quân sự tài giỏi (\"vườn không nhà trống\", Bạch Đằng)",
+        "Vì quân Mông – Nguyên rất yếu",
+        "Vì có nước khác đánh giúp",
+        "Vì quân Mông – Nguyên không vào nước ta"
+      ],
+      "answer": 0,
+      "explain": "Đoàn kết và tài thao lược của Trần Hưng Đạo là nhân tố quyết định.",
+      "wrong_explain": {
+        "1": "Đó là đội quân mạnh nhất thời bấy giờ.",
+        "2": "Ta tự đánh.",
+        "3": "Họ đã ba lần xâm lược."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",
@@ -45,31 +56,64 @@
       "id": "b7-n02"
     },
     {
+      "id": "b7-n03",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 7] Từ Hiệp ước Nhâm Tuất (1862) đến Hiệp ước Pa-tơ-nốt (1884), triều Nguyễn kí 4 hiệp ước trong bao nhiêu năm?",
-      "expr": "1884-1862",
-      "answer": "22",
-      "explain": "22 năm.",
-      "id": "b7-n03"
+      "type": "mcq",
+      "stem": "[Bài 7] Các hiệp ước triều Nguyễn kí với Pháp (1862–1884) dẫn đến hậu quả gì?",
+      "choices": [
+        "Nước ta từng bước mất độc lập, trở thành thuộc địa của Pháp",
+        "Nước ta giành độc lập",
+        "Pháp rút khỏi Việt Nam",
+        "Triều Nguyễn mạnh lên"
+      ],
+      "answer": 0,
+      "explain": "Hiệp ước Pa-tơ-nốt (1884) đánh dấu nước ta hoàn toàn mất độc lập.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Pháp chiếm cả nước.",
+        "3": "Triều Nguyễn suy yếu."
+      },
+      "concept": true
     },
     {
+      "id": "b8-n01",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 8] Nhà Minh đô hộ nước ta từ 1407 đến 1427 trong bao nhiêu năm?",
-      "expr": "1427-1407",
-      "answer": "20",
-      "explain": "20 năm.",
-      "id": "b8-n01"
+      "type": "mcq",
+      "stem": "[Bài 8] Sắp xếp theo thời gian: (1) Khởi nghĩa Lam Sơn thắng lợi; (2) Khởi nghĩa Lý Bí; (3) Khởi nghĩa Hai Bà Trưng; (4) Khởi nghĩa Tây Sơn.",
+      "choices": [
+        "3 – 2 – 1 – 4",
+        "2 – 3 – 1 – 4",
+        "3 – 1 – 2 – 4",
+        "3 – 2 – 4 – 1"
+      ],
+      "answer": 0,
+      "explain": "Hai Bà Trưng (40) → Lý Bí (542) → Lam Sơn (1418–1427) → Tây Sơn (1771).",
+      "wrong_explain": {
+        "1": "Hai Bà Trưng sớm nhất.",
+        "2": "Lý Bí (542) trước Lam Sơn.",
+        "3": "Lam Sơn trước Tây Sơn."
+      },
+      "concept": true
     },
     {
+      "id": "b8-n02",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 8] Khởi nghĩa Lý Bí (542) và cuộc kháng chiến của Triệu Quang Phục kết thúc năm 602. Nước Vạn Xuân (lập năm 544) tồn tại khoảng bao nhiêu năm?",
-      "expr": "602-544",
-      "answer": "58",
-      "explain": "602 − 544 = 58 năm.",
-      "id": "b8-n02"
+      "type": "mcq",
+      "stem": "[Bài 8] Chiến thuật \"lấy yếu chống mạnh, lấy ít địch nhiều\" trong khởi nghĩa Lam Sơn có giá trị đến các cuộc kháng chiến sau này vì:",
+      "choices": [
+        "Nó phát huy sức mạnh toàn dân, biết chọn thời cơ và địa hình để thắng kẻ mạnh hơn",
+        "Chỉ dùng được thời phong kiến",
+        "Phải có quân đông hơn mới thắng",
+        "Không cần dựa vào dân"
+      ],
+      "answer": 0,
+      "explain": "Bài học này được vận dụng trong kháng chiến chống Pháp, chống Mỹ.",
+      "wrong_explain": {
+        "1": "Vẫn có giá trị lâu dài.",
+        "2": "Ngược lại.",
+        "3": "Ngược lại."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

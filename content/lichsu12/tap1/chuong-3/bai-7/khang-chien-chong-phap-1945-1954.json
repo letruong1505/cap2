@@ -343,49 +343,104 @@
       "id": "q11"
     },
     {
+      "id": "q12",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Chiến dịch Điện Biên Phủ có ba đợt; đợt 1 kéo dài từ 13-3 đến 17-3-1954. Đợt 1 diễn ra bao nhiêu ngày (tính cả hai đầu)?",
-      "expr": "17-13+1",
-      "answer": "5",
-      "explain": "17 − 13 + 1 = 5.",
-      "id": "q12"
+      "type": "mcq",
+      "stem": "Vì sao chiến dịch Điện Biên Phủ được chia thành ba đợt tiến công?",
+      "choices": [
+        "Để tiêu diệt dần từng phân khu, từng cụm cứ điểm của một tập đoàn cứ điểm mạnh",
+        "Vì thiếu bộ đội",
+        "Vì Pháp yêu cầu",
+        "Vì thời tiết xấu"
+      ],
+      "answer": 0,
+      "explain": "Phương châm \"đánh chắc, tiến chắc\": đợt 1 phân khu Bắc, đợt 2 các điểm cao phía Đông, đợt 3 tổng công kích.",
+      "wrong_explain": {
+        "1": "Ta huy động lực lượng lớn.",
+        "2": "Không liên quan.",
+        "3": "Không phải lí do chính."
+      },
+      "concept": true
     },
     {
+      "id": "q13",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Từ Lời kêu gọi toàn quốc kháng chiến (1946) đến Điện Biên Phủ (1954) là bao nhiêu năm?",
-      "expr": "1954-1946",
-      "answer": "8",
-      "explain": "1954 − 1946 = 8.",
-      "id": "q13"
+      "type": "mcq",
+      "stem": "Sắp xếp theo thời gian: (1) Chiến dịch Biên giới; (2) Lời kêu gọi toàn quốc kháng chiến; (3) Chiến dịch Điện Biên Phủ; (4) Chiến dịch Việt Bắc.",
+      "choices": [
+        "2 – 4 – 1 – 3",
+        "4 – 2 – 1 – 3",
+        "2 – 1 – 4 – 3",
+        "2 – 4 – 3 – 1"
+      ],
+      "answer": 0,
+      "explain": "12/1946 → thu – đông 1947 → thu – đông 1950 → 1954.",
+      "wrong_explain": {
+        "1": "Lời kêu gọi (1946) mở đầu.",
+        "2": "Việt Bắc (1947) trước Biên giới (1950).",
+        "3": "Điện Biên Phủ (1954) là cuối cùng."
+      },
+      "concept": true
     },
     {
+      "id": "q14",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Đảng đổi tên thành Đảng Lao động Việt Nam năm 1951; thành lập Đảng 1930. Cách nhau bao nhiêu năm?",
-      "expr": "1951-1930",
-      "answer": "21",
-      "explain": "1951 − 1930 = 21.",
-      "id": "q14"
+      "type": "mcq",
+      "stem": "Việc Đảng ra hoạt động công khai với tên Đảng Lao động Việt Nam (1951) có tác dụng gì?",
+      "choices": [
+        "Tăng cường sự lãnh đạo trực tiếp của Đảng, thúc đẩy kháng chiến đến thắng lợi",
+        "Làm Đảng suy yếu",
+        "Chấm dứt kháng chiến",
+        "Đảng ngừng hoạt động"
+      ],
+      "answer": 0,
+      "explain": "Đại hội II là \"Đại hội kháng chiến thắng lợi\".",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Kháng chiến còn tiếp tục.",
+        "3": "Ngược lại."
+      },
+      "concept": true
     },
     {
+      "id": "q15",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Kế hoạch Na-va hi vọng kết thúc chiến tranh trong 18 tháng, tức bằng bao nhiêu năm (18 : 12)?",
-      "expr": "18/12",
-      "answer": "1.5",
-      "explain": "18 : 12 = 1,5.",
-      "id": "q15"
+      "type": "mcq",
+      "stem": "Vì sao kế hoạch Na-va (1953) thất bại?",
+      "choices": [
+        "Vì cuộc tiến công Đông – Xuân 1953–1954 buộc địch phân tán lực lượng, rồi thất bại hoàn toàn ở Điện Biên Phủ",
+        "Vì Pháp tự huỷ bỏ",
+        "Vì Mỹ phản đối",
+        "Vì Pháp thắng quá nhanh"
+      ],
+      "answer": 0,
+      "explain": "Ta làm phá sản bước đầu rồi đập tan hoàn toàn kế hoạch Na-va.",
+      "wrong_explain": {
+        "1": "Pháp bị buộc phải thất bại.",
+        "2": "Mỹ ủng hộ Pháp.",
+        "3": "Pháp thất bại."
+      },
+      "concept": true
     },
     {
+      "id": "q16",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Chiến dịch Việt Bắc từ tháng 10 đến tháng 12-1947. Kéo dài bao nhiêu tháng (tính 12 − 10)?",
-      "expr": "12-10",
-      "answer": "2",
-      "explain": "Khoảng hai tháng.",
-      "id": "q16"
+      "type": "mcq",
+      "stem": "Thắng lợi chiến dịch Việt Bắc thu – đông 1947 có ý nghĩa gì?",
+      "choices": [
+        "Làm phá sản kế hoạch \"đánh nhanh, thắng nhanh\", buộc Pháp chuyển sang đánh lâu dài",
+        "Kết thúc kháng chiến",
+        "Pháp chiếm được Việt Bắc",
+        "Giải phóng Hà Nội"
+      ],
+      "answer": 0,
+      "explain": "Đây là chiến dịch phản công lớn đầu tiên của ta.",
+      "wrong_explain": {
+        "1": "Kháng chiến còn kéo dài.",
+        "2": "Ngược lại.",
+        "3": "Hà Nội giải phóng năm 1954."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",
