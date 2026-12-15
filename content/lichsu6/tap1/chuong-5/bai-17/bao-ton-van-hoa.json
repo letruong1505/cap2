@@ -162,38 +162,82 @@
     {
       "id": "q04",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Trong: thờ cúng tổ tiên, nhuộm răng, ăn trầu, Nho giáo – có bao nhiêu yếu tố văn hoá bản địa?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "Nho giáo là tiếp thu."
+      "type": "mcq",
+      "stem": "Vì sao làng xã có vai trò quan trọng trong việc giữ gìn văn hoá Việt thời Bắc thuộc?",
+      "choices": [
+        "Vì chính quyền đô hộ quản lí chặt từng gia đình",
+        "Vì làng xã là nơi người Việt sống cộng đồng, truyền dạy tiếng nói, phong tục cho con cháu",
+        "Vì làng xã do người Hán lập ra",
+        "Vì làng xã ở xa nên không ai biết"
+      ],
+      "answer": 1,
+      "explain": "Chính quyền đô hộ khó với tới làng xã; ở đó tiếng nói, phong tục được giữ gìn.",
+      "wrong_explain": {
+        "0": "Chính quyền đô hộ chỉ đặt đến quận, huyện.",
+        "2": "Làng xã là của người Việt.",
+        "3": "Không phải lí do chính."
+      },
+      "concept": true
     },
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Có bao nhiêu tôn giáo được tiếp thu (Nho, Phật, Đạo)?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "3."
+      "type": "mcq",
+      "stem": "Yếu tố văn hoá nào người Việt tiếp thu từ Trung Hoa trong thời Bắc thuộc?",
+      "choices": [
+        "Tục ăn trầu",
+        "Nhuộm răng đen",
+        "Thờ cúng tổ tiên",
+        "Chữ Hán, Nho giáo"
+      ],
+      "answer": 3,
+      "explain": "Chữ Hán, Nho giáo được tiếp thu nhưng đọc, dùng theo cách của người Việt.",
+      "wrong_explain": {
+        "0": "Phong tục bản địa.",
+        "1": "Phong tục bản địa.",
+        "2": "Tín ngưỡng bản địa."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một làng có 300 người, 2/3 tham gia lễ hội. Số người tham gia:",
-      "expr": "200",
-      "answer": "200",
-      "explain": "300·2/3."
+      "type": "mcq",
+      "stem": "Ngày nay chúng ta vẫn nói tiếng Việt sau hơn nghìn năm Bắc thuộc. Điều đó chứng tỏ:",
+      "choices": [
+        "Sức sống mãnh liệt và ý thức giữ gìn bản sắc của dân tộc Việt",
+        "Phương Bắc không đô hộ nước ta",
+        "Người Việt không học chữ Hán",
+        "Tiếng Việt chỉ mới có gần đây"
+      ],
+      "answer": 0,
+      "explain": "Giữ được tiếng nói là giữ được hồn dân tộc, nền tảng để giành lại độc lập.",
+      "wrong_explain": {
+        "1": "Nước ta bị đô hộ hơn nghìn năm.",
+        "2": "Người Việt có học chữ Hán.",
+        "3": "Tiếng Việt có từ thời tổ tiên."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Năm 938 cách năm 2018 bao nhiêu năm?",
-      "expr": "1080",
-      "answer": "1080",
-      "explain": "2018 − 938."
+      "type": "mcq",
+      "stem": "Là học sinh, việc làm nào góp phần giữ gìn bản sắc văn hoá dân tộc như ông cha ta?",
+      "choices": [
+        "Chỉ nói tiếng nước ngoài cho \"sành điệu\"",
+        "Bỏ các lễ hội truyền thống",
+        "Nói, viết tiếng Việt chuẩn mực và tham gia các lễ hội truyền thống ở địa phương",
+        "Không quan tâm đến phong tục quê hương"
+      ],
+      "answer": 2,
+      "explain": "Giữ tiếng Việt trong sáng, trân trọng phong tục là cách giữ bản sắc dân tộc.",
+      "wrong_explain": {
+        "0": "Làm mai một tiếng Việt.",
+        "1": "Lễ hội là di sản văn hoá.",
+        "3": "Cần hiểu và trân trọng phong tục."
+      },
+      "concept": true
     }
   ]
 }

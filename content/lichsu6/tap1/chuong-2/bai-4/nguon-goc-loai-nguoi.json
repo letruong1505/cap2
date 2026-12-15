@@ -189,29 +189,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Quá trình tiến hoá gồm bao nhiêu giai đoạn được nêu (vượn người, người tối cổ, người tinh khôn)?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "3."
+      "type": "mcq",
+      "stem": "Yếu tố nào có vai trò quan trọng nhất giúp vượn người tiến hoá thành người?",
+      "choices": [
+        "Lao động và chế tạo công cụ",
+        "Sống trên cây",
+        "Ăn thịt sống",
+        "Ngủ trong hang"
+      ],
+      "answer": 0,
+      "explain": "Lao động làm đôi tay khéo léo, não phát triển, con người dần hoàn thiện.",
+      "wrong_explain": {
+        "1": "Con người dần rời khỏi cây.",
+        "2": "Không phải yếu tố quyết định.",
+        "3": "Không phải yếu tố quyết định."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Vượn người sống cách đây khoảng 6 triệu năm, người tối cổ khoảng 4 triệu năm. Chênh lệch bao nhiêu triệu năm?",
-      "expr": "2",
-      "answer": "2",
-      "explain": "6 − 4."
+      "type": "mcq",
+      "stem": "Sắp xếp quá trình tiến hoá theo thứ tự: (1) Người tinh khôn; (2) Vượn người; (3) Người tối cổ.",
+      "choices": [
+        "3 – 2 – 1",
+        "2 – 1 – 3",
+        "1 – 3 – 2",
+        "2 – 3 – 1"
+      ],
+      "answer": 3,
+      "explain": "Vượn người (5–6 triệu năm) → Người tối cổ (4 triệu năm) → Người tinh khôn (150 000 năm).",
+      "wrong_explain": {
+        "0": "Vượn người xuất hiện sớm nhất.",
+        "1": "Người tối cổ có trước Người tinh khôn.",
+        "2": "Người tinh khôn xuất hiện muộn nhất."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Trong: Lạng Sơn, Thanh Hoá, Gia Lai, Đồng Nai – có bao nhiêu tỉnh có dấu tích người tối cổ được nêu?",
-      "expr": "4",
-      "answer": "4",
-      "explain": "Cả 4."
+      "type": "mcq",
+      "stem": "Việc tìm thấy răng Người tối cổ ở hang Thẩm Khuyên (Lạng Sơn) chứng tỏ điều gì?",
+      "choices": [
+        "Việt Nam không có người cổ đại",
+        "Việt Nam là một trong những nơi có con người sinh sống từ rất sớm",
+        "Người tối cổ chỉ sống ở châu Phi",
+        "Lạng Sơn là nơi duy nhất có người cổ"
+      ],
+      "answer": 1,
+      "explain": "Dấu tích Người tối cổ cho thấy lãnh thổ Việt Nam có người sinh sống từ rất xa xưa.",
+      "wrong_explain": {
+        "0": "Ngược lại.",
+        "2": "Người tối cổ có mặt ở nhiều nơi, cả Đông Nam Á.",
+        "3": "Còn ở Thanh Hoá, Gia Lai, Đồng Nai…"
+      },
+      "concept": true
     }
   ]
 }

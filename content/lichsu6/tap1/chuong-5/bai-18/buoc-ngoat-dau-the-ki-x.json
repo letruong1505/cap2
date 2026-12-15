@@ -199,29 +199,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Dương Đình Nghệ đánh quân Nam Hán năm 931. Đến năm 938 là bao nhiêu năm?",
-      "expr": "7",
-      "answer": "7",
-      "explain": "938 − 931."
+      "type": "mcq",
+      "stem": "Sắp xếp theo thời gian: (1) Ngô Quyền thắng trên sông Bạch Đằng; (2) Khúc Thừa Dụ giành quyền tự chủ; (3) Dương Đình Nghệ đánh quân Nam Hán; (4) Ngô Quyền xưng vương.",
+      "choices": [
+        "2 – 3 – 1 – 4",
+        "3 – 2 – 1 – 4",
+        "2 – 1 – 3 – 4",
+        "2 – 3 – 4 – 1"
+      ],
+      "answer": 0,
+      "explain": "Khúc Thừa Dụ (905) → Dương Đình Nghệ (931) → Bạch Đằng (938) → xưng vương (939).",
+      "wrong_explain": {
+        "1": "Khúc Thừa Dụ (905) trước Dương Đình Nghệ (931).",
+        "2": "Dương Đình Nghệ (931) trước Bạch Đằng (938).",
+        "3": "Ngô Quyền xưng vương sau chiến thắng."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Chiến thắng Bạch Đằng năm 938. Đến năm 2024 là bao nhiêu năm?",
-      "expr": "1086",
-      "answer": "1086",
-      "explain": "2024 − 938."
+      "type": "mcq",
+      "stem": "Vì sao Ngô Quyền chọn cắm cọc ở cửa sông Bạch Đằng?",
+      "choices": [
+        "Vì sông Bạch Đằng không có thuỷ triều",
+        "Vì muốn chặn đường rút lui của quân Ngô",
+        "Vì cửa sông có thuỷ triều lên xuống mạnh, lợi dụng để nhử địch vào bãi cọc",
+        "Vì quân Nam Hán đi đường bộ"
+      ],
+      "answer": 2,
+      "explain": "Nước lên che bãi cọc, nhử địch vào; nước rút cọc nhô lên đâm thủng thuyền giặc.",
+      "wrong_explain": {
+        "0": "Ngược lại, thuỷ triều lên xuống mạnh.",
+        "1": "Kẻ thù là quân Nam Hán.",
+        "3": "Quân Nam Hán theo đường biển vào sông."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Ngô Quyền xưng vương năm 939, mất năm 944. Ở ngôi bao nhiêu năm?",
-      "expr": "5",
-      "answer": "5",
-      "explain": "944 − 939."
+      "type": "mcq",
+      "stem": "Vì sao chiến thắng Bạch Đằng năm 938 được coi là bước ngoặt lịch sử?",
+      "choices": [
+        "Vì chấm dứt hơn 1 000 năm Bắc thuộc, mở ra thời kì độc lập, tự chủ lâu dài",
+        "Vì nước ta bắt đầu bị đô hộ",
+        "Vì lập ra nước Văn Lang",
+        "Vì Pháp rút khỏi nước ta"
+      ],
+      "answer": 0,
+      "explain": "Từ đây dân tộc bước vào thời kì độc lập lâu dài.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Văn Lang ra đời thế kỉ VII TCN.",
+        "3": "Pháp xâm lược năm 1858."
+      },
+      "concept": true
     }
   ]
 }

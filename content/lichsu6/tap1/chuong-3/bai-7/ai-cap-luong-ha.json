@@ -194,29 +194,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Kim tự tháp Kê-ốp cao khoảng 146 m (khi mới xây), nay còn khoảng 138 m. Đã thấp đi bao nhiêu mét?",
-      "expr": "8",
-      "answer": "8",
-      "explain": "146 − 138."
+      "type": "mcq",
+      "stem": "Vì sao Ai Cập và Lưỡng Hà sớm hình thành nhà nước?",
+      "choices": [
+        "Vì nằm ven các con sông lớn, đất phù sa màu mỡ, thuận lợi cho nông nghiệp",
+        "Vì có nhiều mỏ vàng",
+        "Vì nằm ven biển, giỏi buôn bán",
+        "Vì khí hậu lạnh giá"
+      ],
+      "answer": 0,
+      "explain": "Phù sa sông Nin, Ơ-phrát, Ti-grơ giúp nông nghiệp phát triển sớm, nhà nước ra đời.",
+      "wrong_explain": {
+        "1": "Không phải lí do chính.",
+        "2": "Đây là đặc điểm Hy Lạp, La Mã.",
+        "3": "Khí hậu nóng, khô."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một vòng tròn chia 360 độ theo hệ đếm 60. 360 bằng bao nhiêu lần 60?",
-      "expr": "6",
-      "answer": "6",
-      "explain": "360 : 60."
+      "type": "mcq",
+      "stem": "Ngày nay ta chia 1 giờ thành 60 phút, vòng tròn thành 360 độ. Đó là di sản của:",
+      "choices": [
+        "Người Ai Cập",
+        "Người Ấn Độ",
+        "Người Lưỡng Hà với hệ đếm 60",
+        "Người La Mã"
+      ],
+      "answer": 2,
+      "explain": "Người Lưỡng Hà dùng hệ đếm 60, ngày nay còn dùng trong đo thời gian, góc.",
+      "wrong_explain": {
+        "0": "Ai Cập dùng hệ đếm thập phân.",
+        "1": "Ấn Độ sáng tạo chữ số 0.",
+        "3": "La Mã để lại chữ La-tinh."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Bộ luật Ham-mu-ra-bi ra đời khoảng năm 1754 TCN. Đến năm 2024 là bao nhiêu năm?",
-      "expr": "1754+2024-1",
-      "answer": "3777",
-      "explain": "3 777 năm."
+      "type": "mcq",
+      "stem": "Vì sao người Ai Cập cổ đại giỏi hình học?",
+      "choices": [
+        "Vì họ thích vẽ tranh",
+        "Vì sau mỗi mùa lũ sông Nin phải đo đạc lại ruộng đất và xây kim tự tháp",
+        "Vì có máy tính",
+        "Vì học từ người Hy Lạp"
+      ],
+      "answer": 1,
+      "explain": "Nhu cầu đo ruộng sau lũ và xây công trình đồ sộ thúc đẩy hình học phát triển.",
+      "wrong_explain": {
+        "0": "Không phải lí do chính.",
+        "2": "Thời đó chưa có máy tính.",
+        "3": "Ai Cập có trước Hy Lạp."
+      },
+      "concept": true
     }
   ]
 }

@@ -194,29 +194,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Từ năm 40 đến năm 43 (khởi nghĩa Hai Bà Trưng bị đàn áp) là bao nhiêu năm?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "43 − 40."
+      "type": "mcq",
+      "stem": "Sắp xếp các cuộc khởi nghĩa theo thời gian: (1) Lý Bí; (2) Bà Triệu; (3) Mai Thúc Loan; (4) Hai Bà Trưng.",
+      "choices": [
+        "4 – 2 – 3 – 1",
+        "4 – 2 – 1 – 3",
+        "2 – 4 – 1 – 3",
+        "4 – 1 – 2 – 3"
+      ],
+      "answer": 1,
+      "explain": "Hai Bà Trưng (40) → Bà Triệu (248) → Lý Bí (542) → Mai Thúc Loan (713).",
+      "wrong_explain": {
+        "0": "Lý Bí (542) trước Mai Thúc Loan (713).",
+        "2": "Hai Bà Trưng (40) là sớm nhất.",
+        "3": "Bà Triệu (248) trước Lý Bí (542)."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Từ năm 544 đến năm 602 (nhà Tiền Lý tồn tại) là bao nhiêu năm?",
-      "expr": "58",
-      "answer": "58",
-      "explain": "602 − 544."
+      "type": "mcq",
+      "stem": "Việc Lý Bí đặt tên nước là Vạn Xuân thể hiện mong muốn gì?",
+      "choices": [
+        "Mong đất nước mãi mãi độc lập, trường tồn",
+        "Mong được nhà Lương phong vương",
+        "Mong dời đô về Trung Quốc",
+        "Mong mùa xuân dài hơn"
+      ],
+      "answer": 0,
+      "explain": "\"Vạn Xuân\" nghĩa là muôn mùa xuân, thể hiện ý chí độc lập lâu dài.",
+      "wrong_explain": {
+        "1": "Lý Bí đánh đuổi quân Lương.",
+        "2": "Lý Bí đóng đô ở cửa sông Tô Lịch.",
+        "3": "Không phải ý nghĩa của tên nước."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Khởi nghĩa Mai Thúc Loan năm 713. Năm đó thuộc thế kỉ thứ mấy?",
-      "expr": "8",
-      "answer": "8",
-      "explain": "Thế kỉ VIII."
+      "type": "mcq",
+      "stem": "Điểm chung của các cuộc khởi nghĩa trước thế kỉ X là:",
+      "choices": [
+        "Đều thắng lợi lâu dài",
+        "Đều do người nước ngoài lãnh đạo",
+        "Đều nhằm chống ách đô hộ của phương Bắc, giành độc lập",
+        "Đều diễn ra ở Nam Bộ"
+      ],
+      "answer": 2,
+      "explain": "Các cuộc khởi nghĩa thể hiện ý chí đấu tranh giành độc lập của nhân dân ta.",
+      "wrong_explain": {
+        "0": "Phần lớn bị đàn áp.",
+        "1": "Do người Việt lãnh đạo.",
+        "3": "Chủ yếu ở Bắc Bộ, Bắc Trung Bộ."
+      },
+      "concept": true
     }
   ]
 }
