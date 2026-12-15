@@ -10,129 +10,266 @@
   "theory": [
     {
       "type": "text",
-      "content": "Các câu nâng cao của chương, gộp từ các bài đã học. Tên bài hiển thị trong ngoặc ở đầu mỗi câu. Hãy ôn lại lý thuyết và ví dụ của bài đó trước khi làm."
+      "content": "Bài nâng cao chia theo dạng bài và 3 mức khó. Mỗi dạng có thẻ \"Cách làm\" ngắn; mỗi câu có gợi ý từng bước, xem hết gợi ý mới hiện lời giải."
     }
   ],
   "examples": [],
+  "groups": [
+    {
+      "id": "g1",
+      "tier": 1,
+      "title": "Tính giá trị biểu thức khi biết x + y và xy",
+      "method": "Đưa biểu thức về x + y và xy bằng hằng đẳng thức. Ví dụ: x² + y² = (x + y)² − 2xy; x³ + y³ = (x + y)³ − 3xy(x + y)."
+    },
+    {
+      "id": "g2",
+      "tier": 1,
+      "title": "Tính nhanh bằng hằng đẳng thức (101² − 99², 99³ + 1…)",
+      "method": "Viết các số về dạng a ± b với a tròn chục, tròn trăm rồi dùng hằng đẳng thức: a² − b² = (a − b)(a + b), a³ + b³ = (a + b)(a² − ab + b²)."
+    },
+    {
+      "id": "g3",
+      "tier": 2,
+      "title": "Phân tích đa thức thành nhân tử bằng cách thêm bớt hạng tử",
+      "method": "Thêm và bớt cùng một hạng tử để tạo bình phương của một tổng (hiệu), rồi đưa về hiệu hai bình phương A² − B² = (A − B)(A + B)."
+    },
+    {
+      "id": "g4",
+      "tier": 3,
+      "title": "Tìm giá trị nhỏ nhất, lớn nhất của biểu thức bậc hai",
+      "method": "Tách biểu thức thành (bình phương) + số: A = (x − a)² + m ≥ m nên GTNN là m, đạt khi x = a. Nếu A = m − (x − a)² thì GTLN là m."
+    }
+  ],
   "items": [
     {
-      "id": "b6-n01",
+      "id": "n2-g1-1",
       "level": "Nâng cao",
+      "group": "g1",
       "type": "fill",
-      "stem": "[Bài 6] Tính nhanh 101² − 99².",
-      "expr": "(101-99)*(101+99)",
-      "answer": "400",
-      "explain": "Cách giải: dùng a² − b² = (a − b)(a + b) = 2·200 = 400."
-    },
-    {
-      "id": "b6-n02",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 6] Tính nhanh 99² bằng hằng đẳng thức (100 − 1)².",
-      "expr": "100*100-2*100+1",
-      "answer": "9801",
-      "explain": "(100 − 1)² = 100² − 2·100·1 + 1² = 10 000 − 200 + 1 = 9 801."
-    },
-    {
-      "id": "b6-n03",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 6] Cho x + y = 7 và xy = 10. Tính x² + y².",
-      "expr": "7*7-2*10",
-      "answer": "29",
-      "explain": "Cách giải: x² + y² = (x + y)² − 2xy = 49 − 20 = 29."
-    },
-    {
-      "id": "b7-n01",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 7] Tính nhanh 11³ bằng hằng đẳng thức (10 + 1)³.",
-      "expr": "1000+3*100+3*10+1",
-      "answer": "1331",
-      "explain": "(10 + 1)³ = 10³ + 3·10²·1 + 3·10·1² + 1³ = 1000 + 300 + 30 + 1 = 1331."
-    },
-    {
-      "id": "b7-n02",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 7] Cho x − y = 2 và xy = 3. Tính x³ − y³.",
-      "expr": "2*2*2+3*3*2",
-      "answer": "26",
-      "explain": "Từ (x − y)³ = x³ − y³ − 3xy(x − y) suy ra x³ − y³ = (x − y)³ + 3xy(x − y) = 8 + 3·3·2 = 26."
-    },
-    {
-      "id": "b8-n01",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 8] Tính nhanh 99³ + 1.",
-      "expr": "(99+1)*(99*99-99+1)",
-      "answer": "970300",
-      "explain": "a³ + b³ = (a + b)(a² − ab + b²) với a = 99, b = 1: 100·(9801 − 99 + 1) = 100·9703 = 970 300."
-    },
-    {
-      "id": "b8-n02",
-      "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 8] Cho x + y = 5 và xy = 4. Tính x³ + y³.",
+      "stem": "Cho x + y = 5 và xy = 4. Tính x³ + y³.",
       "expr": "5*5*5-3*4*5",
       "answer": "65",
-      "explain": "x³ + y³ = (x + y)³ − 3xy(x + y) = 125 − 60 = 65."
+      "explain": "x³ + y³ = (x + y)³ − 3xy(x + y) = 5³ − 3·4·5 = 125 − 60 = 65.",
+      "hints": [
+        "Viết x³ + y³ = (x + y)³ − 3xy(x + y).",
+        "Thay x + y = 5 và xy = 4: 5³ − 3·4·5.",
+        "Tính 125 − 60."
+      ]
     },
     {
-      "id": "b8-n03",
+      "id": "n2-g1-2",
       "level": "Nâng cao",
+      "group": "g1",
+      "type": "fill",
+      "stem": "Cho x + y = 7 và xy = 10. Tính x² + y².",
+      "expr": "7*7-2*10",
+      "answer": "29",
+      "explain": "x² + y² = (x + y)² − 2xy = 49 − 20 = 29.",
+      "hints": [
+        "Viết x² + y² = (x + y)² − 2xy.",
+        "Thay số: 7² − 2·10."
+      ]
+    },
+    {
+      "id": "n2-g1-3",
+      "level": "Nâng cao",
+      "group": "g1",
+      "type": "fill",
+      "stem": "Cho x − y = 3 và xy = 4. Tính x³ − y³.",
+      "expr": "3*3*3+3*4*3",
+      "answer": "63",
+      "explain": "x³ − y³ = (x − y)³ + 3xy(x − y) = 27 + 3·4·3 = 27 + 36 = 63.",
+      "hints": [
+        "Khai triển (x − y)³ = x³ − y³ − 3xy(x − y), suy ra x³ − y³ = (x − y)³ + 3xy(x − y).",
+        "Thay x − y = 3 và xy = 4: 3³ + 3·4·3."
+      ]
+    },
+    {
+      "id": "n2-g2-1",
+      "level": "Nâng cao",
+      "group": "g2",
+      "type": "fill",
+      "stem": "Tính nhanh 101² − 99².",
+      "expr": "(101-99)*(101+99)",
+      "answer": "400",
+      "explain": "101² − 99² = (101 − 99)(101 + 99) = 2·200 = 400.",
+      "hints": [
+        "Đây là hiệu hai bình phương a² − b² với a = 101, b = 99.",
+        "a² − b² = (a − b)(a + b) = 2·200."
+      ]
+    },
+    {
+      "id": "n2-g2-2",
+      "level": "Nâng cao",
+      "group": "g2",
+      "type": "fill",
+      "stem": "Tính nhanh 99³ + 1.",
+      "expr": "(99+1)*(99*99-99+1)",
+      "answer": "970300",
+      "explain": "99³ + 1 = (99 + 1)(99² − 99 + 1) = 100·(9 801 − 99 + 1) = 100·9 703 = 970 300.",
+      "hints": [
+        "Viết 1 = 1³ để có tổng hai lập phương a³ + b³ với a = 99, b = 1.",
+        "a³ + b³ = (a + b)(a² − ab + b²) = 100·(99² − 99 + 1).",
+        "99² = 9 801, nên trong ngoặc là 9 703."
+      ]
+    },
+    {
+      "id": "n2-g2-3",
+      "level": "Nâng cao",
+      "group": "g2",
+      "type": "fill",
+      "stem": "Tính nhanh 52·48.",
+      "expr": "50*50-2*2",
+      "answer": "2496",
+      "explain": "52·48 = (50 + 2)(50 − 2) = 50² − 2² = 2 500 − 4 = 2 496.",
+      "hints": [
+        "Viết 52 = 50 + 2 và 48 = 50 − 2.",
+        "Dùng (a + b)(a − b) = a² − b²."
+      ]
+    },
+    {
+      "id": "n2-g3-1",
+      "level": "Nâng cao",
+      "group": "g3",
       "type": "mcq",
-      "stem": "[Bài 8] Phân tích x³ − 8 thành nhân tử:",
+      "concept": true,
+      "stem": "Phân tích x⁴ + 4 thành nhân tử.",
       "choices": [
-        "(x − 2)(x² + 2x + 4)",
-        "(x − 2)(x² − 2x + 4)",
-        "(x + 2)(x² − 2x + 4)",
-        "(x − 2)³"
+        "(x² − 2x + 2)(x² + 2x + 2)",
+        "(x² + 2)²",
+        "(x² − 2)(x² + 2)",
+        "(x² + 2x − 2)(x² − 2x − 2)"
       ],
       "answer": 0,
-      "explain": "Dùng a³ − b³ = (a − b)(a² + ab + b²) với a = x, b = 2.",
       "wrong_explain": {
-        "1": "Dấu của hạng tử giữa phải là +2x với hiệu hai lập phương.",
-        "2": "Đây là phân tích của x³ + 8.",
-        "3": "(x − 2)³ = x³ − 6x² + 12x − 8, không phải x³ − 8."
+        "1": "(x² + 2)² = x⁴ + 4x² + 4, thừa 4x² so với x⁴ + 4.",
+        "2": "(x² − 2)(x² + 2) = x⁴ − 4, sai dấu số hạng tự do.",
+        "3": "Nhân ra được (x² − 2)² − 4x² = x⁴ − 8x² + 4, không bằng x⁴ + 4."
       },
-      "concept": true
+      "explain": "Thêm bớt 4x²: x⁴ + 4 = (x⁴ + 4x² + 4) − 4x² = (x² + 2)² − (2x)² = (x² − 2x + 2)(x² + 2x + 2).",
+      "hints": [
+        "x⁴ + 4 thiếu hạng tử nào để thành (x² + 2)²? Đó là 4x².",
+        "Thêm rồi bớt 4x²: x⁴ + 4 = (x² + 2)² − (2x)².",
+        "Dùng hiệu hai bình phương."
+      ]
     },
     {
-      "id": "b9-n01",
+      "id": "n2-g3-2",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 9] Tính nhanh 85·15 + 15·15.",
-      "expr": "15*(85+15)",
-      "answer": "1500",
-      "explain": "Đặt nhân tử chung 15: 15·(85 + 15) = 15·100 = 1500."
+      "group": "g3",
+      "type": "mcq",
+      "concept": true,
+      "stem": "Phân tích x⁴ + 64 thành nhân tử.",
+      "choices": [
+        "(x² − 4x + 8)(x² + 4x + 8)",
+        "(x² + 8)²",
+        "(x² − 8x + 8)(x² + 8x + 8)",
+        "(x² + 4x − 8)(x² − 4x − 8)"
+      ],
+      "answer": 0,
+      "wrong_explain": {
+        "1": "(x² + 8)² = x⁴ + 16x² + 64, thừa 16x².",
+        "2": "Nhân ra được (x² + 8)² − 64x² = x⁴ − 48x² + 64.",
+        "3": "Nhân ra được (x² − 8)² − 16x² = x⁴ − 32x² + 64."
+      },
+      "explain": "Thêm bớt 16x²: x⁴ + 64 = (x² + 8)² − (4x)² = (x² − 4x + 8)(x² + 4x + 8).",
+      "hints": [
+        "Để x⁴ + 64 thành (x² + 8)² cần thêm 2·x²·8 = 16x².",
+        "x⁴ + 64 = (x² + 8)² − (4x)²."
+      ]
     },
     {
-      "id": "b9-n02",
+      "id": "n2-g3-3",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 9] Tính nhanh 2024² − 2023².",
-      "expr": "2024+2023",
-      "answer": "4047",
-      "explain": "a² − b² = (a − b)(a + b) = 1·4047 = 4047."
+      "group": "g3",
+      "type": "mcq",
+      "concept": true,
+      "stem": "Phân tích x² − 6x + 5 thành nhân tử bằng cách thêm bớt.",
+      "choices": [
+        "(x − 1)(x − 5)",
+        "(x + 1)(x + 5)",
+        "(x − 2)(x − 3)",
+        "(x − 3)² − 4"
+      ],
+      "answer": 0,
+      "wrong_explain": {
+        "1": "(x + 1)(x + 5) = x² + 6x + 5, sai dấu của 6x.",
+        "2": "(x − 2)(x − 3) = x² − 5x + 6, không đúng.",
+        "3": "Đúng là bằng nhau, nhưng (x − 3)² − 4 vẫn là một hiệu, chưa phải tích các nhân tử."
+      },
+      "explain": "x² − 6x + 5 = (x² − 6x + 9) − 4 = (x − 3)² − 2² = (x − 3 − 2)(x − 3 + 2) = (x − 5)(x − 1).",
+      "hints": [
+        "Tạo bình phương: x² − 6x + 9 = (x − 3)², nên cần thêm 4 rồi bớt 4.",
+        "x² − 6x + 5 = (x − 3)² − 2²."
+      ]
     },
     {
-      "id": "b9-n03",
+      "id": "n2-g3-4",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 9] Tìm tổng các nghiệm của phương trình x² − 7x + 10 = 0.",
-      "expr": "2+5",
-      "answer": "7",
-      "explain": "Phân tích: x² − 7x + 10 = (x − 2)(x − 5) = 0 nên x = 2 hoặc x = 5. Tổng hai nghiệm là 7."
+      "group": "g3",
+      "type": "mcq",
+      "concept": true,
+      "stem": "Phân tích x² + 4x − 21 thành nhân tử.",
+      "choices": [
+        "(x − 3)(x + 7)",
+        "(x + 3)(x − 7)",
+        "(x + 2)(x − 21)",
+        "(x − 3)(x − 7)"
+      ],
+      "answer": 0,
+      "wrong_explain": {
+        "1": "(x + 3)(x − 7) = x² − 4x − 21, sai dấu của 4x.",
+        "2": "(x + 2)(x − 21) = x² − 19x − 42.",
+        "3": "(x − 3)(x − 7) = x² − 10x + 21."
+      },
+      "explain": "x² + 4x − 21 = (x² + 4x + 4) − 25 = (x + 2)² − 5² = (x + 2 − 5)(x + 2 + 5) = (x − 3)(x + 7).",
+      "hints": [
+        "x² + 4x + 4 = (x + 2)². Vậy x² + 4x − 21 = (x + 2)² − 25.",
+        "Dùng hiệu hai bình phương với 25 = 5²."
+      ]
     },
     {
-      "id": "b9-n04",
+      "id": "n2-g4-1",
       "level": "Nâng cao",
+      "group": "g4",
       "type": "fill",
-      "stem": "[Bài 9] Cho 2x + y = 7 và 2x − y = 3. Tính 4x² − y².",
-      "expr": "7*3",
-      "answer": "21",
-      "explain": "4x² − y² = (2x − y)(2x + y) = 3·7 = 21."
+      "stem": "Tìm giá trị nhỏ nhất của A = x² − 6x + 10.",
+      "expr": "10-9",
+      "answer": "1",
+      "explain": "A = (x² − 6x + 9) + 1 = (x − 3)² + 1 ≥ 1. GTNN của A là 1, đạt khi x = 3.",
+      "hints": [
+        "Tách 10 = 9 + 1 để có x² − 6x + 9 = (x − 3)².",
+        "(x − 3)² ≥ 0 với mọi x."
+      ]
+    },
+    {
+      "id": "n2-g4-2",
+      "level": "Nâng cao",
+      "group": "g4",
+      "type": "fill",
+      "stem": "Tìm giá trị lớn nhất của B = −x² + 4x + 1.",
+      "expr": "1+4",
+      "answer": "5",
+      "explain": "B = −(x² − 4x + 4) + 5 = 5 − (x − 2)² ≤ 5. GTLN của B là 5, đạt khi x = 2.",
+      "hints": [
+        "Đặt dấu trừ ra ngoài: B = −(x² − 4x) + 1.",
+        "x² − 4x = (x − 2)² − 4, nên B = 5 − (x − 2)²."
+      ]
+    },
+    {
+      "id": "n2-g4-3",
+      "level": "Nâng cao",
+      "group": "g4",
+      "type": "fill",
+      "stem": "Tìm giá trị nhỏ nhất của C = x² + y² − 2x + 4y + 7.",
+      "expr": "7-1-4",
+      "answer": "2",
+      "explain": "C = (x² − 2x + 1) + (y² + 4y + 4) + 2 = (x − 1)² + (y + 2)² + 2 ≥ 2. GTNN là 2, đạt khi x = 1, y = −2.",
+      "hints": [
+        "Gom theo từng biến: (x² − 2x) + (y² + 4y) + 7.",
+        "x² − 2x = (x − 1)² − 1 và y² + 4y = (y + 2)² − 4.",
+        "C = (x − 1)² + (y + 2)² + 2."
+      ]
     }
   ]
 }

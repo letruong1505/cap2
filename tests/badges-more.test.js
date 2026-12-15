@@ -28,7 +28,7 @@ test('chỉ gửi huy hiệu Học đều lên máy chủ (app phụ huynh bản
   const data = P.load(mem());
   data.feats = { chapters: { a: 1, b: 1, c: 1 }, perfect: {}, clears: { '2026-12-14': 1 }, race: 20 };
   B.update(data, { now: at(2026, 12, 14) });
-  assert.equal(data.badges.items.length, 5);
+  assert.equal(data.badges.items.length, 6);
   const s = B.slim(data.badges);
   assert.deepEqual(s.items.map((x) => x.id), ['hoc-deu']);
 });

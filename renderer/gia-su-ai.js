@@ -50,7 +50,7 @@
         return h('li', {}, r);
       }))));
     body.replaceChildren(
-      h('button', { class: 'back-link', type: 'button', onclick: () => ctx.onExit() }, '← Chọn khóa'),
+      h('button', { class: 'back-link', type: 'button', onclick: () => ctx.onExit() }, ctx.exitLabel || '← Chọn khóa'),
       h('header', { class: 'screen-head' }, h('p', { class: 'screen-kicker' }, 'Khóa Kỹ năng'), h('h1', {}, 'Gia sư AI'),
         h('p', { class: 'screen-sub' }, own ? 'Anh/Chị đã mua khóa này. Mở từng bài bên dưới để học.'
           : 'Học cách dùng AI như một gia sư: An toàn, biết kiểm chứng, tự tìm lỗ hổng kiến thức và xây lộ trình học riêng. Phần mở đầu, Bài 1 và Bài 2 xem miễn phí; các bài còn lại mở khi mua khóa.'),
@@ -93,7 +93,12 @@
   }
 
   window.GiaSuAi = {
-    open(c) { ctx = Object.assign(ctx, c || {}); body = document.getElementById('giasu-body'); listScreen(); },
+    // c.start: mở thẳng một bài (ví dụ 'bai5' từ thẻ Gia sư AI cuối chương), nếu bài đó đang mở được; c.exitLabel: chữ của nút quay ra.
+    open(c) {
+      ctx = Object.assign(ctx, c || {});
+      body = document.getElementById('giasu-body');
+      if (ctx.start && content()[ctx.start] && canOpen(ctx.start)) lessonScreen(ctx.start); else listScreen();
+    },
     _keys: PARTS.flatMap((p) => p.keys), _free: FREE,
   };
 })();

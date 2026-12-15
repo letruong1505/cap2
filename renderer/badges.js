@@ -10,6 +10,7 @@
    - Xong chương: đạt mọi bài luyện tập của một chương.
    - Điểm 10: số bài đã có một lần làm đúng hết (mỗi bài tính một lần).
    - Sổ sạch: số ngày ôn hết câu đến hạn trong Sổ câu sai và đúng cả.
+   - Cao thủ chương: số chương đã đạt đủ các mức Bài nâng cao.
    - Đua 60 giây: số câu đúng nhiều nhất trong một ván Đua 60 giây.
    Chỉ huy hiệu "Học đều" được gửi lên máy chủ (app phụ huynh bản cũ chỉ hiểu loại này). */
 (function (root, factory) {
@@ -38,6 +39,8 @@
       rule: 'Mỗi bài làm đúng hết các câu được tính một lần.', msg: 'Chúc mừng! Con đã làm đúng hết nhiều bài.' },
     { id: 'so-sach', name: 'Sổ sạch', th: [1, 5, 15, 40], unit: 'ngày', of: (f) => Object.keys(f.clears || {}).length,
       rule: 'Ôn hết các câu đến hạn trong Sổ câu sai và đúng cả, mỗi ngày tính một lần.', msg: 'Chúc mừng! Con đã dọn sạch Sổ câu sai.' },
+    { id: 'cao-thu', name: 'Cao thủ chương', th: [1, 3, 6, 12], unit: 'chương', of: (f) => Object.keys(f.masters || {}).length,
+      rule: 'Đạt đủ các mức Bài nâng cao của một chương.', msg: 'Chúc mừng! Con đã chinh phục Bài nâng cao của một chương.' },
     { id: 'dua-60', name: 'Đua 60 giây', th: [8, 12, 16, 20], unit: 'câu', of: (f) => Math.max(0, f.race | 0),
       rule: 'Số câu đúng nhiều nhất trong một ván Đua 60 giây.', msg: 'Chúc mừng! Con trả lời rất nhanh trong Đua 60 giây.' },
   ];
