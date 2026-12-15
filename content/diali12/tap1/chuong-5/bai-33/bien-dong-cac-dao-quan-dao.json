@@ -313,22 +313,44 @@
       "id": "q10"
     },
     {
+      "id": "q11",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Năm 2022 nước ta có 1 thành phố đảo và 11 huyện đảo. Có bao nhiêu đơn vị hành chính đảo?",
-      "expr": "1+11",
-      "answer": "12",
-      "explain": "1 + 11 = 12.",
-      "id": "q11"
+      "type": "mcq",
+      "stem": "Các huyện đảo của nước ta có vai trò gì?",
+      "choices": [
+        "Là căn cứ để khẳng định chủ quyền, khai thác kinh tế biển và bảo vệ vùng biển",
+        "Không có vai trò",
+        "Chỉ là điểm du lịch",
+        "Chỉ để nuôi cá"
+      ],
+      "answer": 0,
+      "explain": "Đảo và quần đảo có ý nghĩa kinh tế và quốc phòng.",
+      "wrong_explain": {
+        "1": "Có vai trò lớn.",
+        "2": "Không chỉ du lịch.",
+        "3": "Không chỉ nuôi cá."
+      },
+      "concept": true
     },
     {
+      "id": "q12",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Năm 2022 nước ta có 34 cảng biển: 2 đặc biệt, 11 loại I, 7 loại II. Có bao nhiêu cảng loại III?",
-      "expr": "34-2-11-7",
-      "answer": "14",
-      "explain": "34 − 2 − 11 − 7 = 14.",
-      "id": "q12"
+      "type": "mcq",
+      "stem": "Vì sao cần đầu tư phát triển các cảng biển nước sâu?",
+      "choices": [
+        "Để đón tàu trọng tải lớn, giảm chi phí vận tải và tăng sức cạnh tranh xuất nhập khẩu",
+        "Để giảm xuất khẩu",
+        "Vì cảng nhỏ đủ dùng",
+        "Không cần thiết"
+      ],
+      "answer": 0,
+      "explain": "Cảng nước sâu là hạ tầng quan trọng cho thương mại quốc tế.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Không đón được tàu lớn.",
+        "3": "Rất cần thiết."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",
@@ -358,13 +380,24 @@
       "id": "q15"
     },
     {
+      "id": "q16",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Giả sử biển rộng gấp 3 lần đất liền 330 nghìn km². Diện tích biển là bao nhiêu nghìn km²?",
-      "expr": "3*330",
-      "answer": "990",
-      "explain": "3 × 330 = 990.",
-      "id": "q16"
+      "type": "mcq",
+      "stem": "Vì sao phát triển tổng hợp kinh tế biển là hướng đi đúng đắn?",
+      "choices": [
+        "Vì biển rộng, giàu tài nguyên; khai thác tổng hợp mới hiệu quả và bảo vệ được môi trường",
+        "Vì chỉ nên phát triển một ngành",
+        "Vì biển nghèo tài nguyên",
+        "Vì không cần bảo vệ môi trường biển"
+      ],
+      "answer": 0,
+      "explain": "Các ngành kinh tế biển liên quan chặt chẽ với nhau.",
+      "wrong_explain": {
+        "1": "Không hiệu quả.",
+        "2": "Ngược lại.",
+        "3": "Ngược lại."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

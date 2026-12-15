@@ -265,22 +265,44 @@
       "id": "q08"
     },
     {
+      "id": "q09",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Tổng lượng phù sa của các sông khoảng 200 triệu tấn/năm. Sau 5 năm, nếu không đổi, tổng lượng phù sa khoảng bao nhiêu triệu tấn?",
-      "expr": "200*5",
-      "answer": "1000",
-      "explain": "200 × 5 = 1 000 triệu tấn.",
-      "id": "q09"
+      "type": "mcq",
+      "stem": "Vì sao các sông ở nước ta có lượng phù sa lớn?",
+      "choices": [
+        "Vì mưa nhiều, tập trung theo mùa trên địa hình đồi núi dốc, quá trình xâm thực mạnh",
+        "Vì sông chảy qua sa mạc",
+        "Vì nước ta ít mưa",
+        "Vì sông ngắn và chảy chậm"
+      ],
+      "answer": 0,
+      "explain": "Xâm thực mạnh ở miền đồi núi cung cấp nhiều phù sa cho sông.",
+      "wrong_explain": {
+        "1": "Nước ta không có sa mạc.",
+        "2": "Nước ta mưa nhiều.",
+        "3": "Không phải nguyên nhân."
+      },
+      "concept": true
     },
     {
+      "id": "q10",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một trạm có lượng mưa năm 2 400 mm. Lượng mưa trung bình mỗi tháng là bao nhiêu mm?",
-      "expr": "2400/12",
-      "answer": "200",
-      "explain": "2400/12 = 200 mm.",
-      "id": "q10"
+      "type": "mcq",
+      "stem": "Một trạm có lượng mưa năm 2 400 mm nhưng tập trung tới 80% vào mùa mưa. Điều này gây khó khăn gì cho sản xuất?",
+      "choices": [
+        "Mùa mưa dễ ngập úng, lũ lụt; mùa khô thiếu nước tưới",
+        "Không ảnh hưởng gì",
+        "Cây trồng luôn đủ nước quanh năm",
+        "Chỉ gây khó khăn cho công nghiệp"
+      ],
+      "answer": 0,
+      "explain": "Mưa phân hoá theo mùa đòi hỏi phải làm thuỷ lợi.",
+      "wrong_explain": {
+        "1": "Có ảnh hưởng.",
+        "2": "Mùa khô thiếu nước.",
+        "3": "Ảnh hưởng nhiều nhất tới nông nghiệp."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",

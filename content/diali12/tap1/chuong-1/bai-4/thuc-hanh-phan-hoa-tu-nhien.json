@@ -172,13 +172,24 @@
       "id": "q05"
     },
     {
+      "id": "q06",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Báo cáo theo cấu trúc gợi ý gồm bao nhiêu phần (mở đầu, nội dung, kết luận, nguồn tham khảo)?",
-      "expr": "4",
-      "answer": "4",
-      "explain": "Bốn phần.",
-      "id": "q06"
+      "type": "mcq",
+      "stem": "Khi viết báo cáo so sánh thiên nhiên miền Bắc và miền Nam, cách sắp xếp hợp lí là:",
+      "choices": [
+        "Mở đầu nêu vấn đề, nội dung so sánh theo từng tiêu chí có số liệu, kết luận, ghi nguồn",
+        "Chỉ chép số liệu không nhận xét",
+        "Viết kết luận trước, không cần dẫn chứng",
+        "Không cần ghi nguồn tham khảo"
+      ],
+      "answer": 0,
+      "explain": "Báo cáo cần có cấu trúc rõ ràng, dẫn chứng và nguồn.",
+      "wrong_explain": {
+        "1": "Cần nhận xét, giải thích.",
+        "2": "Kết luận phải dựa trên dẫn chứng.",
+        "3": "Cần ghi nguồn."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",
@@ -199,13 +210,24 @@
       "id": "q08"
     },
     {
+      "id": "q09",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Báo cáo cần so sánh 3 trạm khí tượng, mỗi trạm nêu 2 chỉ số (nhiệt độ, lượng mưa). Tổng số số liệu cần thu thập là bao nhiêu?",
-      "expr": "3*2",
-      "answer": "6",
-      "explain": "3 × 2 = 6 số liệu.",
-      "id": "q09"
+      "type": "mcq",
+      "stem": "Để chứng minh khí hậu phân hoá Bắc – Nam, nên chọn các trạm khí tượng nào?",
+      "choices": [
+        "Một trạm ở miền Bắc, một ở miền Trung và một ở miền Nam, so sánh nhiệt độ và lượng mưa",
+        "Ba trạm cùng một tỉnh",
+        "Chỉ một trạm ở Hà Nội",
+        "Ba trạm cùng ở vùng núi cao"
+      ],
+      "answer": 0,
+      "explain": "Các trạm phải trải dài theo chiều Bắc – Nam mới thấy sự phân hoá.",
+      "wrong_explain": {
+        "1": "Không thấy sự phân hoá.",
+        "2": "Không đủ để so sánh.",
+        "3": "Bị ảnh hưởng của độ cao."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

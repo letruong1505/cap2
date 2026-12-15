@@ -292,13 +292,24 @@
       "id": "q08"
     },
     {
+      "id": "q09",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Vùng gồm TP. Cần Thơ và 12 tỉnh. Tổng số đơn vị hành chính cấp tỉnh là bao nhiêu?",
-      "expr": "1+12",
-      "answer": "13",
-      "explain": "1 + 12 = 13.",
-      "id": "q09"
+      "type": "mcq",
+      "stem": "Vì sao Đồng bằng sông Cửu Long là vựa lúa lớn nhất cả nước?",
+      "choices": [
+        "Đồng bằng rộng, đất phù sa màu mỡ, khí hậu cận xích đạo, nguồn nước dồi dào",
+        "Vì địa hình đồi núi",
+        "Vì khí hậu lạnh",
+        "Vì thiếu nước"
+      ],
+      "answer": 0,
+      "explain": "Điều kiện tự nhiên rất thuận lợi cho trồng lúa.",
+      "wrong_explain": {
+        "1": "Là đồng bằng.",
+        "2": "Khí hậu nóng.",
+        "3": "Nước dồi dào."
+      },
+      "concept": true
     },
     {
       "level": "Hiểu",
@@ -319,13 +330,24 @@
       "id": "q11"
     },
     {
+      "id": "q12",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Bình quân lương thực đầu người của vùng 1 405,1 kg, của một địa phương khác là 500 kg. Vùng nhiều hơn bao nhiêu kg?",
-      "expr": "1405.1-500",
-      "answer": "905.1",
-      "explain": "1 405,1 − 500 = 905,1.",
-      "id": "q12"
+      "type": "mcq",
+      "stem": "Bình quân lương thực đầu người của vùng cao gấp nhiều lần cả nước. Điều này cho thấy:",
+      "choices": [
+        "Vùng giữ vai trò đảm bảo an ninh lương thực và xuất khẩu gạo",
+        "Vùng thiếu lương thực",
+        "Vùng phải nhập khẩu gạo",
+        "Lúa không quan trọng"
+      ],
+      "answer": 0,
+      "explain": "Sản lượng lớn, dư thừa để xuất khẩu.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Ngược lại.",
+        "3": "Rất quan trọng."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",

@@ -296,22 +296,44 @@
       "id": "q09"
     },
     {
+      "id": "q10",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Công suất ba nhà máy trên sông Đà: 1 200, 2 400, 1 920 MW. Tổng công suất bao nhiêu MW?",
-      "expr": "1200+2400+1920",
-      "answer": "5520",
-      "explain": "1 200 + 2 400 + 1 920 = 5 520.",
-      "id": "q10"
+      "type": "mcq",
+      "stem": "Việc xây dựng thuỷ điện trên sông Đà có ý nghĩa gì ngoài phát điện?",
+      "choices": [
+        "Điều tiết lũ cho đồng bằng sông Hồng, cung cấp nước tưới, phát triển du lịch, thuỷ sản",
+        "Gây lũ lụt cho đồng bằng",
+        "Làm cạn sông Hồng",
+        "Không có ý nghĩa"
+      ],
+      "answer": 0,
+      "explain": "Hồ thuỷ điện có ý nghĩa tổng hợp.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Không đúng.",
+        "3": "Có nhiều ý nghĩa."
+      },
+      "concept": true
     },
     {
+      "id": "q11",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Số dân 12,9 triệu, diện tích 95,2 nghìn km². Nếu dân số tăng thêm 0,5 triệu người thì dân số vùng là bao nhiêu triệu người?",
-      "expr": "12.9+0.5",
-      "answer": "13.4",
-      "explain": "12,9 + 0,5 = 13,4.",
-      "id": "q11"
+      "type": "mcq",
+      "stem": "Vì sao vùng Trung du và miền núi Bắc Bộ có mật độ dân số thấp?",
+      "choices": [
+        "Địa hình đồi núi hiểm trở, giao thông khó khăn, kinh tế chưa phát triển",
+        "Đất đai bằng phẳng",
+        "Khí hậu quá nóng",
+        "Có nhiều đô thị lớn"
+      ],
+      "answer": 0,
+      "explain": "Điều kiện tự nhiên và kinh tế ảnh hưởng đến phân bố dân cư.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Khí hậu có mùa đông lạnh.",
+        "3": "Ít đô thị lớn."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",

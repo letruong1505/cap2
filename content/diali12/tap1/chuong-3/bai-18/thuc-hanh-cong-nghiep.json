@@ -178,13 +178,24 @@
       "id": "q06"
     },
     {
+      "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Nhà máy A sản xuất 120 triệu kWh, nhà máy B 80 triệu kWh. Tổng là bao nhiêu triệu kWh?",
-      "expr": "120+80",
-      "answer": "200",
-      "explain": "120 + 80 = 200.",
-      "id": "q07"
+      "type": "mcq",
+      "stem": "Để thể hiện sự thay đổi cơ cấu giá trị sản xuất công nghiệp qua hai năm, nên vẽ biểu đồ nào?",
+      "choices": [
+        "Biểu đồ tròn (hoặc miền)",
+        "Biểu đồ đường thể hiện một chỉ tiêu",
+        "Lược đồ trí nhớ",
+        "Sơ đồ tư duy"
+      ],
+      "answer": 0,
+      "explain": "Biểu đồ tròn, miền phù hợp thể hiện cơ cấu.",
+      "wrong_explain": {
+        "1": "Đường dùng thể hiện tốc độ tăng.",
+        "2": "Không phải biểu đồ.",
+        "3": "Không thể hiện số liệu."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

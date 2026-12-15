@@ -170,13 +170,24 @@
       "id": "q05"
     },
     {
+      "id": "q06",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Có bao nhiêu chủ đề gợi ý cho báo cáo?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "Ba chủ đề.",
-      "id": "q06"
+      "type": "mcq",
+      "stem": "Muốn viết báo cáo về sức ép dân số ở một vùng, cần thu thập số liệu nào?",
+      "choices": [
+        "Số dân, mật độ, tỉ lệ gia tăng, việc làm và mức sống",
+        "Lượng mưa trung bình năm",
+        "Số loài động vật",
+        "Độ cao các đỉnh núi"
+      ],
+      "answer": 0,
+      "explain": "Số liệu dân cư, kinh tế – xã hội thể hiện sức ép dân số.",
+      "wrong_explain": {
+        "1": "Không liên quan trực tiếp.",
+        "2": "Không liên quan.",
+        "3": "Không liên quan."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",
@@ -188,22 +199,44 @@
       "id": "q07"
     },
     {
+      "id": "q08",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Mật độ dân số cả nước 297 người/km², trung bình thế giới gấp 1/5 (tức 297/5). Mức trung bình thế giới khoảng bao nhiêu người/km² (làm tròn 1 chữ số: 59,4)?",
-      "expr": "297/5",
-      "answer": "59.4",
-      "explain": "297/5 = 59,4.",
-      "id": "q08"
+      "type": "mcq",
+      "stem": "Mật độ dân số nước ta cao gấp nhiều lần trung bình thế giới. Điều này gây ra:",
+      "choices": [
+        "Sức ép lớn lên việc làm, nhà ở, tài nguyên và môi trường",
+        "Thiếu lao động",
+        "Đất đai dư thừa",
+        "Không ảnh hưởng gì"
+      ],
+      "answer": 0,
+      "explain": "Dân số đông trên diện tích hẹp tạo nhiều sức ép.",
+      "wrong_explain": {
+        "1": "Nước ta lao động dồi dào.",
+        "2": "Đất bình quân thấp.",
+        "3": "Ảnh hưởng nhiều."
+      },
+      "concept": true
     },
     {
+      "id": "q09",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Báo cáo có 4 bước, mỗi bước dự kiến 2 ngày. Tổng thời gian là bao nhiêu ngày?",
-      "expr": "4*2",
-      "answer": "8",
-      "explain": "4 × 2 = 8 ngày.",
-      "id": "q09"
+      "type": "mcq",
+      "stem": "Để báo cáo về dân cư có sức thuyết phục, em cần:",
+      "choices": [
+        "Dùng số liệu chính thức, biểu đồ minh hoạ và giải thích nguyên nhân",
+        "Tự đặt ra số liệu",
+        "Chỉ nêu cảm nhận cá nhân",
+        "Không cần trích nguồn"
+      ],
+      "answer": 0,
+      "explain": "Số liệu đáng tin cậy và lập luận rõ ràng làm nên báo cáo tốt.",
+      "wrong_explain": {
+        "1": "Sai sự thật.",
+        "2": "Thiếu căn cứ.",
+        "3": "Cần trích nguồn."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

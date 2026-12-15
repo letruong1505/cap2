@@ -292,13 +292,24 @@
       "id": "q11"
     },
     {
+      "id": "q12",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Diện tích đất liền và đảo hơn 331 nghìn km², vùng biển khoảng 1 triệu km². Tổng diện tích lãnh thổ đất và biển khoảng bao nhiêu nghìn km²?",
-      "expr": "331+1000",
-      "answer": "1331",
-      "explain": "331 + 1 000 = 1 331 nghìn km².",
-      "id": "q12"
+      "type": "mcq",
+      "stem": "Vùng biển nước ta rộng khoảng 1 triệu km², gấp khoảng 3 lần đất liền. Điều này cho thấy:",
+      "choices": [
+        "Biển có vai trò rất lớn đối với phát triển kinh tế và bảo vệ chủ quyền quốc gia",
+        "Biển không quan trọng bằng đất liền",
+        "Nước ta chỉ nên phát triển nông nghiệp",
+        "Vùng biển không có tài nguyên"
+      ],
+      "answer": 0,
+      "explain": "Vùng biển rộng gắn với nhiều tài nguyên và yêu cầu bảo vệ chủ quyền.",
+      "wrong_explain": {
+        "1": "Biển rất quan trọng.",
+        "2": "Cần phát triển kinh tế biển.",
+        "3": "Biển giàu tài nguyên."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",
