@@ -34,10 +34,22 @@
       "method": "Thêm và bớt cùng một hạng tử để tạo bình phương của một tổng (hiệu), rồi đưa về hiệu hai bình phương A² − B² = (A − B)(A + B)."
     },
     {
+      "id": "g5",
+      "tier": 2,
+      "title": "Rút gọn rồi tính giá trị biểu thức",
+      "method": "Rút gọn biểu thức bằng hằng đẳng thức trước rồi mới thay số. Nhiều bài rút gọn xong chỉ còn một số, không cần thay x."
+    },
+    {
       "id": "g4",
       "tier": 3,
       "title": "Tìm giá trị nhỏ nhất, lớn nhất của biểu thức bậc hai",
       "method": "Tách biểu thức thành (bình phương) + số: A = (x − a)² + m ≥ m nên GTNN là m, đạt khi x = a. Nếu A = m − (x − a)² thì GTLN là m."
+    },
+    {
+      "id": "g6",
+      "tier": 3,
+      "title": "Tìm x bằng hằng đẳng thức",
+      "method": "Khai triển bằng hằng đẳng thức để các hạng tử bậc cao triệt tiêu, hoặc đưa về A² = 0 (khi đó A = 0) rồi giải."
     }
   ],
   "items": [
@@ -85,6 +97,20 @@
       ]
     },
     {
+      "id": "n2-g1-4",
+      "level": "Nâng cao",
+      "group": "g1",
+      "type": "fill",
+      "stem": "Cho x + y = 6 và xy = 8. Tính (x − y)².",
+      "expr": "6*6-4*8",
+      "answer": "4",
+      "explain": "(x − y)² = (x + y)² − 4xy = 36 − 32 = 4.",
+      "hints": [
+        "Khai triển cả hai: (x + y)² − (x − y)² = 4xy.",
+        "Suy ra (x − y)² = (x + y)² − 4xy."
+      ]
+    },
+    {
       "id": "n2-g2-1",
       "level": "Nâng cao",
       "group": "g2",
@@ -125,6 +151,20 @@
       "hints": [
         "Viết 52 = 50 + 2 và 48 = 50 − 2.",
         "Dùng (a + b)(a − b) = a² − b²."
+      ]
+    },
+    {
+      "id": "n2-g2-4",
+      "level": "Nâng cao",
+      "group": "g2",
+      "type": "fill",
+      "stem": "Tính nhanh 998².",
+      "expr": "1000*1000-2*1000*2+2*2",
+      "answer": "996004",
+      "explain": "998² = (1000 − 2)² = 1 000 000 − 4 000 + 4 = 996 004.",
+      "hints": [
+        "Viết 998 = 1000 − 2.",
+        "Dùng (a − b)² = a² − 2ab + b²."
       ]
     },
     {
@@ -229,6 +269,62 @@
       ]
     },
     {
+      "id": "n2-g5-1",
+      "level": "Nâng cao",
+      "group": "g5",
+      "type": "fill",
+      "stem": "Tính giá trị của A = (x + 2)² − (x − 2)² tại x = 25.",
+      "expr": "(25+2)*(25+2)-(25-2)*(25-2)",
+      "answer": "200",
+      "explain": "A = (x + 2 − x + 2)(x + 2 + x − 2) = 4 · 2x = 8x. Tại x = 25 thì A = 200.",
+      "hints": [
+        "A là hiệu hai bình phương.",
+        "A = [(x + 2) − (x − 2)] · [(x + 2) + (x − 2)] = 8x."
+      ]
+    },
+    {
+      "id": "n2-g5-2",
+      "level": "Nâng cao",
+      "group": "g5",
+      "type": "fill",
+      "stem": "Tính giá trị của B = (x − 1)³ − x³ + 3x² tại x = 2026.",
+      "expr": "(2026-1)*(2026-1)*(2026-1)-2026*2026*2026+3*2026*2026",
+      "answer": "6077",
+      "explain": "(x − 1)³ = x³ − 3x² + 3x − 1 nên B = 3x − 1. Tại x = 2026 thì B = 6 077.",
+      "hints": [
+        "Khai triển (x − 1)³ = x³ − 3x² + 3x − 1.",
+        "Sau khi rút gọn B = 3x − 1."
+      ]
+    },
+    {
+      "id": "n2-g5-3",
+      "level": "Nâng cao",
+      "group": "g5",
+      "type": "fill",
+      "stem": "Tính giá trị của C = (2x + 1)² + (2x − 1)² − 8x² tại x = 37.",
+      "expr": "(2*37+1)*(2*37+1)+(2*37-1)*(2*37-1)-8*37*37",
+      "answer": "2",
+      "explain": "C = 4x² + 4x + 1 + 4x² − 4x + 1 − 8x² = 2, không phụ thuộc x.",
+      "hints": [
+        "Khai triển từng bình phương.",
+        "Các hạng tử chứa x triệt tiêu hết."
+      ]
+    },
+    {
+      "id": "n2-g5-4",
+      "level": "Nâng cao",
+      "group": "g5",
+      "type": "fill",
+      "stem": "Tính giá trị của D = (x + 3)(x² − 3x + 9) − x³ tại x = 100.",
+      "expr": "(100+3)*(100*100-3*100+9)-100*100*100",
+      "answer": "27",
+      "explain": "(x + 3)(x² − 3x + 9) = x³ + 27 nên D = 27 với mọi x.",
+      "hints": [
+        "(x + 3)(x² − 3x + 9) là dạng (a + b)(a² − ab + b²).",
+        "Tích đó bằng a³ + b³ = x³ + 27."
+      ]
+    },
+    {
       "id": "n2-g4-1",
       "level": "Nâng cao",
       "group": "g4",
@@ -269,6 +365,75 @@
         "Gom theo từng biến: (x² − 2x) + (y² + 4y) + 7.",
         "x² − 2x = (x − 1)² − 1 và y² + 4y = (y + 2)² − 4.",
         "C = (x − 1)² + (y + 2)² + 2."
+      ]
+    },
+    {
+      "id": "n2-g4-4",
+      "level": "Nâng cao",
+      "group": "g4",
+      "type": "fill",
+      "stem": "Tìm giá trị nhỏ nhất của D = 4x² − 4x + 5.",
+      "expr": "5-1",
+      "answer": "4",
+      "explain": "D = (2x − 1)² + 4 ≥ 4. GTNN là 4, đạt khi x = 1/2.",
+      "hints": [
+        "4x² − 4x + 1 = (2x − 1)².",
+        "D = (2x − 1)² + 4."
+      ]
+    },
+    {
+      "id": "n2-g4-5",
+      "level": "Nâng cao",
+      "group": "g4",
+      "type": "fill",
+      "stem": "Tìm giá trị lớn nhất của E = 6x − x² − 5.",
+      "expr": "9-5",
+      "answer": "4",
+      "explain": "E = −(x² − 6x + 9) + 4 = 4 − (x − 3)² ≤ 4. GTLN là 4, đạt khi x = 3.",
+      "hints": [
+        "Đặt dấu trừ ra ngoài: E = −(x² − 6x) − 5.",
+        "x² − 6x = (x − 3)² − 9."
+      ]
+    },
+    {
+      "id": "n2-g6-1",
+      "level": "Nâng cao",
+      "group": "g6",
+      "type": "fill",
+      "stem": "Tìm x biết (x + 3)² − (x − 3)² = 48.",
+      "expr": "48/12",
+      "answer": "4",
+      "explain": "Vế trái bằng 12x nên 12x = 48, x = 4.",
+      "hints": [
+        "Vế trái là hiệu hai bình phương, rút gọn được 12x."
+      ]
+    },
+    {
+      "id": "n2-g6-2",
+      "level": "Nâng cao",
+      "group": "g6",
+      "type": "fill",
+      "stem": "Tìm x biết x² − 10x + 25 = 0.",
+      "expr": "10/2",
+      "answer": "5",
+      "explain": "x² − 10x + 25 = (x − 5)² = 0 nên x − 5 = 0, x = 5.",
+      "hints": [
+        "Vế trái là bình phương của một hiệu.",
+        "(x − 5)² = 0 khi x − 5 = 0."
+      ]
+    },
+    {
+      "id": "n2-g6-3",
+      "level": "Nâng cao",
+      "group": "g6",
+      "type": "fill",
+      "stem": "Tìm x biết (x + 2)³ − x³ − 6x² = 32.",
+      "expr": "(32-8)/12",
+      "answer": "2",
+      "explain": "(x + 2)³ = x³ + 6x² + 12x + 8 nên vế trái bằng 12x + 8. Từ 12x + 8 = 32 suy ra x = 2.",
+      "hints": [
+        "Khai triển (x + 2)³ = x³ + 6x² + 12x + 8.",
+        "Vế trái còn 12x + 8."
       ]
     }
   ]

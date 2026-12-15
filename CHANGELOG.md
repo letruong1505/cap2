@@ -1,4 +1,10 @@
 ## Bản mới
+- Ôn tập chương lên tối đa 30 câu, chia 3 lượt khoảng 10 câu (chương ít câu thì ít lượt hơn); mở lại vẫn là đề đang làm
+- Nút "Làm đề khác" trong Ôn tập chương: đổi sang đề mới, ưu tiên câu em chưa gặp, đề đánh số Đề số 1, 2, 3…
+- Bài nâng cao Toán 8 Chương II (Hằng đẳng thức) và Chương IX (Tam giác đồng dạng): mỗi mức 8 câu, 24 câu một chương, thêm dạng "Rút gọn rồi tính giá trị", "Tìm x bằng hằng đẳng thức", "Kết hợp tam giác đồng dạng với Pythagore"
+- Android: bản này yêu cầu cài apk mới
+
+## Các bản trước
 - Cuối mỗi chương có ô "Ôn tập chương": 15 câu trộn từ các bài trong chương, đủ mức Biết, Hiểu, Vận dụng; kết quả chỉ ra bài nào còn yếu và có nút ôn lại đúng bài đó, câu sai vào Sổ câu sai của bài gốc
 - Ô "Bài nâng cao" mỗi chương chia 3 mức (Vận dụng cao, Thử thách, Học sinh giỏi; lớp 10–12 mức 3 là Ôn thi THPT và đánh giá năng lực), câu gom theo dạng bài, mỗi dạng có thẻ "Cách làm", gợi ý từng bước rồi mới xem lời giải
 - Bài hình học: nút "Vẽ hình từng bước" và câu sắp xếp các bước chứng minh cho đúng thứ tự
@@ -6,8 +12,6 @@
 - Từ lớp 7: thẻ "Đào sâu chương này với Gia sư AI" dưới chương đang học và ở kết quả ôn chương, bài nâng cao, kèm câu lệnh mẫu soạn sẵn; máy chưa mua khóa thì có nút Xem thử miễn phí
 - Huy hiệu mới "Cao thủ chương": đạt đủ các mức Bài nâng cao của một chương
 - Android: bản này yêu cầu cài apk mới
-
-## Các bản trước
 - Huy hiệu mới: Xong chương (đạt hết bài của một chương), Điểm 10 (bài làm đúng hết), Sổ sạch (ôn hết câu đến hạn trong Sổ câu sai và đúng cả), Đua 60 giây (kỷ lục câu đúng trong một ván); mỗi loại có cấp Đồng, Bạc, Vàng, Kim cương
 - Âm thanh nhẹ khi trả lời đúng hoặc sai, có nút loa để bật tắt; mặc định bật trên điện thoại, tắt trên máy tính
 - Điện thoại: chữ đề bài, ô đáp án và nút phương án to hơn, dễ bấm hơn
