@@ -185,29 +185,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Bầy người nguyên thuỷ có 30 người chia thành 3 nhóm đều nhau. Mỗi nhóm bao nhiêu người?",
-      "expr": "10",
-      "answer": "10",
-      "explain": "30 : 3."
+      "type": "mcq",
+      "stem": "Vì sao người nguyên thuỷ phải \"làm chung, hưởng chung\"?",
+      "choices": [
+        "Vì họ rất giàu có",
+        "Vì có vua ra lệnh",
+        "Vì công cụ thô sơ, phải cùng nhau lao động mới đủ sống",
+        "Vì họ đã có tiền để trao đổi"
+      ],
+      "answer": 2,
+      "explain": "Công cụ thô sơ, năng suất thấp nên phải hợp sức lao động và chia đều thành quả.",
+      "wrong_explain": {
+        "0": "Đời sống còn rất khó khăn.",
+        "1": "Chưa có vua, nhà nước.",
+        "3": "Chưa có tiền tệ."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Bộ lạc gồm 4 thị tộc, mỗi thị tộc 50 người. Tổng số người?",
-      "expr": "200",
-      "answer": "200",
-      "explain": "4·50."
+      "type": "mcq",
+      "stem": "Việc tìm ra lửa có ý nghĩa gì với người nguyên thuỷ?",
+      "choices": [
+        "Giúp nướng chín thức ăn, sưởi ấm, xua thú dữ, cải thiện sức khoẻ",
+        "Giúp họ đi lại bằng tàu thuyền",
+        "Giúp họ viết chữ",
+        "Giúp họ đúc tiền"
+      ],
+      "answer": 0,
+      "explain": "Lửa làm thay đổi cách ăn, ở, giúp con người khoẻ mạnh và an toàn hơn.",
+      "wrong_explain": {
+        "1": "Tàu thuyền xuất hiện muộn hơn nhiều.",
+        "2": "Chữ viết ra đời khi có nhà nước.",
+        "3": "Tiền tệ xuất hiện muộn hơn nhiều."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Có bao nhiêu giai đoạn của xã hội nguyên thuỷ?",
-      "expr": "2",
-      "answer": "2",
-      "explain": "2."
+      "type": "mcq",
+      "stem": "Tranh vẽ trên vách hang và tục chôn người chết kèm công cụ cho thấy người nguyên thuỷ:",
+      "choices": [
+        "Chưa có đời sống tinh thần",
+        "Đã có đời sống tinh thần, có óc thẩm mĩ và tín ngưỡng",
+        "Đã có chữ viết",
+        "Đã có nhà nước"
+      ],
+      "answer": 1,
+      "explain": "Vẽ tranh, làm đồ trang sức, chôn cất người chết thể hiện đời sống tinh thần phong phú.",
+      "wrong_explain": {
+        "0": "Ngược lại.",
+        "2": "Chưa có chữ viết.",
+        "3": "Chưa có nhà nước."
+      },
+      "concept": true
     }
   ]
 }

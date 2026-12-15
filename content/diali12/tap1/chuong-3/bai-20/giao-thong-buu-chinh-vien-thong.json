@@ -254,13 +254,24 @@
       "id": "q07"
     },
     {
+      "id": "q08",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Nước ta có 34 cảng biển với 296 bến cảng. Số bến cảng nhiều hơn số cảng biển bao nhiêu?",
-      "expr": "296-34",
-      "answer": "262",
-      "explain": "296 − 34 = 262.",
-      "id": "q08"
+      "type": "mcq",
+      "stem": "Hệ thống cảng biển nước ta phát triển có ý nghĩa gì?",
+      "choices": [
+        "Thúc đẩy xuất nhập khẩu, giao lưu quốc tế và phát triển kinh tế biển",
+        "Làm giảm buôn bán quốc tế",
+        "Chỉ phục vụ du lịch",
+        "Không có ý nghĩa"
+      ],
+      "answer": 0,
+      "explain": "Cảng biển là cửa ngõ giao thương quốc tế.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Không chỉ du lịch.",
+        "3": "Rất có ý nghĩa."
+      },
+      "concept": true
     },
     {
       "level": "Hiểu",

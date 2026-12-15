@@ -187,11 +187,22 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Một đoàn tàu đi quãng đường 1 800 km với vận tốc trung bình 60 km/h. Hết bao nhiêu giờ?",
-      "expr": "1800/60",
-      "answer": "30",
-      "explain": "30 giờ."
+      "type": "mcq",
+      "stem": "Vì sao tuyến đường sắt Thống Nhất (Hà Nội – TP. Hồ Chí Minh) có vai trò quan trọng?",
+      "choices": [
+        "Nối liền hai trung tâm kinh tế lớn, vận chuyển hàng hoá, hành khách Bắc – Nam",
+        "Chỉ phục vụ du lịch",
+        "Không còn sử dụng",
+        "Chỉ chạy trong một tỉnh"
+      ],
+      "answer": 0,
+      "explain": "Đường sắt Thống Nhất là trục giao thông Bắc – Nam.",
+      "wrong_explain": {
+        "1": "Không chỉ du lịch.",
+        "2": "Vẫn hoạt động.",
+        "3": "Chạy qua nhiều tỉnh."
+      },
+      "concept": true
     },
     {
       "id": "q06",

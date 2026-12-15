@@ -1,10 +1,14 @@
 ## Bản mới
+- Lịch sử 6, 8, 9, 11, 12: các câu Vận dụng chỉ bắt trừ hai mốc năm được thay bằng câu vận dụng thật: vì sao, so sánh, liên hệ ngày nay, sắp xếp sự kiện, nhận định đúng sai (khoảng 356 câu)
+- Địa lí 6, 7, 8, 9, 11, 12: thay các câu đếm hoặc tính số không liên quan địa lí bằng câu vận dụng (139 câu); vẫn giữ các câu tính tỉ lệ bản đồ, giờ, mật độ dân số, nhiệt độ theo độ cao, tỉ trọng, số liệu thống kê
+- GDKTPL 12: thay câu trừ năm và phép tính vô nghĩa bằng tình huống pháp luật, kinh tế (53 câu); giữ các câu tính GDP, hoà vốn, lợi nhuận, thuế, bảo hiểm y tế
+- Android: bản này yêu cầu cài apk mới
+
+## Các bản trước
 - Ôn tập chương lên tối đa 30 câu, chia 3 lượt khoảng 10 câu (chương ít câu thì ít lượt hơn); mở lại vẫn là đề đang làm
 - Nút "Làm đề khác" trong Ôn tập chương: đổi sang đề mới, ưu tiên câu em chưa gặp, đề đánh số Đề số 1, 2, 3…
 - Bài nâng cao Toán 8 Chương II (Hằng đẳng thức) và Chương IX (Tam giác đồng dạng): mỗi mức 8 câu, 24 câu một chương, thêm dạng "Rút gọn rồi tính giá trị", "Tìm x bằng hằng đẳng thức", "Kết hợp tam giác đồng dạng với Pythagore"
 - Android: bản này yêu cầu cài apk mới
-
-## Các bản trước
 - Cuối mỗi chương có ô "Ôn tập chương": 15 câu trộn từ các bài trong chương, đủ mức Biết, Hiểu, Vận dụng; kết quả chỉ ra bài nào còn yếu và có nút ôn lại đúng bài đó, câu sai vào Sổ câu sai của bài gốc
 - Ô "Bài nâng cao" mỗi chương chia 3 mức (Vận dụng cao, Thử thách, Học sinh giỏi; lớp 10–12 mức 3 là Ôn thi THPT và đánh giá năng lực), câu gom theo dạng bài, mỗi dạng có thẻ "Cách làm", gợi ý từng bước rồi mới xem lời giải
 - Bài hình học: nút "Vẽ hình từng bước" và câu sắp xếp các bước chứng minh cho đúng thứ tự

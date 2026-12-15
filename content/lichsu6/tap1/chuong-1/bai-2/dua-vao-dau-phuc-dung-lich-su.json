@@ -185,29 +185,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Trong: ca dao, tục ngữ, truyền thuyết, sắc phong – có bao nhiêu tư liệu truyền miệng?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "Sắc phong là chữ viết."
+      "type": "mcq",
+      "stem": "Vì sao tư liệu gốc là nguồn tư liệu đáng tin cậy nhất?",
+      "choices": [
+        "Vì nó luôn được viết bằng chữ đẹp",
+        "Vì nó ra đời đúng thời điểm, liên quan trực tiếp đến sự kiện",
+        "Vì nó do người đời sau viết lại",
+        "Vì nó luôn là truyền thuyết"
+      ],
+      "answer": 1,
+      "explain": "Tư liệu gốc ra đời cùng lúc với sự kiện nên phản ánh sát nhất.",
+      "wrong_explain": {
+        "0": "Chữ đẹp không quyết định độ tin cậy.",
+        "2": "Viết lại sau là tư liệu gián tiếp.",
+        "3": "Truyền thuyết là tư liệu truyền miệng."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Có bao nhiêu loại tư liệu được nêu chính (truyền miệng, hiện vật, chữ viết)?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "3 loại."
+      "type": "mcq",
+      "stem": "Một bạn tìm thấy chiếc bình gốm cổ khi đào đất làm vườn. Bạn nên làm gì?",
+      "choices": [
+        "Đem bán lấy tiền",
+        "Đập vỡ để xem bên trong",
+        "Vứt bỏ vì đã cũ",
+        "Báo cho chính quyền địa phương hoặc bảo tàng để bảo vệ hiện vật"
+      ],
+      "answer": 3,
+      "explain": "Hiện vật cổ là tư liệu quý, cần được giữ gìn và nghiên cứu.",
+      "wrong_explain": {
+        "0": "Hiện vật cổ thuộc di sản, không được tự ý mua bán.",
+        "1": "Làm hỏng tư liệu lịch sử.",
+        "2": "Đồ cũ có thể là tư liệu quý."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Bia Tiến sĩ đầu tiên dựng năm 1484. Đến năm 2024 là bao nhiêu năm?",
-      "expr": "540",
-      "answer": "540",
-      "explain": "2024 − 1484."
+      "type": "mcq",
+      "stem": "Muốn tìm hiểu về lễ hội Gióng, cách kết hợp tư liệu hợp lí nhất là:",
+      "choices": [
+        "Chỉ nghe một người kể",
+        "Chỉ xem ảnh trên mạng",
+        "Kết hợp truyền thuyết (truyền miệng), hiện vật ở đền Gióng và ghi chép trong sách (chữ viết)",
+        "Tự tưởng tượng"
+      ],
+      "answer": 2,
+      "explain": "Kết hợp nhiều loại tư liệu giúp hiểu đầy đủ, chính xác hơn.",
+      "wrong_explain": {
+        "0": "Một nguồn dễ thiếu sót.",
+        "1": "Ảnh trên mạng chưa chắc chính xác.",
+        "3": "Tưởng tượng không phải là tư liệu."
+      },
+      "concept": true
     }
   ]
 }

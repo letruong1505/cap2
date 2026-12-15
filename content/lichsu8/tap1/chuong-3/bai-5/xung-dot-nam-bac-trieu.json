@@ -204,29 +204,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Chiến tranh Trịnh – Nguyễn kéo dài từ 1627 đến 1672. Bao nhiêu năm?",
-      "expr": "45",
-      "answer": "45",
-      "explain": "1672 − 1627."
+      "type": "mcq",
+      "stem": "Sắp xếp theo thời gian: (1) Chiến tranh Trịnh – Nguyễn bắt đầu; (2) Nguyễn Kim lập Nam triều; (3) Mạc Đăng Dung lập nhà Mạc; (4) Chiến tranh Nam – Bắc triều kết thúc.",
+      "choices": [
+        "3 – 2 – 4 – 1",
+        "2 – 3 – 4 – 1",
+        "3 – 2 – 1 – 4",
+        "3 – 4 – 2 – 1"
+      ],
+      "answer": 0,
+      "explain": "Nhà Mạc (1527) → Nam triều (1533) → hết Nam – Bắc triều (1592) → Trịnh – Nguyễn (1627).",
+      "wrong_explain": {
+        "1": "Nam triều lập sau nhà Mạc để chống lại nhà Mạc.",
+        "2": "Trịnh – Nguyễn bắt đầu sau khi Nam – Bắc triều kết thúc.",
+        "3": "Nam – Bắc triều chỉ kết thúc sau khi Nam triều được lập."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Nhà Mạc được lập năm 1527. Năm đó thuộc thế kỉ thứ mấy?",
-      "expr": "16",
-      "answer": "16",
-      "explain": "Thế kỉ XVI."
+      "type": "mcq",
+      "stem": "Vì sao nói các cuộc xung đột Nam – Bắc triều và Trịnh – Nguyễn là chiến tranh phong kiến phi nghĩa?",
+      "choices": [
+        "Vì nhằm chống giặc ngoại xâm",
+        "Vì nhân dân tự nguyện tham gia để bảo vệ đất nước",
+        "Vì chỉ diễn ra trong một năm",
+        "Vì xuất phát từ tranh giành quyền lực giữa các tập đoàn phong kiến, gây chia cắt đất nước"
+      ],
+      "answer": 3,
+      "explain": "Các phe phái tranh giành quyền lực, nhân dân chịu tổn thất, đất nước bị chia cắt.",
+      "wrong_explain": {
+        "0": "Đây là xung đột nội bộ, không phải chống ngoại xâm.",
+        "1": "Nhân dân bị bắt lính, chịu khổ.",
+        "2": "Các cuộc chiến kéo dài hàng chục năm."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Có bao nhiêu cuộc xung đột lớn được học (Nam – Bắc triều, Trịnh – Nguyễn)?",
-      "expr": "2",
-      "answer": "2",
-      "explain": "2."
+      "type": "mcq",
+      "stem": "Địa danh nào ngày nay còn nhắc lại thời kì chia cắt Đàng Trong – Đàng Ngoài?",
+      "choices": [
+        "Sông Bạch Đằng",
+        "Thành Cổ Loa",
+        "Sông Gianh (Quảng Bình)",
+        "Cửa biển Thuận An"
+      ],
+      "answer": 2,
+      "explain": "Sông Gianh là ranh giới giữa Đàng Ngoài (họ Trịnh) và Đàng Trong (họ Nguyễn).",
+      "wrong_explain": {
+        "0": "Gắn với các trận thuỷ chiến chống ngoại xâm.",
+        "1": "Kinh đô thời An Dương Vương.",
+        "3": "Không phải ranh giới chia cắt."
+      },
+      "concept": true
     }
   ]
 }

@@ -134,31 +134,64 @@
       "id": "q04"
     },
     {
+      "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Gợi ý cấu trúc báo cáo có mấy phần chính?",
-      "expr": "2",
-      "answer": "2",
-      "explain": "Hai phần.",
-      "id": "q05"
+      "type": "mcq",
+      "stem": "Báo cáo về kinh tế biển gắn với quốc phòng cần làm rõ nội dung nào?",
+      "choices": [
+        "Phát triển kinh tế biển đi đôi với bảo vệ chủ quyền, an ninh vùng biển, đảo",
+        "Chỉ nêu sản lượng cá",
+        "Chỉ nói về du lịch",
+        "Không cần nói về chủ quyền"
+      ],
+      "answer": 0,
+      "explain": "Kinh tế và quốc phòng trên biển gắn bó chặt chẽ.",
+      "wrong_explain": {
+        "1": "Thiếu nội dung quốc phòng.",
+        "2": "Thiếu nội dung.",
+        "3": "Chủ quyền là trọng tâm."
+      },
+      "concept": true
     },
     {
+      "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một ngư dân đánh bắt 12 chuyến/năm, mỗi chuyến 2,5 tấn cá. Tổng sản lượng bao nhiêu tấn?",
-      "expr": "12*2.5",
-      "answer": "30",
-      "explain": "12 × 2,5 = 30.",
-      "id": "q06"
+      "type": "mcq",
+      "stem": "Ngư dân bám biển dài ngày ở các ngư trường xa có ý nghĩa gì?",
+      "choices": [
+        "Vừa khai thác hải sản vừa góp phần khẳng định chủ quyền trên biển",
+        "Chỉ có ý nghĩa kinh tế",
+        "Gây căng thẳng không cần thiết",
+        "Không có ý nghĩa"
+      ],
+      "answer": 0,
+      "explain": "Ngư dân là \"cột mốc sống\" trên biển.",
+      "wrong_explain": {
+        "1": "Còn có ý nghĩa chủ quyền.",
+        "2": "Không đúng.",
+        "3": "Có ý nghĩa lớn."
+      },
+      "concept": true
     },
     {
+      "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một tàu cá có công suất 90 CV, đội tàu 20 chiếc cùng công suất. Tổng công suất bao nhiêu CV?",
-      "expr": "90*20",
-      "answer": "1800",
-      "explain": "90 × 20 = 1 800.",
-      "id": "q07"
+      "type": "mcq",
+      "stem": "Để đảm bảo an toàn cho tàu cá khi ra khơi, cần:",
+      "choices": [
+        "Trang bị thông tin liên lạc, theo dõi dự báo thời tiết, tổ chức tổ đội đánh bắt",
+        "Ra khơi khi có bão",
+        "Đi một mình không liên lạc",
+        "Bỏ qua cảnh báo"
+      ],
+      "answer": 0,
+      "explain": "Phòng tránh thiên tai và hỗ trợ nhau trên biển.",
+      "wrong_explain": {
+        "1": "Rất nguy hiểm.",
+        "2": "Rất nguy hiểm.",
+        "3": "Rất nguy hiểm."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

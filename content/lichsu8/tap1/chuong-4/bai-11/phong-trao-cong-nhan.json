@@ -205,29 +205,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Quốc tế thứ nhất thành lập năm 1864. Đến năm 1889 (Quốc tế thứ hai) là bao nhiêu năm?",
-      "expr": "25",
-      "answer": "25",
-      "explain": "1889 − 1864."
+      "type": "mcq",
+      "stem": "Vì sao hình thức đấu tranh của công nhân chuyển từ đập phá máy móc sang đình công, lập công đoàn?",
+      "choices": [
+        "Vì máy móc đã bị phá hết",
+        "Vì giới chủ cho phép công nhân đập phá",
+        "Vì công nhân không còn bị bóc lột",
+        "Vì công nhân dần nhận ra kẻ bóc lột là giới chủ chứ không phải máy móc, cần đoàn kết đấu tranh có tổ chức"
+      ],
+      "answer": 3,
+      "explain": "Nhận thức của công nhân nâng lên: đấu tranh có tổ chức mới đòi được quyền lợi.",
+      "wrong_explain": {
+        "0": "Máy móc ngày càng nhiều.",
+        "1": "Giới chủ đàn áp phong trào.",
+        "2": "Công nhân vẫn bị bóc lột nặng nề."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Công nhân Mỹ năm 1886 đòi làm việc bao nhiêu giờ một ngày?",
-      "expr": "8",
-      "answer": "8",
-      "explain": "8 giờ."
+      "type": "mcq",
+      "stem": "Ngày nay, ngày 1/5 là ngày Quốc tế Lao động và nhiều nước quy định làm 8 giờ/ngày. Điều này bắt nguồn từ:",
+      "choices": [
+        "Cuộc đình công của công nhân Mỹ ngày 1/5/1886 đòi ngày làm 8 giờ",
+        "Công xã Pa-ri năm 1871",
+        "Tuyên ngôn của Đảng Cộng sản năm 1848",
+        "Cách mạng tháng Mười Nga năm 1917"
+      ],
+      "answer": 0,
+      "explain": "Cuộc đình công ở Mỹ năm 1886 đòi ngày làm 8 giờ; ngày 1/5 thành ngày Quốc tế Lao động.",
+      "wrong_explain": {
+        "1": "Công xã Pa-ri là nhà nước kiểu mới, không phải nguồn gốc ngày 1/5.",
+        "2": "Tuyên ngôn là văn kiện lí luận.",
+        "3": "Cách mạng tháng Mười diễn ra sau năm 1886."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Nếu một ngày làm 14 giờ giảm xuống 8 giờ thì giảm bao nhiêu giờ?",
-      "expr": "6",
-      "answer": "6",
-      "explain": "14 − 8."
+      "type": "mcq",
+      "stem": "Sắp xếp theo thời gian: (1) Công xã Pa-ri; (2) Quốc tế thứ nhất thành lập; (3) Tuyên ngôn của Đảng Cộng sản; (4) Đình công ngày 1/5 ở Mỹ.",
+      "choices": [
+        "3 – 1 – 2 – 4",
+        "2 – 3 – 1 – 4",
+        "3 – 2 – 1 – 4",
+        "3 – 2 – 4 – 1"
+      ],
+      "answer": 2,
+      "explain": "Tuyên ngôn (1848) → Quốc tế thứ nhất (1864) → Công xã Pa-ri (1871) → 1/5/1886.",
+      "wrong_explain": {
+        "0": "Quốc tế thứ nhất (1864) có trước Công xã Pa-ri (1871).",
+        "1": "Tuyên ngôn (1848) có trước Quốc tế thứ nhất.",
+        "3": "Công xã Pa-ri (1871) có trước năm 1886."
+      },
+      "concept": true
     }
   ]
 }

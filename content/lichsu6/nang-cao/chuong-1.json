@@ -38,11 +38,22 @@
     {
       "id": "b1-n02",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 1] Bài \"Lịch sử nước ta\" được Bác Hồ viết năm 1942. Đến năm 2022 là bao nhiêu năm?",
-      "expr": "80",
-      "answer": "80",
-      "explain": "2022 − 1942."
+      "type": "mcq",
+      "stem": "[Bài 1] Bác Hồ viết: \"Dân ta phải biết sử ta, cho tường gốc tích nước nhà Việt Nam.\" Câu thơ nhắc nhở điều gì?",
+      "choices": [
+        "Học lịch sử chỉ để thi",
+        "Mỗi người cần hiểu lịch sử dân tộc để biết cội nguồn, tự hào và giữ gìn đất nước",
+        "Chỉ nhà sử học mới cần biết sử",
+        "Lịch sử không liên quan đến cuộc sống"
+      ],
+      "answer": 1,
+      "explain": "Hiểu lịch sử giúp ta biết cội nguồn, rút bài học cho hiện tại.",
+      "wrong_explain": {
+        "0": "Học sử để hiểu cội nguồn, không chỉ để thi.",
+        "2": "Mọi người dân đều cần biết sử.",
+        "3": "Lịch sử gắn với cuộc sống hôm nay."
+      },
+      "concept": true
     },
     {
       "id": "b2-n01",
@@ -67,11 +78,22 @@
     {
       "id": "b2-n02",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 2] Một bảo tàng có 120 hiện vật, 25% là đồ gốm. Số đồ gốm là:",
-      "expr": "30",
-      "answer": "30",
-      "explain": "120·25%."
+      "type": "mcq",
+      "stem": "[Bài 2] Để biết chiếc trống đồng là thật hay giả và có từ bao giờ, nhà sử học nên dựa chủ yếu vào:",
+      "choices": [
+        "Lời kể của một người bán đồ cổ",
+        "Phân tích chính hiện vật (chất liệu, hoa văn) và so sánh với các tư liệu gốc khác",
+        "Bức ảnh trên mạng",
+        "Một bộ phim lịch sử"
+      ],
+      "answer": 1,
+      "explain": "Tư liệu hiện vật, tư liệu gốc cần được phân tích, đối chiếu để xác định giá trị.",
+      "wrong_explain": {
+        "0": "Lời kể chưa kiểm chứng kém tin cậy.",
+        "2": "Ảnh chỉ là tư liệu gián tiếp.",
+        "3": "Phim có hư cấu nghệ thuật."
+      },
+      "concept": true
     },
     {
       "id": "b3-n01",

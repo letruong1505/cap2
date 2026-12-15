@@ -193,20 +193,42 @@
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Có bao nhiêu giai đoạn chính trong vòng tuần hoàn lớn (bốc hơi, ngưng tụ – mưa, dòng chảy về biển)?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "3."
+      "type": "mcq",
+      "stem": "Vì sao nước trên Trái Đất không bị cạn kiệt dù bốc hơi liên tục?",
+      "choices": [
+        "Vì nước tham gia vòng tuần hoàn: bốc hơi – ngưng tụ – mưa – chảy về biển",
+        "Vì nước không bốc hơi",
+        "Vì nước từ vũ trụ đến",
+        "Vì con người bổ sung"
+      ],
+      "answer": 0,
+      "explain": "Vòng tuần hoàn giúp nước luôn được tái tạo.",
+      "wrong_explain": {
+        "1": "Nước có bốc hơi.",
+        "2": "Không phải.",
+        "3": "Không phải."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một người cần khoảng 2 lít nước uống/ngày. Một năm (365 ngày) cần bao nhiêu lít?",
-      "expr": "730",
-      "answer": "730",
-      "explain": "2·365."
+      "type": "mcq",
+      "stem": "Nước ngọt chỉ chiếm khoảng 2,5% lượng nước. Điều đó đặt ra yêu cầu gì?",
+      "choices": [
+        "Sử dụng tiết kiệm và bảo vệ nguồn nước ngọt",
+        "Dùng thoải mái vì nước nhiều",
+        "Không cần bảo vệ",
+        "Chỉ dùng nước biển"
+      ],
+      "answer": 0,
+      "explain": "Nước ngọt hạn chế và phân bố không đều.",
+      "wrong_explain": {
+        "1": "Nước ngọt rất ít.",
+        "2": "Ngược lại.",
+        "3": "Nước biển mặn."
+      },
+      "concept": true
     }
   ]
 }

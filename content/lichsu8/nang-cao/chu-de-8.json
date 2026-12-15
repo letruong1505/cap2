@@ -38,11 +38,22 @@
     {
       "id": "cd-n02",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Chủ đề] Đồng bằng sông Cửu Long lấn biển khoảng 60 m/năm ở mũi Cà Mau. Sau 100 năm lấn ra bao nhiêu km?",
-      "expr": "6",
-      "answer": "6",
-      "explain": "6 000 m."
+      "type": "mcq",
+      "stem": "[Chủ đề] Mũi Cà Mau mỗi năm lấn ra biển vài chục mét, còn ven biển Đồng bằng sông Cửu Long nhiều nơi đang bị sạt lở. Kết luận nào hợp lí nhất?",
+      "choices": [
+        "Châu thổ sông Cửu Long sẽ tự lớn mãi, không cần bảo vệ",
+        "Cần trồng và giữ rừng ngập mặn, quản lí khai thác cát để bảo vệ châu thổ",
+        "Nên đắp đê thật cao như sông Hồng ở mọi nơi",
+        "Sạt lở không ảnh hưởng đến đời sống người dân"
+      ],
+      "answer": 1,
+      "explain": "Châu thổ vừa bồi vừa lở; rừng ngập mặn và hạn chế khai thác cát giúp giữ đất.",
+      "wrong_explain": {
+        "0": "Nhiều đoạn bờ đang bị sạt lở, cần bảo vệ.",
+        "2": "Đồng bằng sông Cửu Long thích nghi bằng kênh rạch, sống chung với lũ.",
+        "3": "Sạt lở làm mất đất, nhà cửa."
+      },
+      "concept": true
     }
   ]
 }

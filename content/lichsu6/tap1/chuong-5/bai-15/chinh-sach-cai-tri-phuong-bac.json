@@ -187,29 +187,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Từ năm 43 đến năm 543 là bao nhiêu năm?",
-      "expr": "500",
-      "answer": "500",
-      "explain": "543 − 43."
+      "type": "mcq",
+      "stem": "Vì sao chính quyền đô hộ nắm độc quyền về muối và sắt?",
+      "choices": [
+        "Vì muối và sắt là đồ trang sức",
+        "Vì muối và sắt là vật dụng thiết yếu, nắm được để bóc lột và hạn chế nhân dân chế tạo vũ khí",
+        "Vì nhân dân không biết dùng muối, sắt",
+        "Vì muối và sắt không có giá trị"
+      ],
+      "answer": 1,
+      "explain": "Muối cần cho đời sống, sắt dùng làm công cụ, vũ khí; độc quyền vừa thu lợi vừa kìm hãm nhân dân.",
+      "wrong_explain": {
+        "0": "Đó là vật dụng thiết yếu.",
+        "2": "Người Việt dùng từ lâu.",
+        "3": "Rất có giá trị."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Năm 938 thuộc thế kỉ thứ mấy?",
-      "expr": "10",
-      "answer": "10",
-      "explain": "Thế kỉ X."
+      "type": "mcq",
+      "stem": "Nhận định: \"Chính sách đồng hoá của phương Bắc đã thành công, người Việt mất hết văn hoá.\" Nhận định này:",
+      "choices": [
+        "Đúng, vì người Việt đã nói tiếng Hán",
+        "Đúng, vì người Việt bỏ hết phong tục",
+        "Sai, vì người Việt vẫn giữ tiếng nói, phong tục và cuối cùng giành lại độc lập",
+        "Sai, vì phương Bắc chưa từng đô hộ nước ta"
+      ],
+      "answer": 2,
+      "explain": "Hơn nghìn năm Bắc thuộc, người Việt vẫn giữ tiếng Việt và phong tục, rồi giành độc lập năm 938.",
+      "wrong_explain": {
+        "0": "Người Việt vẫn giữ tiếng nói tổ tiên.",
+        "1": "Các phong tục ăn trầu, nhuộm răng vẫn được giữ.",
+        "3": "Thời Bắc thuộc kéo dài hơn nghìn năm."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Từ năm 111 TCN (nhà Hán đô hộ) đến năm 938 là bao nhiêu năm?",
-      "expr": "111+938-1",
-      "answer": "1048",
-      "explain": "1 048 năm."
+      "type": "mcq",
+      "stem": "Chuyển biến nào về kinh tế diễn ra ở nước ta thời Bắc thuộc?",
+      "choices": [
+        "Công cụ sắt phổ biến, dùng trâu bò kéo cày, xuất hiện nghề làm giấy, thuỷ tinh",
+        "Xuất hiện máy hơi nước",
+        "Người Việt bỏ trồng lúa",
+        "Kinh tế hoàn toàn bị tiêu diệt"
+      ],
+      "answer": 0,
+      "explain": "Dù bị bóc lột, sản xuất vẫn có bước phát triển nhờ người Việt cần cù, tiếp thu kĩ thuật.",
+      "wrong_explain": {
+        "1": "Máy hơi nước ra đời thế kỉ XVIII ở Anh.",
+        "2": "Lúa nước vẫn là cây trồng chính.",
+        "3": "Kinh tế vẫn có chuyển biến."
+      },
+      "concept": true
     }
   ]
 }

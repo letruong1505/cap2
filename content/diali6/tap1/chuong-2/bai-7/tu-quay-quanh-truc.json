@@ -192,11 +192,22 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Bề mặt Trái Đất được chia thành bao nhiêu khu vực giờ?",
-      "expr": "24",
-      "answer": "24",
-      "explain": "24."
+      "type": "mcq",
+      "stem": "Vì sao trên Trái Đất có hiện tượng ngày đêm luân phiên nhau?",
+      "choices": [
+        "Vì Trái Đất hình cầu và tự quay quanh trục",
+        "Vì Mặt Trời quay quanh Trái Đất",
+        "Vì Trái Đất đứng yên",
+        "Vì Mặt Trăng che Mặt Trời"
+      ],
+      "answer": 0,
+      "explain": "Trái Đất tự quay nên mọi nơi lần lượt được chiếu sáng rồi chìm vào bóng tối.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Trái Đất tự quay.",
+        "3": "Đó là nhật thực."
+      },
+      "concept": true
     },
     {
       "id": "q06",

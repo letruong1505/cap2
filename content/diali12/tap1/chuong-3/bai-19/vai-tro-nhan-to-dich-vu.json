@@ -221,13 +221,24 @@
       "id": "q08"
     },
     {
+      "id": "q09",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một khách sạn có 120 phòng, công suất sử dụng 75%. Số phòng sử dụng trung bình là bao nhiêu?",
-      "expr": "120*75/100",
-      "answer": "90",
-      "explain": "120 × 0,75 = 90.",
-      "id": "q09"
+      "type": "mcq",
+      "stem": "Vì sao các ngành dịch vụ phát triển mạnh ở Hà Nội và TP. Hồ Chí Minh?",
+      "choices": [
+        "Dân cư đông, kinh tế phát triển, cơ sở hạ tầng tốt, sức mua lớn",
+        "Vì có nhiều rừng",
+        "Vì dân cư thưa",
+        "Vì xa các tuyến giao thông"
+      ],
+      "answer": 0,
+      "explain": "Dân cư và trình độ kinh tế là nhân tố quan trọng nhất với dịch vụ.",
+      "wrong_explain": {
+        "1": "Không liên quan.",
+        "2": "Ngược lại.",
+        "3": "Ngược lại."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

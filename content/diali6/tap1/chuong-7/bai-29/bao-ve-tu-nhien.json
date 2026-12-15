@@ -163,38 +163,82 @@
     {
       "id": "q04",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Trong: đất, nước, sinh vật, than đá, dầu mỏ – có bao nhiêu tài nguyên tái tạo?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "Đất, nước, sinh vật."
+      "type": "mcq",
+      "stem": "Tài nguyên nào sau đây có thể tái tạo?",
+      "choices": [
+        "Nước, đất, sinh vật nếu sử dụng hợp lí",
+        "Than đá",
+        "Dầu mỏ",
+        "Quặng sắt"
+      ],
+      "answer": 0,
+      "explain": "Tài nguyên tái tạo có thể phục hồi nếu khai thác hợp lí.",
+      "wrong_explain": {
+        "1": "Không tái tạo.",
+        "2": "Không tái tạo.",
+        "3": "Không tái tạo."
+      },
+      "concept": true
     },
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Mỗi lớp trồng 15 cây, trường có 24 lớp. Tổng số cây:",
-      "expr": "360",
-      "answer": "360",
-      "explain": "15·24."
+      "type": "mcq",
+      "stem": "Phát triển bền vững có nghĩa là:",
+      "choices": [
+        "Đáp ứng nhu cầu hiện tại mà không làm hại khả năng đáp ứng nhu cầu của thế hệ sau",
+        "Khai thác tối đa tài nguyên ngay",
+        "Không khai thác tài nguyên",
+        "Chỉ phát triển kinh tế"
+      ],
+      "answer": 0,
+      "explain": "Kinh tế phát triển đi đôi với bảo vệ môi trường.",
+      "wrong_explain": {
+        "1": "Làm cạn kiệt tài nguyên.",
+        "2": "Không thực tế.",
+        "3": "Cần cả xã hội và môi trường."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một gia đình dùng 20 m³ nước/tháng, tiết kiệm 15%. Lượng nước tiết kiệm (m³):",
-      "expr": "3",
-      "answer": "3",
-      "explain": "20·15%."
+      "type": "mcq",
+      "stem": "Việc làm nào ở trường góp phần bảo vệ tự nhiên?",
+      "choices": [
+        "Trồng cây, tiết kiệm nước, thu gom giấy vụn tái chế",
+        "Vứt rác bừa bãi",
+        "Bẻ cành cây",
+        "Để vòi nước chảy"
+      ],
+      "answer": 0,
+      "explain": "Những việc nhỏ hằng ngày góp phần bảo vệ môi trường.",
+      "wrong_explain": {
+        "1": "Gây ô nhiễm.",
+        "2": "Làm hại cây.",
+        "3": "Lãng phí nước."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Lớp thu gom 45 kg giấy vụn và 15 kg chai nhựa. Tổng khối lượng tái chế (kg):",
-      "expr": "60",
-      "answer": "60",
-      "explain": "60."
+      "type": "mcq",
+      "stem": "Vì sao cần sử dụng tiết kiệm tài nguyên không tái tạo như than, dầu mỏ?",
+      "choices": [
+        "Vì chúng sẽ cạn kiệt và khai thác, sử dụng gây ô nhiễm",
+        "Vì chúng tái tạo nhanh",
+        "Vì chúng không có giá trị",
+        "Vì chúng có vô tận"
+      ],
+      "answer": 0,
+      "explain": "Cần chuyển dần sang năng lượng tái tạo.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Rất có giá trị.",
+        "3": "Có hạn."
+      },
+      "concept": true
     }
   ]
 }

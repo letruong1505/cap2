@@ -186,29 +186,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Lịch dương 1 năm có 365 ngày và 1/4 ngày. Cứ bao nhiêu năm thì có một năm nhuận 366 ngày?",
-      "expr": "4",
-      "answer": "4",
-      "explain": "1/4·4 = 1 ngày."
+      "type": "mcq",
+      "stem": "Vì sao Hy Lạp, La Mã phát triển mạnh thủ công nghiệp và thương nghiệp đường biển?",
+      "choices": [
+        "Vì có nhiều đồng bằng phù sa rộng lớn",
+        "Vì không có biển",
+        "Vì nằm sâu trong lục địa",
+        "Vì đất canh tác ít nhưng có nhiều vịnh, cảng biển thuận lợi"
+      ],
+      "answer": 3,
+      "explain": "Ít đất trồng trọt, bờ biển nhiều vịnh nên phát triển buôn bán đường biển.",
+      "wrong_explain": {
+        "0": "Ngược lại, đồng bằng nhỏ hẹp.",
+        "1": "Nằm ven Địa Trung Hải.",
+        "2": "Nằm ven biển."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "La Mã chuyển sang đế chế năm 27 TCN. Đến năm 2023 là bao nhiêu năm?",
-      "expr": "27+2023-1",
-      "answer": "2049",
-      "explain": "2 049 năm."
+      "type": "mcq",
+      "stem": "Chữ cái em đang dùng để viết tiếng Việt (a, b, c…) có nguồn gốc từ:",
+      "choices": [
+        "Chữ La-tinh của người La Mã",
+        "Chữ tượng hình Ai Cập",
+        "Chữ hình nêm Lưỡng Hà",
+        "Chữ Phạn Ấn Độ"
+      ],
+      "answer": 0,
+      "explain": "Chữ Quốc ngữ được xây dựng trên hệ chữ cái La-tinh.",
+      "wrong_explain": {
+        "1": "Chữ tượng hình không dùng chữ cái a, b, c.",
+        "2": "Chữ hình nêm viết trên đất sét.",
+        "3": "Chữ Phạn ảnh hưởng chữ viết một số nước Đông Nam Á."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Định lí Pi-ta-go: tam giác vuông cạnh 3 và 4 thì cạnh huyền bằng:",
-      "expr": "5",
-      "answer": "5",
-      "explain": "√(9 + 16)."
+      "type": "mcq",
+      "stem": "Nền dân chủ chủ nô ở A-ten có điểm hạn chế nào?",
+      "choices": [
+        "Mọi người dân đều được bầu cử",
+        "Nô lệ và phụ nữ không có quyền công dân",
+        "Không có Đại hội nhân dân",
+        "Do một ông vua quyết định tất cả"
+      ],
+      "answer": 1,
+      "explain": "Chỉ công dân nam tự do được tham gia; nô lệ, phụ nữ, kiều dân bị loại trừ.",
+      "wrong_explain": {
+        "0": "Nô lệ, phụ nữ không được tham gia.",
+        "2": "A-ten có Đại hội nhân dân.",
+        "3": "A-ten không do vua cai trị."
+      },
+      "concept": true
     }
   ]
 }

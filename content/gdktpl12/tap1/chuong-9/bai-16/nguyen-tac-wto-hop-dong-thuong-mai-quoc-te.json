@@ -306,31 +306,64 @@
       "id": "q10"
     },
     {
+      "id": "q11",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Công ty X bán 1 000 xe, giá 30 000 USD/xe. Tổng giá trị hợp đồng là bao nhiêu USD?",
-      "expr": "1000*30000",
-      "answer": "30000000",
-      "explain": "1000 × 30 000.",
-      "id": "q11"
+      "type": "mcq",
+      "stem": "Hợp đồng mua bán xe giữa công ty X và đối tác nước ngoài cần có nội dung nào quan trọng?",
+      "choices": [
+        "Đối tượng, số lượng, giá, phương thức thanh toán, giao hàng và giải quyết tranh chấp",
+        "Chỉ cần ghi tên hai bên",
+        "Không cần ghi giá",
+        "Không cần chữ kí"
+      ],
+      "answer": 0,
+      "explain": "Hợp đồng thương mại quốc tế cần đủ điều khoản chủ yếu.",
+      "wrong_explain": {
+        "1": "Thiếu nội dung.",
+        "2": "Giá là điều khoản quan trọng.",
+        "3": "Cần xác nhận của các bên."
+      },
+      "concept": true
     },
     {
+      "id": "q12",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Việt Nam gia nhập WTO năm 2007, WTO thành lập năm 1995. Việt Nam gia nhập sau bao nhiêu năm?",
-      "expr": "2007-1995",
-      "answer": "12",
-      "explain": "2007 − 1995.",
-      "id": "q12"
+      "type": "mcq",
+      "stem": "Việt Nam phải đàm phán nhiều năm mới gia nhập WTO vì:",
+      "choices": [
+        "Phải điều chỉnh pháp luật, chính sách phù hợp với các nguyên tắc của WTO",
+        "WTO không nhận thành viên mới",
+        "Việt Nam không muốn gia nhập",
+        "Không có lí do"
+      ],
+      "answer": 0,
+      "explain": "Gia nhập WTO đòi hỏi đáp ứng các cam kết.",
+      "wrong_explain": {
+        "1": "Không đúng.",
+        "2": "Không đúng.",
+        "3": "Có lí do."
+      },
+      "concept": true
     },
     {
+      "id": "q13",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Doanh nghiệp D gửi 300 tấn hạt điều giá 6 000 USD/tấn. Giá trị lô hàng là bao nhiêu USD?",
-      "expr": "300*6000",
-      "answer": "1800000",
-      "explain": "300 × 6000.",
-      "id": "q13"
+      "type": "mcq",
+      "stem": "Lô hạt điều bị đối tác từ chối nhận vì không đúng chất lượng đã thoả thuận. Bên bán đã vi phạm:",
+      "choices": [
+        "Nghĩa vụ giao hàng đúng chất lượng theo hợp đồng",
+        "Không vi phạm",
+        "Quyền của bên mua",
+        "Nguyên tắc minh bạch của WTO"
+      ],
+      "answer": 0,
+      "explain": "Bên bán phải giao hàng đúng hợp đồng.",
+      "wrong_explain": {
+        "1": "Có vi phạm.",
+        "2": "Không đúng.",
+        "3": "Không phải."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",
@@ -351,31 +384,64 @@
       "id": "q15"
     },
     {
+      "id": "q16",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Hợp đồng 150 tấn vải thiều, giá 800 USD/tấn. Giá trị hợp đồng là bao nhiêu USD?",
-      "expr": "150*800",
-      "answer": "120000",
-      "explain": "150 × 800.",
-      "id": "q16"
+      "type": "mcq",
+      "stem": "Khi xảy ra tranh chấp hợp đồng xuất khẩu vải thiều, cách giải quyết phù hợp trước tiên là:",
+      "choices": [
+        "Thương lượng, hoà giải theo điều khoản hợp đồng",
+        "Huỷ hợp đồng không báo",
+        "Dùng vũ lực",
+        "Bỏ mặc"
+      ],
+      "answer": 0,
+      "explain": "Thương lượng là cách ưu tiên giải quyết tranh chấp.",
+      "wrong_explain": {
+        "1": "Vi phạm hợp đồng.",
+        "2": "Không đúng.",
+        "3": "Không đúng."
+      },
+      "concept": true
     },
     {
+      "id": "q17",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "WTO có hơn 160 thành viên trong tổng 195 quốc gia, vùng lãnh thổ. Nếu đúng 164 thành viên thì còn bao nhiêu chưa là thành viên?",
-      "expr": "195-164",
-      "answer": "31",
-      "explain": "195 − 164.",
-      "id": "q17"
+      "type": "mcq",
+      "stem": "Nguyên tắc \"đối xử quốc gia\" của WTO có nghĩa là:",
+      "choices": [
+        "Hàng hoá nhập khẩu được đối xử không kém hàng hoá trong nước",
+        "Chỉ ưu tiên hàng trong nước",
+        "Cấm nhập khẩu",
+        "Mỗi nước một mức thuế tuỳ ý"
+      ],
+      "answer": 0,
+      "explain": "Đây là một biểu hiện của nguyên tắc không phân biệt đối xử.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Không đúng.",
+        "3": "Không đúng."
+      },
+      "concept": true
     },
     {
+      "id": "q18",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Công ty N cho Công ty K kéo dài thanh toán thêm 6 tháng, thời hạn ban đầu 3 tháng. Tổng thời hạn thanh toán là bao nhiêu tháng?",
-      "expr": "3+6",
-      "answer": "9",
-      "explain": "3 + 6.",
-      "id": "q18"
+      "type": "mcq",
+      "stem": "Công ty N đồng ý cho công ty K gia hạn thanh toán. Việc này hợp pháp khi:",
+      "choices": [
+        "Hai bên thoả thuận và lập phụ lục sửa đổi hợp đồng",
+        "Một bên tự ý quyết định",
+        "Không cần văn bản nào",
+        "Bị cấm hoàn toàn"
+      ],
+      "answer": 0,
+      "explain": "Sửa đổi hợp đồng cần sự thống nhất của các bên.",
+      "wrong_explain": {
+        "1": "Không đúng.",
+        "2": "Nên có văn bản.",
+        "3": "Được phép."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

@@ -185,20 +185,42 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Hệ Mặt Trời có bao nhiêu hành tinh?",
-      "expr": "8",
-      "answer": "8",
-      "explain": "8."
+      "type": "mcq",
+      "stem": "Vì sao Trái Đất là hành tinh duy nhất trong Hệ Mặt Trời có sự sống?",
+      "choices": [
+        "Vì ở vị trí thứ 3, khoảng cách đến Mặt Trời vừa phải, có nước ở thể lỏng và bầu khí quyển",
+        "Vì là hành tinh lớn nhất",
+        "Vì gần Mặt Trời nhất",
+        "Vì không có khí quyển"
+      ],
+      "answer": 0,
+      "explain": "Khoảng cách hợp lí giúp nhiệt độ phù hợp cho nước lỏng và sự sống.",
+      "wrong_explain": {
+        "1": "Mộc Tinh lớn nhất.",
+        "2": "Thuỷ Tinh gần nhất.",
+        "3": "Trái Đất có khí quyển."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Chu vi Xích đạo khoảng 40 000 km. Đi 1 000 km mỗi ngày thì cần bao nhiêu ngày để đi hết một vòng?",
-      "expr": "40",
-      "answer": "40",
-      "explain": "≈ 40 ngày."
+      "type": "mcq",
+      "stem": "Trái Đất có dạng hình cầu nên:",
+      "choices": [
+        "Luôn có một nửa được chiếu sáng là ngày, một nửa chìm trong bóng tối là đêm",
+        "Mọi nơi đều là ngày cùng lúc",
+        "Không có ngày và đêm",
+        "Ngày dài bằng một năm"
+      ],
+      "answer": 0,
+      "explain": "Hình cầu làm Mặt Trời chỉ chiếu sáng được một nửa Trái Đất.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Có ngày và đêm.",
+        "3": "Không đúng."
+      },
+      "concept": true
     },
     {
       "id": "q07",

@@ -300,13 +300,24 @@
       "id": "q12"
     },
     {
+      "id": "q13",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một tour có 40 khách, giá 3 triệu đồng/khách. Doanh thu bao nhiêu triệu đồng?",
-      "expr": "40*3",
-      "answer": "120",
-      "explain": "40 × 3 = 120.",
-      "id": "q13"
+      "type": "mcq",
+      "stem": "Một địa phương có nhiều di tích lịch sử và làng nghề. Hướng phát triển du lịch phù hợp là:",
+      "choices": [
+        "Du lịch văn hoá – trải nghiệm làng nghề gắn với bảo tồn di tích",
+        "Du lịch biển",
+        "Du lịch leo núi tuyết",
+        "Phá bỏ di tích để xây khách sạn"
+      ],
+      "answer": 0,
+      "explain": "Du lịch nên dựa vào thế mạnh tài nguyên của địa phương.",
+      "wrong_explain": {
+        "1": "Không có biển.",
+        "2": "Nước ta gần như không có.",
+        "3": "Làm mất tài nguyên du lịch."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

@@ -291,13 +291,24 @@
       "id": "q12"
     },
     {
+      "id": "q13",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một trang trại có 5 ha nuôi tôm, thu 6 tấn/ha. Tổng sản lượng bao nhiêu tấn?",
-      "expr": "5*6",
-      "answer": "30",
-      "explain": "5 × 6 = 30 tấn.",
-      "id": "q13"
+      "type": "mcq",
+      "stem": "Vì sao nuôi tôm theo mô hình trang trại phát triển mạnh ở Đồng bằng sông Cửu Long?",
+      "choices": [
+        "Có diện tích mặt nước lợ lớn, thị trường xuất khẩu rộng, sản xuất hàng hoá quy mô lớn",
+        "Vì vùng có nhiều núi cao",
+        "Vì không có biển",
+        "Vì khí hậu lạnh"
+      ],
+      "answer": 0,
+      "explain": "Điều kiện tự nhiên và thị trường thúc đẩy trang trại thuỷ sản.",
+      "wrong_explain": {
+        "1": "Vùng chủ yếu là đồng bằng.",
+        "2": "Vùng giáp biển.",
+        "3": "Khí hậu cận xích đạo."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

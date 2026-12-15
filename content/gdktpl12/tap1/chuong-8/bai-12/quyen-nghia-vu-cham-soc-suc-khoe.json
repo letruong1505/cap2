@@ -335,13 +335,24 @@
       "id": "q13"
     },
     {
+      "id": "q14",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Khám bệnh định kì mỗi năm 2 lần, mỗi lần 500 nghìn đồng. Chi phí 5 năm là bao nhiêu nghìn đồng?",
-      "expr": "500*2*5",
-      "answer": "5000",
-      "explain": "500 × 2 × 5.",
-      "id": "q14"
+      "type": "mcq",
+      "stem": "Vì sao nên khám sức khoẻ định kì?",
+      "choices": [
+        "Để phát hiện sớm bệnh, điều trị kịp thời, giảm chi phí",
+        "Vì bắt buộc mỗi tuần",
+        "Vì không có lợi ích",
+        "Để lấy giấy nghỉ học"
+      ],
+      "answer": 0,
+      "explain": "Phòng bệnh hơn chữa bệnh.",
+      "wrong_explain": {
+        "1": "Không đúng.",
+        "2": "Có lợi ích lớn.",
+        "3": "Không phải mục đích."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",
@@ -353,22 +364,44 @@
       "id": "q15"
     },
     {
+      "id": "q16",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Mức đóng bảo hiểm y tế học sinh 800 nghìn đồng/năm, gia đình có 3 con học sinh. Tổng mức đóng là bao nhiêu nghìn đồng?",
-      "expr": "800*3",
-      "answer": "2400",
-      "explain": "800 × 3.",
-      "id": "q16"
+      "type": "mcq",
+      "stem": "Vì sao học sinh nên tham gia bảo hiểm y tế?",
+      "choices": [
+        "Để được chi trả phần lớn chi phí khi khám, chữa bệnh",
+        "Vì không có lợi ích",
+        "Để được nghỉ học",
+        "Để không phải đi học"
+      ],
+      "answer": 0,
+      "explain": "Bảo hiểm y tế giúp giảm gánh nặng chi phí y tế.",
+      "wrong_explain": {
+        "1": "Có lợi ích.",
+        "2": "Không liên quan.",
+        "3": "Không liên quan."
+      },
+      "concept": true
     },
     {
+      "id": "q17",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Bệnh viện có 400 giường, công suất sử dụng 90%. Số giường đang sử dụng là bao nhiêu?",
-      "expr": "400*90/100",
-      "answer": "360",
-      "explain": "400 × 0,9.",
-      "id": "q17"
+      "type": "mcq",
+      "stem": "Một người từ chối cấp cứu người bệnh nguy kịch vì chưa đóng viện phí. Việc làm này:",
+      "choices": [
+        "Vi phạm quyền được chăm sóc sức khoẻ, cấp cứu kịp thời",
+        "Đúng quy định",
+        "Là quyền của bệnh viện",
+        "Không ảnh hưởng"
+      ],
+      "answer": 0,
+      "explain": "Cấp cứu là ưu tiên, không được từ chối.",
+      "wrong_explain": {
+        "1": "Sai quy định.",
+        "2": "Không phải quyền.",
+        "3": "Ảnh hưởng tính mạng."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

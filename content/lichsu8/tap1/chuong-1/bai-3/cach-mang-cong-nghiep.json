@@ -191,29 +191,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Tàu thuỷ chạy bằng hơi nước ra đời năm 1807. Năm đó thuộc thế kỉ thứ mấy?",
-      "expr": "19",
-      "answer": "19",
-      "explain": "Thế kỉ XIX."
+      "type": "mcq",
+      "stem": "Vì sao máy hơi nước của Giêm Oát được coi là phát minh quan trọng nhất của Cách mạng công nghiệp?",
+      "choices": [
+        "Vì nó là cỗ máy đầu tiên con người làm ra",
+        "Vì nó chỉ dùng trong ngành dệt",
+        "Vì nó thay thế hoàn toàn lao động của nông dân",
+        "Vì cung cấp nguồn động lực mới, đặt máy móc ở bất cứ đâu và mở đường cho tàu hoả, tàu thuỷ"
+      ],
+      "answer": 3,
+      "explain": "Máy hơi nước giải phóng sản xuất khỏi sức người, sức nước; từ đó có đầu máy xe lửa, tàu thuỷ.",
+      "wrong_explain": {
+        "0": "Trước đó đã có máy kéo sợi, máy dệt.",
+        "1": "Máy hơi nước dùng trong nhiều ngành, cả giao thông.",
+        "2": "Không thay thế hoàn toàn lao động nông nghiệp."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Từ năm 1785 (máy dệt) đến năm 1807 (tàu thuỷ) là bao nhiêu năm?",
-      "expr": "22",
-      "answer": "22",
-      "explain": "1807 − 1785."
+      "type": "mcq",
+      "stem": "Sắp xếp các phát minh theo thứ tự ra đời: (1) Đầu máy xe lửa; (2) Máy kéo sợi Gien-ni; (3) Tàu thuỷ chạy bằng hơi nước; (4) Máy hơi nước của Giêm Oát.",
+      "choices": [
+        "2 – 4 – 1 – 3",
+        "2 – 4 – 3 – 1",
+        "4 – 2 – 3 – 1",
+        "2 – 3 – 4 – 1"
+      ],
+      "answer": 1,
+      "explain": "Gien-ni (1764) → máy hơi nước (1784) → tàu thuỷ (1807) → đầu máy xe lửa (1814).",
+      "wrong_explain": {
+        "0": "Tàu thuỷ (1807) ra đời trước đầu máy xe lửa (1814).",
+        "2": "Máy Gien-ni (1764) có trước máy hơi nước.",
+        "3": "Tàu thuỷ chạy bằng hơi nước nên phải có sau máy hơi nước."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Có bao nhiêu giai cấp cơ bản hình thành sau Cách mạng công nghiệp?",
-      "expr": "2",
-      "answer": "2",
-      "explain": "Tư sản, vô sản."
+      "type": "mcq",
+      "stem": "Ngày nay, cuộc cách mạng công nghiệp lần thứ tư (AI, Internet vạn vật) cũng làm nhiều nghề cũ mất đi. Điểm giống với Cách mạng công nghiệp thế kỉ XVIII – XIX là:",
+      "choices": [
+        "Máy móc thay thế lao động thủ công, buộc người lao động phải học kĩ năng mới",
+        "Đều bắt đầu ở nước Anh",
+        "Đều dùng máy hơi nước làm động lực chính",
+        "Đều làm giảm năng suất lao động"
+      ],
+      "answer": 0,
+      "explain": "Cả hai đều thay đổi cách sản xuất, người lao động phải thích nghi bằng kĩ năng mới.",
+      "wrong_explain": {
+        "1": "Cách mạng 4.0 không xuất phát riêng từ Anh.",
+        "2": "Ngày nay động lực là điện, dữ liệu, AI.",
+        "3": "Cả hai đều làm tăng năng suất."
+      },
+      "concept": true
     }
   ]
 }

@@ -18,11 +18,22 @@
     {
       "id": "b6-n01",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 6] Ánh sáng Mặt Trời đến Trái Đất mất khoảng 500 giây, tức 8 phút và bao nhiêu giây?",
-      "expr": "20",
-      "answer": "20",
-      "explain": "500 = 8·60 + 20."
+      "type": "mcq",
+      "stem": "[Bài 6] Nếu Trái Đất ở gần Mặt Trời như Kim Tinh thì điều gì có thể xảy ra?",
+      "choices": [
+        "Nhiệt độ quá cao, nước bốc hơi hết, khó có sự sống",
+        "Trái Đất lạnh hơn",
+        "Không thay đổi gì",
+        "Có nhiều băng hơn"
+      ],
+      "answer": 0,
+      "explain": "Khoảng cách đến Mặt Trời quyết định lượng nhiệt nhận được.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Thay đổi lớn.",
+        "3": "Ngược lại."
+      },
+      "concept": true
     },
     {
       "id": "b6-n02",
@@ -85,11 +96,22 @@
     {
       "id": "b8-n02",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 8] Ở vùng cực Bắc có khoảng 6 tháng ngày liên tục. Tính theo ngày (1 tháng ≈ 30 ngày):",
-      "expr": "180",
-      "answer": "180",
-      "explain": "6·30."
+      "type": "mcq",
+      "stem": "[Bài 8] Vì sao ở vùng cực có hiện tượng ngày hoặc đêm kéo dài suốt 6 tháng?",
+      "choices": [
+        "Vì trục Trái Đất nghiêng, vùng cực lần lượt hướng về hoặc quay khỏi Mặt Trời suốt nửa năm",
+        "Vì Trái Đất ngừng quay",
+        "Vì vùng cực gần Mặt Trời nhất",
+        "Vì Mặt Trăng che khuất"
+      ],
+      "answer": 0,
+      "explain": "Độ nghiêng của trục làm vùng cực có ngày, đêm dài 6 tháng.",
+      "wrong_explain": {
+        "1": "Trái Đất vẫn quay.",
+        "2": "Không phải.",
+        "3": "Không liên quan."
+      },
+      "concept": true
     },
     {
       "id": "b9-n01",
@@ -114,11 +136,22 @@
     {
       "id": "b9-n02",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 9] Một người đi theo hướng Bắc 300 m rồi quay đi hướng Nam 120 m. Người đó cách điểm xuất phát bao nhiêu mét về phía bắc?",
-      "expr": "180",
-      "answer": "180",
-      "explain": "300 − 120."
+      "type": "mcq",
+      "stem": "[Bài 9] Lạc đường trong rừng ban ngày, không có la bàn, em có thể xác định hướng nhờ:",
+      "choices": [
+        "Hướng mọc và lặn của Mặt Trời",
+        "Màu đất",
+        "Tiếng chim",
+        "Hướng chảy của mọi con suối"
+      ],
+      "answer": 0,
+      "explain": "Mặt Trời mọc ở phía đông, lặn ở phía tây.",
+      "wrong_explain": {
+        "1": "Không đáng tin.",
+        "2": "Không đáng tin.",
+        "3": "Suối chảy theo địa hình."
+      },
+      "concept": true
     }
   ]
 }

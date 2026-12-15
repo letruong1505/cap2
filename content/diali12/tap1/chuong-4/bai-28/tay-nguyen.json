@@ -334,13 +334,24 @@
       "id": "q13"
     },
     {
+      "id": "q14",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Công suất các nhà máy trên sông Sê San: Ialy 720, Sê San 3 260, Sê San 3A 108, Sê San 4 360 MW. Tổng là bao nhiêu MW?",
-      "expr": "720+260+108+360",
-      "answer": "1448",
-      "explain": "720 + 260 + 108 + 360 = 1 448.",
-      "id": "q14"
+      "type": "mcq",
+      "stem": "Phát triển thuỷ điện trên sông Sê San, Xrê Pốk cần chú ý điều gì?",
+      "choices": [
+        "Bảo vệ rừng đầu nguồn, đảm bảo nước tưới mùa khô và đời sống người dân",
+        "Chặt rừng để xây hồ",
+        "Không cần quan tâm môi trường",
+        "Xả hết nước mùa khô"
+      ],
+      "answer": 0,
+      "explain": "Thuỷ điện cần phát triển bền vững.",
+      "wrong_explain": {
+        "1": "Làm mất rừng.",
+        "2": "Cần quan tâm.",
+        "3": "Gây thiếu nước."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

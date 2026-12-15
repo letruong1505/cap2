@@ -112,11 +112,22 @@
     {
       "id": "b5-n01",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 5] Bạn An đi bộ 4 km/h. Trường cách nhà 1,2 km. Phải xuất phát trước giờ vào học ít nhất bao nhiêu phút?",
-      "expr": "18",
-      "answer": "18",
-      "explain": "1,2 : 4 giờ = 18 phút."
+      "type": "mcq",
+      "stem": "[Bài 5] Bạn mới chuyển đến, chỉ đường đến trường bằng lời chưa rõ. Cách giúp bạn tốt nhất là:",
+      "choices": [
+        "Vẽ lược đồ trí nhớ có các điểm mốc và hướng rẽ",
+        "Chỉ nói tên trường",
+        "Bảo bạn tự tìm",
+        "Đưa bạn bản đồ thế giới"
+      ],
+      "answer": 0,
+      "explain": "Lược đồ trí nhớ giúp hình dung đường đi.",
+      "wrong_explain": {
+        "1": "Chưa đủ thông tin.",
+        "2": "Không giúp được.",
+        "3": "Tỉ lệ quá nhỏ."
+      },
+      "concept": true
     },
     {
       "id": "b5-n02",

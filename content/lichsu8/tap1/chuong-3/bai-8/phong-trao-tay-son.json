@@ -207,29 +207,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Quân Thanh có 29 vạn quân. Đổi ra số người (1 vạn = 10 000).",
-      "expr": "290000",
-      "answer": "290000",
-      "explain": "29·10 000."
+      "type": "mcq",
+      "stem": "Sắp xếp theo thời gian: (1) Đại phá quân Thanh; (2) Trận Rạch Gầm – Xoài Mút; (3) Lật đổ chính quyền chúa Nguyễn; (4) Tiến ra Bắc lật đổ chúa Trịnh.",
+      "choices": [
+        "3 – 2 – 1 – 4",
+        "3 – 2 – 4 – 1",
+        "2 – 3 – 4 – 1",
+        "3 – 4 – 2 – 1"
+      ],
+      "answer": 1,
+      "explain": "Chúa Nguyễn (1777) → Rạch Gầm (1785) → ra Bắc (1786) → quân Thanh (Tết 1789).",
+      "wrong_explain": {
+        "0": "Đánh quân Thanh là sự kiện cuối cùng (1789).",
+        "2": "Lật đổ chúa Nguyễn (1777) có trước Rạch Gầm (1785).",
+        "3": "Rạch Gầm (1785) có trước khi ra Bắc (1786)."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Từ năm 1785 đến năm 1789 là bao nhiêu năm?",
-      "expr": "4",
-      "answer": "4",
-      "explain": "4."
+      "type": "mcq",
+      "stem": "Vì sao Nguyễn Huệ đánh tan 29 vạn quân Thanh chỉ trong mấy ngày Tết Kỷ Dậu?",
+      "choices": [
+        "Vì quân Thanh tự rút về nước",
+        "Vì quân Tây Sơn đông gấp nhiều lần quân Thanh",
+        "Vì nhờ quân Xiêm giúp sức",
+        "Vì hành quân thần tốc, tấn công bất ngờ đúng dịp Tết và được nhân dân ủng hộ"
+      ],
+      "answer": 3,
+      "explain": "Cách đánh thần tốc, bất ngờ cùng sự ủng hộ của nhân dân tạo nên chiến thắng.",
+      "wrong_explain": {
+        "0": "Quân Thanh bị đánh tan, không tự rút.",
+        "1": "Quân Thanh đông hơn.",
+        "2": "Tây Sơn đã đánh tan quân Xiêm năm 1785."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Từ năm 1789 đến năm 2024 là bao nhiêu năm?",
-      "expr": "235",
-      "answer": "235",
-      "explain": "2024 − 1789."
+      "type": "mcq",
+      "stem": "Ngày nay, lễ hội Gò Đống Đa (Hà Nội) được tổ chức hằng năm vào mùng 5 Tết nhằm:",
+      "choices": [
+        "Tưởng nhớ chiến thắng Ngọc Hồi – Đống Đa của vua Quang Trung",
+        "Kỉ niệm ngày lập nhà Mạc",
+        "Kỉ niệm trận Rạch Gầm – Xoài Mút",
+        "Kỉ niệm Nguyễn Hoàng vào Thuận Hoá"
+      ],
+      "answer": 0,
+      "explain": "Mùng 5 Tết Kỷ Dậu 1789 quân Tây Sơn đại thắng ở Ngọc Hồi – Đống Đa.",
+      "wrong_explain": {
+        "1": "Không liên quan đến nhà Mạc.",
+        "2": "Rạch Gầm – Xoài Mút ở Tiền Giang, đánh quân Xiêm.",
+        "3": "Không liên quan."
+      },
+      "concept": true
     }
   ]
 }

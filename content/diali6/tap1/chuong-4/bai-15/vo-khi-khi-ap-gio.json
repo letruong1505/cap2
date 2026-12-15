@@ -203,11 +203,22 @@
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Khí áp chuẩn ở mực nước biển là bao nhiêu mm Hg?",
-      "expr": "760",
-      "answer": "760",
-      "explain": "760."
+      "type": "mcq",
+      "stem": "Gió thổi từ đâu đến đâu?",
+      "choices": [
+        "Từ nơi áp cao về nơi áp thấp",
+        "Từ nơi áp thấp về nơi áp cao",
+        "Từ biển vào đất liền mọi lúc",
+        "Không theo quy luật"
+      ],
+      "answer": 0,
+      "explain": "Sự chênh lệch khí áp tạo ra gió.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Không phải mọi lúc.",
+        "3": "Có quy luật."
+      },
+      "concept": true
     },
     {
       "id": "q07",

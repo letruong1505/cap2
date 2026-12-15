@@ -303,13 +303,24 @@
       "id": "q12"
     },
     {
+      "id": "q13",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Mỗi năm trồng mới 200 nghìn ha rừng tập trung. Sau 5 năm trồng mới bao nhiêu nghìn ha?",
-      "expr": "200*5",
-      "answer": "1000",
-      "explain": "200 × 5 = 1 000 nghìn ha.",
-      "id": "q13"
+      "type": "mcq",
+      "stem": "Vì sao cần đẩy mạnh trồng rừng gắn với chế biến gỗ trong nước?",
+      "choices": [
+        "Vừa tăng độ che phủ, bảo vệ môi trường, vừa tạo việc làm và tăng giá trị xuất khẩu",
+        "Để giảm diện tích rừng",
+        "Để nhập khẩu toàn bộ gỗ",
+        "Không có lợi ích"
+      ],
+      "answer": 0,
+      "explain": "Lâm nghiệp phát triển gắn kinh tế với môi trường.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Ngược lại.",
+        "3": "Có nhiều lợi ích."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

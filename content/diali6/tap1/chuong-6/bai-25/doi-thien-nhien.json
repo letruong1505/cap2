@@ -187,20 +187,42 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Có bao nhiêu đới ôn hoà (hai bán cầu)?",
-      "expr": "2",
-      "answer": "2",
-      "explain": "2."
+      "type": "mcq",
+      "stem": "Việt Nam nằm trong đới khí hậu nào?",
+      "choices": [
+        "Đới nóng (nhiệt đới)",
+        "Đới ôn hoà",
+        "Đới lạnh",
+        "Không thuộc đới nào"
+      ],
+      "answer": 0,
+      "explain": "Việt Nam nằm giữa chí tuyến Bắc và Xích đạo.",
+      "wrong_explain": {
+        "1": "Không phải.",
+        "2": "Không phải.",
+        "3": "Việt Nam thuộc đới nóng."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Tổng số đới khí hậu (1 nóng, 2 ôn hoà, 2 lạnh):",
-      "expr": "5",
-      "answer": "5",
-      "explain": "5."
+      "type": "mcq",
+      "stem": "Vì sao đới lạnh có ít người sinh sống?",
+      "choices": [
+        "Vì khí hậu quá lạnh, khắc nghiệt, khó sản xuất",
+        "Vì quá nóng",
+        "Vì nhiều rừng rậm",
+        "Vì đất đai màu mỡ"
+      ],
+      "answer": 0,
+      "explain": "Điều kiện tự nhiên khắc nghiệt hạn chế cư trú.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Đới lạnh ít rừng.",
+        "3": "Đất đóng băng."
+      },
+      "concept": true
     },
     {
       "id": "q07",

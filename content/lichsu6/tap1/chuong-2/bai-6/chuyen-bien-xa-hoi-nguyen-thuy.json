@@ -198,29 +198,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Từ thế kỉ VII TCN đến thế kỉ I có bao nhiêu thế kỉ (tính cả hai đầu)?",
-      "expr": "8",
-      "answer": "8",
-      "explain": "VII, VI, V, IV, III, II, I TCN và I CN: 8."
+      "type": "mcq",
+      "stem": "Vì sao công cụ kim loại làm xuất hiện sự phân hoá giàu nghèo?",
+      "choices": [
+        "Vì kim loại rất đắt",
+        "Vì công cụ kim loại chỉ dùng để chiến đấu",
+        "Vì năng suất tăng, có của dư thừa, một số người chiếm lấy và trở nên giàu",
+        "Vì mọi người đều nghèo đi"
+      ],
+      "answer": 2,
+      "explain": "Của dư thừa bị một số người chiếm hữu, xã hội phân hoá giàu – nghèo.",
+      "wrong_explain": {
+        "0": "Không phải giá kim loại.",
+        "1": "Chủ yếu dùng để sản xuất.",
+        "3": "Có người giàu lên."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Đồ sắt xuất hiện khoảng năm 1000 TCN. Đến năm 2024 là bao nhiêu năm?",
-      "expr": "1000+2024-1",
-      "answer": "3023",
-      "explain": "3 023 năm."
+      "type": "mcq",
+      "stem": "Sắp xếp theo thứ tự xuất hiện: (1) Đồ sắt; (2) Đồng đỏ; (3) Đồng thau.",
+      "choices": [
+        "2 – 3 – 1",
+        "1 – 2 – 3",
+        "3 – 2 – 1",
+        "2 – 1 – 3"
+      ],
+      "answer": 0,
+      "explain": "Đồng đỏ (thiên niên kỉ IV TCN) → đồng thau → đồ sắt (đầu thiên niên kỉ I TCN).",
+      "wrong_explain": {
+        "1": "Sắt xuất hiện muộn nhất.",
+        "2": "Đồng đỏ có trước đồng thau.",
+        "3": "Đồng thau có trước sắt."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Trong: đồng đỏ, đồng thau, sắt, đá – có bao nhiêu kim loại?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "Trừ đá."
+      "type": "mcq",
+      "stem": "Trống đồng Đông Sơn ngày nay được coi là biểu tượng văn hoá Việt Nam. Điều này cho thấy người Việt cổ:",
+      "choices": [
+        "Chưa biết dùng kim loại",
+        "Đã đạt trình độ cao trong kĩ thuật đúc đồng",
+        "Mua trống đồng từ châu Âu",
+        "Chỉ biết dùng công cụ đá"
+      ],
+      "answer": 1,
+      "explain": "Trống đồng Đông Sơn tinh xảo, thể hiện trình độ luyện kim cao của người Việt cổ.",
+      "wrong_explain": {
+        "0": "Ngược lại.",
+        "2": "Trống đồng do người Việt cổ làm ra.",
+        "3": "Đã biết đúc đồng, rèn sắt."
+      },
+      "concept": true
     }
   ]
 }

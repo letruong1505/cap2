@@ -157,38 +157,82 @@
     {
       "id": "q04",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Một xã có 500 ha đồi trọc, mỗi năm phủ xanh 50 ha. Sau bao nhiêu năm phủ xanh hết?",
-      "expr": "10",
-      "answer": "10",
-      "explain": "500 : 50."
+      "type": "mcq",
+      "stem": "Ví dụ nào cho thấy con người tác động tích cực đến thiên nhiên?",
+      "choices": [
+        "Trồng rừng phủ xanh đồi trọc",
+        "Khai thác cát trái phép",
+        "Xả nước thải chưa xử lí",
+        "Đốt rừng làm rẫy"
+      ],
+      "answer": 0,
+      "explain": "Trồng rừng cải thiện môi trường.",
+      "wrong_explain": {
+        "1": "Tác động tiêu cực.",
+        "2": "Tác động tiêu cực.",
+        "3": "Tác động tiêu cực."
+      },
+      "concept": true
     },
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Trong: ô nhiễm nước, trồng rừng, cải tạo đất, khai thác cát trái phép – có bao nhiêu tác động tiêu cực?",
-      "expr": "2",
-      "answer": "2",
-      "explain": "Ô nhiễm nước, khai thác cát trái phép."
+      "type": "mcq",
+      "stem": "Vì sao khai thác cát trái phép trên sông gây nguy hiểm?",
+      "choices": [
+        "Gây sạt lở bờ sông, đe doạ nhà cửa, đất canh tác",
+        "Làm sông sâu hơn nên tốt",
+        "Không ảnh hưởng",
+        "Giúp bờ sông vững chắc"
+      ],
+      "answer": 0,
+      "explain": "Lòng sông bị khoét sâu làm bờ sông sạt lở.",
+      "wrong_explain": {
+        "1": "Gây sạt lở.",
+        "2": "Ảnh hưởng nặng.",
+        "3": "Ngược lại."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một gia đình giảm rác thải nhựa từ 10 kg xuống 4 kg/tháng. Giảm bao nhiêu phần trăm?",
-      "expr": "60",
-      "answer": "60",
-      "explain": "6/10."
+      "type": "mcq",
+      "stem": "Gia đình em muốn giảm rác thải nhựa. Cách làm phù hợp là:",
+      "choices": [
+        "Dùng túi vải, bình nước cá nhân, phân loại rác",
+        "Dùng nhiều túi ni lông",
+        "Đốt rác nhựa",
+        "Vứt rác xuống sông"
+      ],
+      "answer": 0,
+      "explain": "Giảm, tái sử dụng, tái chế là cách hạn chế rác nhựa.",
+      "wrong_explain": {
+        "1": "Tăng rác nhựa.",
+        "2": "Gây ô nhiễm không khí.",
+        "3": "Gây ô nhiễm nước."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Lũ quét làm hư hại 120 ngôi nhà, 25% bị sập hoàn toàn. Số nhà sập:",
-      "expr": "30",
-      "answer": "30",
-      "explain": "120·25%."
+      "type": "mcq",
+      "stem": "Để giảm thiệt hại do lũ quét ở miền núi, cần:",
+      "choices": [
+        "Trồng và bảo vệ rừng đầu nguồn, không làm nhà ở nơi trũng, ven suối",
+        "Chặt rừng đầu nguồn",
+        "Làm nhà sát bờ suối",
+        "Bỏ qua cảnh báo"
+      ],
+      "answer": 0,
+      "explain": "Rừng đầu nguồn giảm dòng chảy mạnh.",
+      "wrong_explain": {
+        "1": "Tăng nguy cơ lũ quét.",
+        "2": "Rất nguy hiểm.",
+        "3": "Ngược lại."
+      },
+      "concept": true
     }
   ]
 }

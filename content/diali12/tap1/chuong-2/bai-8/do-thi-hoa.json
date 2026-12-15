@@ -286,13 +286,24 @@
       "id": "q11"
     },
     {
+      "id": "q12",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Số đô thị 2021: thành phố 87, thị xã 50, thị trấn 612. Tổng số đô thị là bao nhiêu?",
-      "expr": "87+50+612",
-      "answer": "749",
-      "explain": "87 + 50 + 612 = 749.",
-      "id": "q12"
+      "type": "mcq",
+      "stem": "Số đô thị nước ta tăng nhanh nhưng phần lớn là thị trấn nhỏ. Điều đó cho thấy:",
+      "choices": [
+        "Trình độ đô thị hoá còn thấp, quy mô đô thị chủ yếu vừa và nhỏ",
+        "Đô thị hoá nước ta rất cao",
+        "Nước ta không có đô thị lớn",
+        "Dân cư chủ yếu sống ở đô thị"
+      ],
+      "answer": 0,
+      "explain": "Đô thị hoá đang diễn ra nhưng còn ở mức thấp.",
+      "wrong_explain": {
+        "1": "Tỉ lệ dân thành thị còn thấp.",
+        "2": "Có Hà Nội, TP. Hồ Chí Minh.",
+        "3": "Dân nông thôn còn đông hơn."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",

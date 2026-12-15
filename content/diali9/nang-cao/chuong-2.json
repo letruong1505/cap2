@@ -125,11 +125,22 @@
     {
       "id": "b10-n02",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 10] Một hàng hoá vận chuyển 300 km bằng ô tô tốn 1 500 000 đồng. Chi phí mỗi km là bao nhiêu đồng?",
-      "expr": "1500000/300",
-      "answer": "5000",
-      "explain": "5 000."
+      "type": "mcq",
+      "stem": "[Bài 10] Hàng hoá nặng, cồng kềnh như than, xi măng đi từ Bắc vào Nam nên chọn loại hình vận tải nào?",
+      "choices": [
+        "Đường biển hoặc đường sắt, vì chở được khối lượng lớn, chi phí thấp",
+        "Đường hàng không",
+        "Xe máy",
+        "Đường ống"
+      ],
+      "answer": 0,
+      "explain": "Mỗi loại hình vận tải phù hợp với loại hàng khác nhau.",
+      "wrong_explain": {
+        "1": "Chi phí rất cao.",
+        "2": "Không chở được hàng nặng.",
+        "3": "Dùng cho dầu, khí."
+      },
+      "concept": true
     }
   ]
 }

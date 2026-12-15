@@ -209,11 +209,22 @@
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một xã trồng 120 ha rừng mỗi năm. Sau 5 năm trồng được bao nhiêu ha?",
-      "expr": "120*5",
-      "answer": "600",
-      "explain": "600."
+      "type": "mcq",
+      "stem": "Vì sao cần trồng rừng phòng hộ đầu nguồn?",
+      "choices": [
+        "Để giữ nước, chống lũ quét, xói mòn đất cho vùng hạ lưu",
+        "Để lấy gỗ xuất khẩu ngay",
+        "Để làm đường giao thông",
+        "Không cần thiết"
+      ],
+      "answer": 0,
+      "explain": "Rừng đầu nguồn điều tiết dòng chảy, bảo vệ hạ lưu.",
+      "wrong_explain": {
+        "1": "Rừng phòng hộ không khai thác tuỳ tiện.",
+        "2": "Không phải mục đích.",
+        "3": "Rất cần thiết."
+      },
+      "concept": true
     }
   ]
 }

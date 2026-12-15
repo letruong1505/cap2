@@ -198,29 +198,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Năm nhuận có bao nhiêu ngày?",
-      "expr": "366",
-      "answer": "366",
-      "explain": "365 + 1."
+      "type": "mcq",
+      "stem": "Vì sao có các mùa trong năm?",
+      "choices": [
+        "Vì trục Trái Đất nghiêng và không đổi hướng khi chuyển động quanh Mặt Trời",
+        "Vì Trái Đất lúc gần lúc xa Mặt Trời quá nhiều",
+        "Vì Trái Đất tự quay",
+        "Vì Mặt Trăng"
+      ],
+      "answer": 0,
+      "explain": "Hai bán cầu lần lượt ngả về phía Mặt Trời nên nhận lượng nhiệt khác nhau.",
+      "wrong_explain": {
+        "1": "Không phải nguyên nhân chính.",
+        "2": "Tự quay sinh ra ngày đêm.",
+        "3": "Không liên quan."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Từ 23/9 đến 22/12 là bao nhiêu ngày? (tháng 9: 7 ngày còn lại, tháng 10: 31, tháng 11: 30, tháng 12: 22)",
-      "expr": "90",
-      "answer": "90",
-      "explain": "7 + 31 + 30 + 22."
+      "type": "mcq",
+      "stem": "Khi bán cầu Bắc là mùa hạ thì ở Ô-xtrây-li-a (bán cầu Nam) là mùa nào?",
+      "choices": [
+        "Mùa đông",
+        "Mùa hạ",
+        "Mùa xuân",
+        "Mùa thu"
+      ],
+      "answer": 0,
+      "explain": "Mùa ở hai bán cầu trái ngược nhau.",
+      "wrong_explain": {
+        "1": "Hai bán cầu có mùa trái ngược.",
+        "2": "Không đúng thời điểm.",
+        "3": "Không đúng thời điểm."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một năm có 4 mùa, mỗi mùa khoảng 3 tháng. Một năm có bao nhiêu tháng?",
-      "expr": "4*3",
-      "answer": "12",
-      "explain": "12 tháng."
+      "type": "mcq",
+      "stem": "Ngày 22/6, ở Hà Nội ngày dài hay đêm dài?",
+      "choices": [
+        "Ngày dài hơn đêm",
+        "Đêm dài hơn ngày",
+        "Ngày đêm bằng nhau",
+        "Ngày dài 24 giờ"
+      ],
+      "answer": 0,
+      "explain": "Hà Nội ở bán cầu Bắc; ngày 22/6 bán cầu Bắc ngả về Mặt Trời nhiều nhất.",
+      "wrong_explain": {
+        "1": "Đó là ngày 22/12.",
+        "2": "Đó là ngày 21/3 và 23/9.",
+        "3": "Chỉ ở vùng cực."
+      },
+      "concept": true
     }
   ]
 }

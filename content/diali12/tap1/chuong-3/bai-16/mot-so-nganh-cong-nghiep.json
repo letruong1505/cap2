@@ -327,22 +327,44 @@
       "id": "q12"
     },
     {
+      "id": "q13",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Công suất Hòa Bình 1 920 MW, Sơn La 2 400 MW, Lai Châu 1 200 MW. Tổng công suất ba nhà máy là bao nhiêu MW?",
-      "expr": "1920+2400+1200",
-      "answer": "5520",
-      "explain": "1 920 + 2 400 + 1 200 = 5 520.",
-      "id": "q13"
+      "type": "mcq",
+      "stem": "Vì sao các nhà máy thuỷ điện lớn nhất nước ta tập trung trên sông Đà?",
+      "choices": [
+        "Vì sông Đà có độ dốc lớn, lưu lượng nước dồi dào nên trữ năng thuỷ điện lớn",
+        "Vì sông Đà chảy qua đồng bằng",
+        "Vì gần mỏ dầu",
+        "Vì ít mưa"
+      ],
+      "answer": 0,
+      "explain": "Trữ năng thuỷ điện phụ thuộc độ dốc và lưu lượng.",
+      "wrong_explain": {
+        "1": "Sông Đà chảy ở miền núi.",
+        "2": "Không liên quan.",
+        "3": "Vùng mưa nhiều."
+      },
+      "concept": true
     },
     {
+      "id": "q14",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Dầu thô khai thác ở nước ngoài 1,9 triệu tấn; giả sử trong nước 9,1 triệu tấn. Tổng là bao nhiêu triệu tấn?",
-      "expr": "1.9+9.1",
-      "answer": "11",
-      "explain": "1,9 + 9,1 = 11.",
-      "id": "q14"
+      "type": "mcq",
+      "stem": "Vì sao công nghiệp khai thác dầu khí tập trung ở thềm lục địa phía Nam?",
+      "choices": [
+        "Vì các bể trầm tích có trữ lượng dầu khí lớn nằm ở đây",
+        "Vì gần Hà Nội",
+        "Vì ở đó có nhiều sông",
+        "Vì có nhiều rừng"
+      ],
+      "answer": 0,
+      "explain": "Sự phân bố tài nguyên quyết định nơi khai thác.",
+      "wrong_explain": {
+        "1": "Không phải lí do.",
+        "2": "Không liên quan.",
+        "3": "Không liên quan."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

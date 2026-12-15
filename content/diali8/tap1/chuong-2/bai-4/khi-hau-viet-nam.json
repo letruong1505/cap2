@@ -197,11 +197,22 @@
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Gió mùa Đông Bắc hoạt động từ tháng 11 đến tháng 4. Kéo dài bao nhiêu tháng?",
-      "expr": "6",
-      "answer": "6",
-      "explain": "11, 12, 1, 2, 3, 4."
+      "type": "mcq",
+      "stem": "Vì sao mùa đông ở miền Bắc lạnh hơn miền Nam?",
+      "choices": [
+        "Vì miền Bắc chịu ảnh hưởng mạnh của gió mùa Đông Bắc lạnh",
+        "Vì miền Bắc gần Xích đạo hơn",
+        "Vì miền Nam có nhiều núi",
+        "Vì miền Bắc ít nắng quanh năm"
+      ],
+      "answer": 0,
+      "explain": "Gió mùa Đông Bắc suy yếu dần khi xuống phía nam.",
+      "wrong_explain": {
+        "1": "Miền Nam gần Xích đạo hơn.",
+        "2": "Không phải lí do.",
+        "3": "Không đúng."
+      },
+      "concept": true
     },
     {
       "id": "q07",

@@ -256,13 +256,24 @@
       "id": "q09"
     },
     {
+      "id": "q10",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Tổng diện tích rừng 14,8 triệu ha. Nếu diện tích rừng tăng thêm 1,2 triệu ha thì tổng diện tích rừng là bao nhiêu triệu ha?",
-      "expr": "14.8+1.2",
-      "answer": "16",
-      "explain": "14,8 + 1,2 = 16 triệu ha.",
-      "id": "q10"
+      "type": "mcq",
+      "stem": "Diện tích rừng tăng nhưng chất lượng rừng tự nhiên vẫn suy giảm. Giải pháp phù hợp là:",
+      "choices": [
+        "Bảo vệ nghiêm rừng tự nhiên, khoanh nuôi phục hồi, trồng rừng gỗ lớn",
+        "Chỉ cần trồng thêm rừng keo ngắn ngày",
+        "Khai thác thêm rừng tự nhiên",
+        "Chuyển rừng sang đất ở"
+      ],
+      "answer": 0,
+      "explain": "Cần chú ý cả số lượng và chất lượng rừng.",
+      "wrong_explain": {
+        "1": "Rừng trồng không thay được rừng tự nhiên.",
+        "2": "Làm rừng suy giảm thêm.",
+        "3": "Làm mất rừng."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",
@@ -274,13 +285,24 @@
       "id": "q11"
     },
     {
+      "id": "q12",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một khu đất 2 ha bị thoái hóa, mỗi ha cần trồng 1 000 cây phục hồi. Cần bao nhiêu cây?",
-      "expr": "2*1000",
-      "answer": "2000",
-      "explain": "2 × 1 000 = 2 000 cây.",
-      "id": "q12"
+      "type": "mcq",
+      "stem": "Đất bị thoái hoá ở vùng đồi núi cần được cải tạo bằng biện pháp nào?",
+      "choices": [
+        "Trồng rừng, canh tác nông – lâm kết hợp, làm ruộng bậc thang",
+        "Đốt nương làm rẫy",
+        "Bỏ hoang",
+        "Bón thật nhiều phân hoá học"
+      ],
+      "answer": 0,
+      "explain": "Các biện pháp sinh học, công trình giúp chống xói mòn, phục hồi đất.",
+      "wrong_explain": {
+        "1": "Làm đất thoái hoá thêm.",
+        "2": "Đất bị xói mòn tiếp.",
+        "3": "Gây ô nhiễm đất."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

@@ -305,13 +305,24 @@
       "id": "q10"
     },
     {
+      "id": "q11",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Nam đủ 20 tuổi, nữ đủ 18 tuổi mới được kết hôn. Chênh lệch tuổi tối thiểu của hai giới là bao nhiêu năm?",
-      "expr": "20-18",
-      "answer": "2",
-      "explain": "20 − 18.",
-      "id": "q11"
+      "type": "mcq",
+      "stem": "Anh T 19 tuổi muốn kết hôn với chị H 18 tuổi. Nhận định nào đúng?",
+      "choices": [
+        "Chưa được kết hôn vì anh T chưa đủ 20 tuổi",
+        "Được kết hôn vì cả hai đã trưởng thành",
+        "Được kết hôn nếu gia đình đồng ý",
+        "Chỉ chị H chưa đủ tuổi"
+      ],
+      "answer": 0,
+      "explain": "Nam phải từ đủ 20 tuổi, nữ từ đủ 18 tuổi.",
+      "wrong_explain": {
+        "1": "Nam chưa đủ tuổi.",
+        "2": "Gia đình đồng ý vẫn không được.",
+        "3": "Chị H đã đủ tuổi."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",
@@ -332,31 +343,64 @@
       "id": "q13"
     },
     {
+      "id": "q14",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Vợ sinh con ngày 1/1. Chồng không được yêu cầu li hôn trong bao nhiêu tháng đầu (con dưới 12 tháng)?",
-      "expr": "12",
-      "answer": "12",
-      "explain": "12 tháng.",
-      "id": "q14"
+      "type": "mcq",
+      "stem": "Vợ đang có thai. Người chồng muốn li hôn. Theo luật:",
+      "choices": [
+        "Chồng không có quyền yêu cầu li hôn khi vợ đang có thai hoặc nuôi con dưới 12 tháng",
+        "Chồng được li hôn ngay",
+        "Chỉ cần gia đình đồng ý",
+        "Toà án bắt buộc chấp nhận"
+      ],
+      "answer": 0,
+      "explain": "Luật bảo vệ phụ nữ và trẻ nhỏ trong trường hợp này.",
+      "wrong_explain": {
+        "1": "Không đúng.",
+        "2": "Không đúng.",
+        "3": "Không đúng."
+      },
+      "concept": true
     },
     {
+      "id": "q15",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Anh M cần trả trước 400 triệu đồng và vay 1800 triệu đồng. Giá nhà là bao nhiêu triệu đồng?",
-      "expr": "400+1800",
-      "answer": "2200",
-      "explain": "400 + 1800.",
-      "id": "q15"
+      "type": "mcq",
+      "stem": "Anh M muốn vay tiền mua nhà là tài sản chung của vợ chồng. Anh nên:",
+      "choices": [
+        "Bàn bạc, thống nhất với vợ vì vợ chồng bình đẳng về tài sản chung",
+        "Tự quyết định không cần hỏi vợ",
+        "Giấu vợ",
+        "Để bố mẹ quyết định"
+      ],
+      "answer": 0,
+      "explain": "Vợ chồng bình đẳng trong quyết định về tài sản chung.",
+      "wrong_explain": {
+        "1": "Vi phạm quyền bình đẳng.",
+        "2": "Không đúng.",
+        "3": "Vợ chồng tự quyết."
+      },
+      "concept": true
     },
     {
+      "id": "q16",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Mức phạt tù tối đa 3 năm, tối thiểu 3 tháng. Mức tối đa tính theo tháng nhiều hơn mức tối thiểu bao nhiêu tháng?",
-      "expr": "3*12-3",
-      "answer": "33",
-      "explain": "36 − 3.",
-      "id": "q16"
+      "type": "mcq",
+      "stem": "Cưỡng ép người khác kết hôn có thể bị xử lí như thế nào?",
+      "choices": [
+        "Bị xử phạt hành chính hoặc truy cứu trách nhiệm hình sự tuỳ mức độ",
+        "Không bị xử lí",
+        "Chỉ bị nhắc nhở",
+        "Được khen thưởng"
+      ],
+      "answer": 0,
+      "explain": "Kết hôn phải trên cơ sở tự nguyện.",
+      "wrong_explain": {
+        "1": "Có bị xử lí.",
+        "2": "Có thể bị xử lí nặng hơn.",
+        "3": "Không đúng."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",

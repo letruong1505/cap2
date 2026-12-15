@@ -193,11 +193,22 @@
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Châu Á dài khoảng 8 500 km theo chiều bắc – nam. Nếu một máy bay bay với tốc độ 850 km/h thì bay hết chiều dài đó mất bao nhiêu giờ? (nhập số)",
-      "expr": "8500 / 850",
-      "answer": "10",
-      "explain": "8 500 : 850 = 10 giờ."
+      "type": "mcq",
+      "stem": "Châu Á trải dài từ vùng cực Bắc đến gần Xích đạo. Điều này dẫn đến hệ quả gì?",
+      "choices": [
+        "Khí hậu phân hoá thành nhiều đới từ bắc xuống nam",
+        "Khí hậu giống nhau ở mọi nơi",
+        "Chỉ có khí hậu nhiệt đới",
+        "Không có vùng lạnh"
+      ],
+      "answer": 0,
+      "explain": "Lãnh thổ trải dài trên nhiều vĩ độ nên khí hậu phân hoá đa dạng.",
+      "wrong_explain": {
+        "1": "Khí hậu rất khác nhau.",
+        "2": "Còn có đới lạnh, ôn đới.",
+        "3": "Phía bắc rất lạnh."
+      },
+      "concept": true
     }
   ]
 }

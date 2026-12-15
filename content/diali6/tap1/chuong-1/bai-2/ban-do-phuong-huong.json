@@ -191,11 +191,22 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Hướng Bắc và hướng Nam lệch nhau bao nhiêu độ?",
-      "expr": "180",
-      "answer": "180",
-      "explain": "Ngược nhau."
+      "type": "mcq",
+      "stem": "Trên bản đồ không vẽ kinh, vĩ tuyến, ta xác định phương hướng dựa vào:",
+      "choices": [
+        "Mũi tên chỉ hướng Bắc trên bản đồ",
+        "Màu sắc của bản đồ",
+        "Tên bản đồ",
+        "Kích thước bản đồ"
+      ],
+      "answer": 0,
+      "explain": "Khi không có lưới kinh, vĩ tuyến, dựa vào mũi tên chỉ hướng Bắc rồi suy ra các hướng còn lại.",
+      "wrong_explain": {
+        "1": "Màu sắc thể hiện đối tượng, không chỉ hướng.",
+        "2": "Tên chỉ cho biết nội dung.",
+        "3": "Không liên quan phương hướng."
+      },
+      "concept": true
     },
     {
       "id": "q06",
@@ -209,11 +220,22 @@
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Có bao nhiêu hướng phụ (Đông Bắc, Tây Bắc, Đông Nam, Tây Nam)?",
-      "expr": "4",
-      "answer": "4",
-      "explain": "4."
+      "type": "mcq",
+      "stem": "Em đứng ở Hà Nội nhìn về phía Thành phố Hồ Chí Minh. Em đang nhìn về hướng nào?",
+      "choices": [
+        "Bắc",
+        "Nam (chếch Đông Nam)",
+        "Tây",
+        "Đông Bắc"
+      ],
+      "answer": 1,
+      "explain": "Thành phố Hồ Chí Minh nằm ở phía nam, hơi lệch về phía đông so với Hà Nội.",
+      "wrong_explain": {
+        "0": "TP. Hồ Chí Minh ở phía nam Hà Nội.",
+        "2": "Không phải hướng Tây.",
+        "3": "Đông Bắc là hướng ra Quảng Ninh."
+      },
+      "concept": true
     }
   ]
 }

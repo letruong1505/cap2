@@ -317,31 +317,64 @@
       "id": "q11"
     },
     {
+      "id": "q12",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Học sinh học 12 năm phổ thông, mỗi năm 35 tuần. Tổng số tuần học là bao nhiêu?",
-      "expr": "12*35",
-      "answer": "420",
-      "explain": "12 × 35.",
-      "id": "q12"
+      "type": "mcq",
+      "stem": "Bạn T học giỏi nhưng gia đình khó khăn, định bỏ học đi làm. Lời khuyên phù hợp là:",
+      "choices": [
+        "Tìm hiểu chính sách miễn giảm học phí, học bổng để tiếp tục học",
+        "Bỏ học ngay",
+        "Không cần học",
+        "Chờ gia đình giàu mới học"
+      ],
+      "answer": 0,
+      "explain": "Nhà nước có nhiều chính sách hỗ trợ học sinh khó khăn.",
+      "wrong_explain": {
+        "1": "Mất quyền học tập.",
+        "2": "Học tập là quyền và nghĩa vụ.",
+        "3": "Không thực tế."
+      },
+      "concept": true
     },
     {
+      "id": "q13",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "M thuê B thi hộ hai môn, giá 600 000 đồng/môn. Tổng tiền thuê là bao nhiêu nghìn đồng?",
-      "expr": "600*2",
-      "answer": "1200",
-      "explain": "600 × 2.",
-      "id": "q13"
+      "type": "mcq",
+      "stem": "M thuê B thi hộ. Hành vi của M và B là:",
+      "choices": [
+        "Vi phạm quy chế thi, vi phạm nghĩa vụ học tập trung thực",
+        "Hợp pháp vì có trả tiền",
+        "Chỉ B vi phạm",
+        "Không vi phạm"
+      ],
+      "answer": 0,
+      "explain": "Cả người thuê và người thi hộ đều vi phạm.",
+      "wrong_explain": {
+        "1": "Không hợp pháp.",
+        "2": "Cả hai đều vi phạm.",
+        "3": "Có vi phạm."
+      },
+      "concept": true
     },
     {
+      "id": "q14",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một lớp 40 học sinh, 5 em thuộc hộ nghèo được miễn học phí. Tỉ lệ được miễn là bao nhiêu %?",
-      "expr": "5/40*100",
-      "answer": "12.5",
-      "explain": "5 : 40 × 100.",
-      "id": "q14"
+      "type": "mcq",
+      "stem": "Học sinh thuộc hộ nghèo được miễn học phí thể hiện:",
+      "choices": [
+        "Quyền bình đẳng về cơ hội học tập",
+        "Đặc quyền riêng",
+        "Sự bất bình đẳng",
+        "Nghĩa vụ nộp thuế"
+      ],
+      "answer": 0,
+      "explain": "Nhà nước tạo điều kiện để mọi người đều được học.",
+      "wrong_explain": {
+        "1": "Không phải đặc quyền.",
+        "2": "Ngược lại.",
+        "3": "Không liên quan."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",
@@ -362,22 +395,44 @@
       "id": "q16"
     },
     {
+      "id": "q17",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Thời gian học: tiểu học 5 năm, THCS 4 năm, THPT 3 năm. Tổng số năm học phổ thông là bao nhiêu?",
-      "expr": "5+4+3",
-      "answer": "12",
-      "explain": "5 + 4 + 3.",
-      "id": "q17"
+      "type": "mcq",
+      "stem": "Công dân có nghĩa vụ hoàn thành bậc học nào theo quy định phổ cập?",
+      "choices": [
+        "Giáo dục bắt buộc theo quy định (tiểu học và trung học cơ sở)",
+        "Không có nghĩa vụ nào",
+        "Đại học",
+        "Chỉ mẫu giáo"
+      ],
+      "answer": 0,
+      "explain": "Nhà nước thực hiện phổ cập giáo dục bắt buộc.",
+      "wrong_explain": {
+        "1": "Có nghĩa vụ.",
+        "2": "Không bắt buộc.",
+        "3": "Không đúng."
+      },
+      "concept": true
     },
     {
+      "id": "q18",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một trường có 1200 học sinh, 15% được học bổng. Số học sinh được học bổng là bao nhiêu?",
-      "expr": "1200*15/100",
-      "answer": "180",
-      "explain": "1200 × 0,15.",
-      "id": "q18"
+      "type": "mcq",
+      "stem": "Nhà trường trao học bổng cho học sinh giỏi, vượt khó nhằm:",
+      "choices": [
+        "Khuyến khích học tập và hỗ trợ học sinh khó khăn",
+        "Phân biệt đối xử",
+        "Thu thêm tiền",
+        "Hạn chế học tập"
+      ],
+      "answer": 0,
+      "explain": "Học bổng là một hình thức hỗ trợ quyền học tập.",
+      "wrong_explain": {
+        "1": "Không đúng.",
+        "2": "Không đúng.",
+        "3": "Ngược lại."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

@@ -204,11 +204,22 @@
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Năng suất lúa của vùng 62 tạ/ha, cả nước 61 tạ/ha. Vùng cao hơn bao nhiêu tạ/ha?",
-      "expr": "62-61",
-      "answer": "1",
-      "explain": "1."
+      "type": "mcq",
+      "stem": "Vì sao Đồng bằng sông Hồng có năng suất lúa cao?",
+      "choices": [
+        "Vì đất phù sa màu mỡ, hệ thống thuỷ lợi tốt, trình độ thâm canh cao",
+        "Vì đất xấu",
+        "Vì không có thuỷ lợi",
+        "Vì dân cư thưa thớt"
+      ],
+      "answer": 0,
+      "explain": "Điều kiện tự nhiên và kinh nghiệm thâm canh giúp năng suất cao.",
+      "wrong_explain": {
+        "1": "Đất phù sa màu mỡ.",
+        "2": "Thuỷ lợi phát triển.",
+        "3": "Dân cư rất đông."
+      },
+      "concept": true
     },
     {
       "id": "q07",
