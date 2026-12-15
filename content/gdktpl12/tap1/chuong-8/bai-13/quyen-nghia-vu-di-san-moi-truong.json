@@ -297,67 +297,144 @@
       "id": "q10"
     },
     {
+      "id": "q11",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Ông Q khai thác 6 000 m³ cát giá bán 350 nghìn đồng/m³. Doanh thu là bao nhiêu nghìn đồng?",
-      "expr": "6000*350",
-      "answer": "2100000",
-      "explain": "6000 × 350.",
-      "id": "q11"
+      "type": "mcq",
+      "stem": "Ông Q khai thác cát trái phép trên sông để bán. Hành vi này:",
+      "choices": [
+        "Vi phạm pháp luật về tài nguyên, môi trường, có thể bị xử phạt nặng",
+        "Hợp pháp vì có thu nhập",
+        "Không ảnh hưởng ai",
+        "Được khuyến khích"
+      ],
+      "answer": 0,
+      "explain": "Khai thác tài nguyên phải có giấy phép.",
+      "wrong_explain": {
+        "1": "Không hợp pháp.",
+        "2": "Gây sạt lở bờ sông.",
+        "3": "Không đúng."
+      },
+      "concept": true
     },
     {
+      "id": "q12",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Công ty đổ 652 295 kg chất thải xuống bờ sông và 13 435 kg ra vệ đường. Tổng khối lượng đổ trái phép là bao nhiêu kg?",
-      "expr": "652295+13435",
-      "answer": "665730",
-      "explain": "Cộng hai lượng.",
-      "id": "q12"
+      "type": "mcq",
+      "stem": "Công ty đổ chất thải ra bờ sông. Người dân phát hiện nên:",
+      "choices": [
+        "Báo cho chính quyền, cơ quan chức năng về môi trường",
+        "Im lặng",
+        "Tự đổ thêm rác",
+        "Đăng tin sai sự thật"
+      ],
+      "answer": 0,
+      "explain": "Công dân có quyền và nghĩa vụ bảo vệ môi trường.",
+      "wrong_explain": {
+        "1": "Không đúng.",
+        "2": "Vi phạm.",
+        "3": "Không đúng."
+      },
+      "concept": true
     },
     {
+      "id": "q13",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Tổng chất thải 630 840 kg và 34 890 kg từ hai công ty. Tổng là bao nhiêu kg?",
-      "expr": "630840+34890",
-      "answer": "665730",
-      "explain": "Cộng hai lượng.",
-      "id": "q13"
+      "type": "mcq",
+      "stem": "Hai công ty cùng đổ chất thải trái phép. Trách nhiệm pháp lí thuộc về:",
+      "choices": [
+        "Từng công ty theo mức độ vi phạm của mình",
+        "Không ai chịu trách nhiệm",
+        "Chỉ người dân",
+        "Chính quyền địa phương"
+      ],
+      "answer": 0,
+      "explain": "Mỗi chủ thể vi phạm phải chịu trách nhiệm.",
+      "wrong_explain": {
+        "1": "Có trách nhiệm.",
+        "2": "Không đúng.",
+        "3": "Không đúng."
+      },
+      "concept": true
     },
     {
+      "id": "q14",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một hộ gia đình thải 3 kg rác mỗi ngày, phân loại tái chế được 40%. Lượng tái chế mỗi tuần (7 ngày) là bao nhiêu kg?",
-      "expr": "3*7*40/100",
-      "answer": "8.4",
-      "explain": "21 kg × 0,4.",
-      "id": "q14"
+      "type": "mcq",
+      "stem": "Gia đình em có thể góp phần bảo vệ môi trường bằng cách:",
+      "choices": [
+        "Phân loại rác tại nguồn, tái chế, hạn chế đồ nhựa",
+        "Đốt rác nhựa",
+        "Đổ rác xuống kênh",
+        "Dùng nhiều túi ni lông"
+      ],
+      "answer": 0,
+      "explain": "Phân loại rác là nghĩa vụ và việc làm thiết thực.",
+      "wrong_explain": {
+        "1": "Gây ô nhiễm.",
+        "2": "Gây ô nhiễm.",
+        "3": "Tăng rác thải."
+      },
+      "concept": true
     },
     {
+      "id": "q15",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một khu rừng 500 ha bị phá 12%. Diện tích còn lại là bao nhiêu ha?",
-      "expr": "500*88/100",
-      "answer": "440",
-      "explain": "500 × 0,88.",
-      "id": "q15"
+      "type": "mcq",
+      "stem": "Một khu rừng phòng hộ bị chặt phá trái phép. Hậu quả và trách nhiệm là:",
+      "choices": [
+        "Gây xói mòn, lũ lụt; người chặt phá bị xử lí theo pháp luật",
+        "Không có hậu quả",
+        "Người chặt phá được thưởng",
+        "Chỉ ảnh hưởng chim chóc"
+      ],
+      "answer": 0,
+      "explain": "Bảo vệ rừng là nghĩa vụ của công dân.",
+      "wrong_explain": {
+        "1": "Có hậu quả lớn.",
+        "2": "Không đúng.",
+        "3": "Ảnh hưởng nhiều."
+      },
+      "concept": true
     },
     {
+      "id": "q16",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Mỗi cây xanh hấp thụ 20 kg CO₂/năm. Trồng 150 cây hấp thụ bao nhiêu kg CO₂ mỗi năm?",
-      "expr": "20*150",
-      "answer": "3000",
-      "explain": "20 × 150.",
-      "id": "q16"
+      "type": "mcq",
+      "stem": "Trường em tổ chức trồng cây xanh. Đây là việc làm thể hiện:",
+      "choices": [
+        "Nghĩa vụ bảo vệ môi trường của công dân",
+        "Vi phạm pháp luật",
+        "Không liên quan môi trường",
+        "Quyền kinh doanh"
+      ],
+      "answer": 0,
+      "explain": "Trồng cây góp phần cải thiện môi trường.",
+      "wrong_explain": {
+        "1": "Không đúng.",
+        "2": "Có liên quan.",
+        "3": "Không phải."
+      },
+      "concept": true
     },
     {
+      "id": "q17",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Nhà máy xả thải vượt quy chuẩn 3 lần, mỗi lần phạt 150 triệu đồng. Tổng tiền phạt là bao nhiêu triệu đồng?",
-      "expr": "150*3",
-      "answer": "450",
-      "explain": "150 × 3.",
-      "id": "q17"
+      "type": "mcq",
+      "stem": "Nhà máy xả thải vượt quy chuẩn nhiều lần. Ngoài nộp phạt, nhà máy còn có thể bị:",
+      "choices": [
+        "Đình chỉ hoạt động, buộc khắc phục ô nhiễm",
+        "Được miễn trách nhiệm",
+        "Được khen thưởng",
+        "Không bị gì"
+      ],
+      "answer": 0,
+      "explain": "Vi phạm môi trường nhiều lần bị xử lí nặng hơn.",
+      "wrong_explain": {
+        "1": "Không đúng.",
+        "2": "Không đúng.",
+        "3": "Không đúng."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

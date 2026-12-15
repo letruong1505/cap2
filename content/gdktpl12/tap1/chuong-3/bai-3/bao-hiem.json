@@ -324,13 +324,24 @@
       "id": "q13"
     },
     {
+      "id": "q14",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Ông A đóng phí bảo hiểm 2 triệu đồng/năm trong 10 năm. Tổng phí đã đóng là bao nhiêu triệu đồng?",
-      "expr": "2*10",
-      "answer": "20",
-      "explain": "2 × 10.",
-      "id": "q14"
+      "type": "mcq",
+      "stem": "Ông A đã đóng bảo hiểm nhân thọ nhiều năm rồi muốn huỷ hợp đồng giữa chừng. Ông nên làm gì trước?",
+      "choices": [
+        "Đọc kĩ điều khoản hợp đồng về giá trị hoàn lại và khoản bị khấu trừ",
+        "Ngừng đóng phí mà không báo",
+        "Yêu cầu trả lại toàn bộ phí đã đóng",
+        "Không cần tìm hiểu gì"
+      ],
+      "answer": 0,
+      "explain": "Quyền và nghĩa vụ được ghi trong hợp đồng bảo hiểm.",
+      "wrong_explain": {
+        "1": "Có thể mất quyền lợi.",
+        "2": "Thường không được hoàn toàn bộ.",
+        "3": "Cần tìm hiểu."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",

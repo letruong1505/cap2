@@ -331,22 +331,44 @@
       "id": "q11"
     },
     {
+      "id": "q12",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Mức phạt tiền cho tội trốn thuế từ 500 triệu đến 1500 triệu đồng. Chênh lệch giữa hai mức là bao nhiêu triệu đồng?",
-      "expr": "1500-500",
-      "answer": "1000",
-      "explain": "1500 − 500.",
-      "id": "q12"
+      "type": "mcq",
+      "stem": "Doanh nghiệp X cố ý kê khai thiếu doanh thu để giảm thuế phải nộp. Hành vi này là:",
+      "choices": [
+        "Trốn thuế, vi phạm nghĩa vụ nộp thuế",
+        "Tiết kiệm chi phí hợp pháp",
+        "Quyền của doanh nghiệp",
+        "Không vi phạm nếu số tiền nhỏ"
+      ],
+      "answer": 0,
+      "explain": "Kê khai gian dối để giảm thuế là hành vi vi phạm pháp luật.",
+      "wrong_explain": {
+        "1": "Không hợp pháp.",
+        "2": "Không phải quyền.",
+        "3": "Vẫn vi phạm."
+      },
+      "concept": true
     },
     {
+      "id": "q13",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Thời gian phạt tù từ 1 đến 3 năm. Chênh lệch giữa hai mức là bao nhiêu năm?",
-      "expr": "3-1",
-      "answer": "2",
-      "explain": "3 − 1.",
-      "id": "q13"
+      "type": "mcq",
+      "stem": "Mức xử lí trốn thuế phụ thuộc vào yếu tố nào?",
+      "choices": [
+        "Số tiền thuế trốn và tính chất, mức độ của hành vi",
+        "Tuổi của chủ doanh nghiệp",
+        "Màu biển hiệu",
+        "Số nhân viên nữ"
+      ],
+      "answer": 0,
+      "explain": "Pháp luật quy định mức xử lí tương ứng với mức độ vi phạm.",
+      "wrong_explain": {
+        "1": "Không liên quan.",
+        "2": "Không liên quan.",
+        "3": "Không liên quan."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",
@@ -385,13 +407,24 @@
       "id": "q17"
     },
     {
+      "id": "q18",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Ông H nhận 9 hợp đồng, tổng 6 tỉ đồng. Trung bình mỗi hợp đồng bao nhiêu triệu đồng (6000 : 9 làm tròn không chính xác). Nếu 6 hợp đồng, 6 tỉ thì mỗi hợp đồng bao nhiêu triệu?",
-      "expr": "6000/6",
-      "answer": "1000",
-      "explain": "6000 : 6.",
-      "id": "q18"
+      "type": "mcq",
+      "stem": "Ông H kí nhiều hợp đồng nhưng không xuất hoá đơn, không kê khai thuế. Ông H đã vi phạm:",
+      "choices": [
+        "Nghĩa vụ kê khai và nộp thuế",
+        "Quyền tự do kinh doanh",
+        "Quyền sở hữu tài sản",
+        "Không vi phạm"
+      ],
+      "answer": 0,
+      "explain": "Mọi khoản doanh thu phải được kê khai, nộp thuế theo luật.",
+      "wrong_explain": {
+        "1": "Không phải.",
+        "2": "Không phải.",
+        "3": "Có vi phạm."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",

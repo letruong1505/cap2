@@ -306,13 +306,24 @@
       "id": "q10"
     },
     {
+      "id": "q11",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Chị Q thuê nhà 8 triệu đồng/tháng trong 12 tháng. Tổng tiền thuê là bao nhiêu triệu đồng?",
-      "expr": "8*12",
-      "answer": "96",
-      "explain": "8 × 12.",
-      "id": "q11"
+      "type": "mcq",
+      "stem": "Chị Q thuê nhà của bà T. Chị Q có quyền gì đối với căn nhà?",
+      "choices": [
+        "Quyền chiếm hữu và sử dụng theo hợp đồng, không có quyền bán",
+        "Quyền bán căn nhà",
+        "Quyền định đoạt căn nhà",
+        "Không có quyền gì"
+      ],
+      "answer": 0,
+      "explain": "Người thuê chỉ có quyền chiếm hữu, sử dụng theo thoả thuận.",
+      "wrong_explain": {
+        "1": "Chỉ chủ sở hữu mới bán được.",
+        "2": "Định đoạt thuộc chủ sở hữu.",
+        "3": "Có quyền sử dụng."
+      },
+      "concept": true
     },
     {
       "level": "Vận dụng",
@@ -342,31 +353,64 @@
       "id": "q14"
     },
     {
+      "id": "q15",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Làm hỏng đồ đạc trị giá 12 triệu đồng, bên thuê đền 100% giá trị. Bồi thường bao nhiêu triệu đồng?",
-      "expr": "12*100/100",
-      "answer": "12",
-      "explain": "Bồi thường toàn bộ.",
-      "id": "q15"
+      "type": "mcq",
+      "stem": "Người thuê làm hỏng đồ đạc của chủ nhà thì phải:",
+      "choices": [
+        "Bồi thường thiệt hại theo quy định và thoả thuận",
+        "Không phải chịu trách nhiệm",
+        "Chủ nhà tự chịu",
+        "Bỏ đi không báo"
+      ],
+      "answer": 0,
+      "explain": "Người làm thiệt hại tài sản của người khác phải bồi thường.",
+      "wrong_explain": {
+        "1": "Có trách nhiệm.",
+        "2": "Không đúng.",
+        "3": "Vi phạm."
+      },
+      "concept": true
     },
     {
+      "id": "q16",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Gia đình cho thuê vườn 4 triệu đồng/tháng trong 5 năm (60 tháng). Tổng thu nhập là bao nhiêu triệu đồng?",
-      "expr": "4*60",
-      "answer": "240",
-      "explain": "4 × 60.",
-      "id": "q16"
+      "type": "mcq",
+      "stem": "Gia đình anh P cho người khác thuê vườn. Anh P đang thực hiện quyền nào của chủ sở hữu?",
+      "choices": [
+        "Quyền sử dụng (khai thác lợi ích từ tài sản)",
+        "Quyền chiếm hữu của người thuê",
+        "Không phải quyền nào",
+        "Quyền thừa kế"
+      ],
+      "answer": 0,
+      "explain": "Cho thuê để thu lợi là khai thác công dụng của tài sản.",
+      "wrong_explain": {
+        "1": "Người thuê mới chiếm hữu.",
+        "2": "Đây là quyền của chủ sở hữu.",
+        "3": "Không liên quan."
+      },
+      "concept": true
     },
     {
+      "id": "q17",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Chị A tặng cho 2 người con mỗi người 1/4 giá trị căn nhà 2400 triệu đồng. Tổng giá trị đã tặng là bao nhiêu triệu đồng?",
-      "expr": "2400/4*2",
-      "answer": "1200",
-      "explain": "2 phần tư.",
-      "id": "q17"
+      "type": "mcq",
+      "stem": "Chị A tặng cho con một phần giá trị căn nhà. Chị A đang thực hiện quyền nào?",
+      "choices": [
+        "Quyền định đoạt tài sản",
+        "Quyền sử dụng",
+        "Quyền chiếm hữu",
+        "Nghĩa vụ nộp thuế"
+      ],
+      "answer": 0,
+      "explain": "Tặng cho là chuyển quyền sở hữu, thuộc quyền định đoạt.",
+      "wrong_explain": {
+        "1": "Không đúng.",
+        "2": "Không đúng.",
+        "3": "Không phải."
+      },
+      "concept": true
     },
     {
       "level": "Nâng cao",
