@@ -173,11 +173,22 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Độ cao trung bình của Nam Cực hơn 2 040 m. Nếu một ngọn núi cao 3 000 m thì cao hơn độ cao trung bình bao nhiêu mét? (nhập số)",
-      "expr": "3000 - 2040",
-      "answer": "960",
-      "explain": "3 000 − 2 040 = 960 m."
+      "type": "mcq",
+      "stem": "Vì sao châu Nam Cực có độ cao trung bình lớn nhất thế giới?",
+      "choices": [
+        "Vì bề mặt được phủ một lớp băng rất dày",
+        "Vì có nhiều núi lửa",
+        "Vì có nhiều cao nguyên đá",
+        "Vì nằm gần Xích đạo"
+      ],
+      "answer": 0,
+      "explain": "Lớp băng dày hàng nghìn mét làm độ cao trung bình lớn.",
+      "wrong_explain": {
+        "1": "Không phải lí do chính.",
+        "2": "Phần lớn bị băng phủ.",
+        "3": "Nằm ở vùng cực."
+      },
+      "concept": true
     },
     {
       "id": "q06",

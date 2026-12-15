@@ -188,11 +188,22 @@
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Mỗi năm có thêm 1 triệu lao động. Sau 5 năm thêm bao nhiêu triệu?",
-      "expr": "5",
-      "answer": "5",
-      "explain": "5."
+      "type": "mcq",
+      "stem": "Mỗi năm nước ta có thêm khoảng 1 triệu lao động. Điều này đặt ra vấn đề gì?",
+      "choices": [
+        "Cần tạo thêm việc làm và nâng cao chất lượng đào tạo nghề",
+        "Không cần quan tâm",
+        "Nên giảm số trường học",
+        "Lao động sẽ tự giảm"
+      ],
+      "answer": 0,
+      "explain": "Nguồn lao động dồi dào vừa là lợi thế vừa là sức ép việc làm.",
+      "wrong_explain": {
+        "1": "Cần quan tâm.",
+        "2": "Ngược lại.",
+        "3": "Không đúng."
+      },
+      "concept": true
     },
     {
       "id": "q07",

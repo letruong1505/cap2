@@ -38,11 +38,22 @@
     {
       "id": "b1-n02",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 1] Nơi hẹp nhất theo chiều ngang (Quảng Bình) khoảng 50 km. Nếu đi xe 40 km/h thì mất bao nhiêu phút?",
-      "expr": "75",
-      "answer": "75",
-      "explain": "50 : 40 = 1,25 giờ."
+      "type": "mcq",
+      "stem": "[Bài 1] Lãnh thổ phần đất liền hẹp ngang (nơi hẹp nhất ở Quảng Bình khoảng 50 km) gây khó khăn gì?",
+      "choices": [
+        "Giao thông Bắc – Nam dễ bị chia cắt khi thiên tai, bảo vệ an ninh khó khăn",
+        "Không có khó khăn gì",
+        "Không có biển",
+        "Khí hậu quá lạnh"
+      ],
+      "answer": 0,
+      "explain": "Lãnh thổ hẹp ngang dễ bị chia cắt khi có bão lũ.",
+      "wrong_explain": {
+        "1": "Có khó khăn.",
+        "2": "Giáp biển dài.",
+        "3": "Không liên quan."
+      },
+      "concept": true
     },
     {
       "id": "b2-n01",

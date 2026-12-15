@@ -38,11 +38,22 @@
     {
       "id": "cd-n02",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Chủ đề] Một chuyến tàu thăm Trường Sa đi 500 km với tốc độ 25 km/h. Mất bao nhiêu giờ?",
-      "expr": "20",
-      "answer": "20",
-      "explain": "500 : 25."
+      "type": "mcq",
+      "stem": "[Chủ đề] Vì sao việc duy trì các chuyến tàu đưa đoàn công tác ra Trường Sa có ý nghĩa quan trọng?",
+      "choices": [
+        "Khẳng định chủ quyền, động viên quân dân trên đảo và gắn kết đất liền với biển đảo",
+        "Chỉ để du lịch",
+        "Để khai thác dầu khí",
+        "Không có ý nghĩa"
+      ],
+      "answer": 0,
+      "explain": "Các chuyến tàu thể hiện sự quan tâm và khẳng định chủ quyền biển đảo.",
+      "wrong_explain": {
+        "1": "Không chỉ là du lịch.",
+        "2": "Không phải mục đích chính.",
+        "3": "Có ý nghĩa lớn."
+      },
+      "concept": true
     }
   ]
 }

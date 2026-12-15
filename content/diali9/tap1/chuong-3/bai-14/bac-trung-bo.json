@@ -197,11 +197,22 @@
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Từ dãy Tam Điệp đến dãy Bạch Mã khoảng 600 km. Xe chạy 50 km/h đi hết bao nhiêu giờ?",
-      "expr": "600/50",
-      "answer": "12",
-      "explain": "12."
+      "type": "mcq",
+      "stem": "Vì sao Bắc Trung Bộ thường chịu nhiều thiên tai như bão, lũ, gió phơn Tây Nam?",
+      "choices": [
+        "Vì lãnh thổ hẹp ngang, giáp biển, phía tây có dãy Trường Sơn",
+        "Vì nằm sâu trong đất liền",
+        "Vì địa hình bằng phẳng",
+        "Vì khí hậu ôn đới"
+      ],
+      "answer": 0,
+      "explain": "Vị trí và địa hình khiến vùng chịu nhiều thiên tai.",
+      "wrong_explain": {
+        "1": "Vùng giáp biển.",
+        "2": "Có nhiều đồi núi.",
+        "3": "Khí hậu nhiệt đới."
+      },
+      "concept": true
     },
     {
       "id": "q07",

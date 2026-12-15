@@ -197,11 +197,22 @@
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Bờ biển 3 260 km, một tàu đi dọc bờ với vận tốc 20 km/h. Hết bao nhiêu giờ?",
-      "expr": "3260/20",
-      "answer": "163",
-      "explain": "163."
+      "type": "mcq",
+      "stem": "Vùng biển nước ta có điều kiện phát triển những ngành kinh tế biển nào?",
+      "choices": [
+        "Khai thác, nuôi trồng thuỷ sản; du lịch biển; giao thông vận tải biển; khai thác khoáng sản biển",
+        "Chỉ có đánh bắt cá",
+        "Chỉ có du lịch",
+        "Không phát triển được"
+      ],
+      "answer": 0,
+      "explain": "Biển nước ta có nhiều tiềm năng cho kinh tế tổng hợp.",
+      "wrong_explain": {
+        "1": "Còn nhiều ngành khác.",
+        "2": "Còn nhiều ngành khác.",
+        "3": "Có nhiều tiềm năng."
+      },
+      "concept": true
     },
     {
       "id": "q07",

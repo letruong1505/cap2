@@ -206,11 +206,22 @@
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một nhà máy sản xuất 1 200 tấn sản phẩm trong 12 tháng. Trung bình mỗi tháng bao nhiêu tấn?",
-      "expr": "1200/12",
-      "answer": "100",
-      "explain": "100."
+      "type": "mcq",
+      "stem": "Vì sao công nghiệp chế biến lương thực, thực phẩm phát triển mạnh ở nước ta?",
+      "choices": [
+        "Vì có nguồn nguyên liệu nông, thuỷ sản dồi dào và thị trường tiêu thụ lớn",
+        "Vì nước ta không có nông nghiệp",
+        "Vì nhập khẩu toàn bộ nguyên liệu",
+        "Vì không có thị trường"
+      ],
+      "answer": 0,
+      "explain": "Nguyên liệu tại chỗ và dân số đông là điều kiện thuận lợi.",
+      "wrong_explain": {
+        "1": "Nông nghiệp phát triển.",
+        "2": "Nguyên liệu chủ yếu trong nước.",
+        "3": "Thị trường lớn."
+      },
+      "concept": true
     }
   ]
 }
