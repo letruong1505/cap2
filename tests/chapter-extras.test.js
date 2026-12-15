@@ -20,9 +20,9 @@ test('chương lấy từ manifest, gắn Bài nâng cao cùng tên chương và
   assert.equal(c2.reviewPath, 'toan8/@on-chuong/chuong-2');
   assert.equal(c2.lessons.length, 4);
   assert.equal(c2.lessons[0].no, 'Bài 6');
-  assert.deepEqual(c2.nc.tiers, [6, 4, 3]);
-  assert.equal(c2.nc.groups, 4);
-  assert.deepEqual(X.chapters(manifest, 'toan8').find((c) => c.id === 'chuong-9').nc.tiers, [5, 4, 3]);
+  assert.deepEqual(c2.nc.tiers, [8, 8, 8]);
+  assert.equal(c2.nc.groups, 6);
+  assert.deepEqual(X.chapters(manifest, 'toan8').find((c) => c.id === 'chuong-9').nc.tiers, [8, 8, 8]);
   assert.deepEqual(X.splitChapter(c2.title), { short: 'Chương II', name: 'Hằng đẳng thức đáng nhớ và ứng dụng' });
 });
 
@@ -39,8 +39,8 @@ test('đề Ôn tập chương chia đều các bài, đủ mức, ghi bài gố
   const sources = c2.lessons.map((l) => ({ relPath: l.relPath, title: l.title, lesson: load(l.relPath.replace('toan8/', '')) }));
   const L = X.buildReview(c2, sources, { rand: seeded(7) });
   assert.equal(L.kind, 'chapter-review');
-  assert.equal(L.items.length, 15);
-  assert.equal(new Set(L.items.map((i) => i.id)).size, 15, 'mã câu không trùng');
+  assert.equal(L.items.length, 30);
+  assert.equal(new Set(L.items.map((i) => i.id)).size, 30, 'mã câu không trùng');
   const per = {};
   L.items.forEach((it) => { per[it.srcNo] = (per[it.srcNo] || 0) + 1; });
   const counts = Object.values(per);
@@ -49,24 +49,47 @@ test('đề Ôn tập chương chia đều các bài, đủ mức, ghi bài gố
   assert.ok(L.items.every((it) => ['Biết', 'Hiểu', 'Vận dụng'].includes(it.level)));
   assert.ok(new Set(L.items.map((i) => i.level)).size >= 2);
   assert.ok(L.items.every((it) => it.srcId && it.srcLessonId && it.id === `r${sources.findIndex((s) => s.relPath === it.srcLessonId)}-${it.srcId}`));
+  // Mỗi lượt 10 câu đều có câu của nhiều bài.
+  const rounds = X.reviewRounds(L.items.length);
+  assert.deepEqual(rounds.map((r) => r.length), [10, 10, 10]);
+  rounds.forEach((r) => assert.ok(new Set(r.map((i) => L.items[i].srcNo)).size >= 3));
   const bd = X.breakdown(L, (it) => it.srcNo !== 'Bài 7');
   assert.equal(bd.length, 4);
   assert.equal(bd.find((x) => x.no === 'Bài 7').pct, 0);
   assert.equal(bd.find((x) => x.no === 'Bài 6').pct, 100);
 });
 
+test('Làm đề khác ưu tiên câu chưa gặp; đề đang làm dựng lại đúng từ mã câu', () => {
+  const c2 = X.findChapter(manifest, 'toan8', 'chuong-2');
+  const sources = c2.lessons.map((l) => ({ relPath: l.relPath, title: l.title, lesson: load(l.relPath.replace('toan8/', '')) }));
+  const pool = X.reviewPoolSize(sources);
+  assert.ok(pool >= 40);
+  const first = X.buildReview(c2, sources, { rand: seeded(3) });
+  const k1 = X.reviewKeys(first.items);
+  const again = X.buildReview(c2, sources, { keys: k1, set: 1 });
+  assert.deepEqual(X.reviewKeys(again.items), k1, 'làm tiếp đúng đề cũ');
+  assert.deepEqual(again.items.map((i) => i.stem), first.items.map((i) => i.stem));
+  const second = X.buildReview(c2, sources, { avoid: new Set(k1), rand: seeded(9), set: 2 });
+  const overlap = X.reviewKeys(second.items).filter((k) => k1.includes(k)).length;
+  assert.equal(overlap, Math.max(0, second.items.length - (pool - k1.length)), 'chỉ dùng lại câu cũ khi hết câu mới');
+  assert.equal(second.set, 2);
+  assert.equal(X.reviewFromKeys(sources, ['toan8/khong-co.json#x']), null);
+  assert.deepEqual(X.reviewRounds(12), [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]);
+  assert.deepEqual(X.reviewRounds(20).map((r) => r.length), [10, 10]);
+});
+
 test('Bài nâng cao tách theo mức và giữ thứ tự dạng bài', () => {
   const L = load('nang-cao/chuong-9.json');
   assert.ok(X.hasTiers(L));
-  assert.deepEqual(X.tierCounts(L), [5, 4, 3]);
+  assert.deepEqual(X.tierCounts(L), [8, 8, 8]);
   const t2 = X.tierLesson(L, 2);
-  assert.equal(t2.items.length, 4);
+  assert.equal(t2.items.length, 8);
   assert.deepEqual(t2.groups.map((g) => g.id), ['g2', 'g3']);
   assert.equal(X.groupNo(L.groups, 'g3'), 3);
   // Câu đã xáo: sắp lại theo dạng bài, giữ thứ tự bên trong mỗi dạng.
-  const order = X.orderByGroup(t2, [3, 0, 2, 1]);
-  assert.deepEqual(order.map((q) => t2.items[q].group), ['g2', 'g2', 'g3', 'g3']);
-  assert.deepEqual(order, [0, 1, 3, 2]);
+  const order = X.orderByGroup(t2, [5, 0, 2, 7, 1, 6, 4, 3]);
+  assert.deepEqual(order.map((q) => t2.items[q].group), ['g2', 'g2', 'g2', 'g2', 'g3', 'g3', 'g3', 'g3']);
+  assert.deepEqual(order, [0, 2, 1, 3, 5, 7, 6, 4]);
   assert.equal(X.tierNames(8)[2], 'Học sinh giỏi');
   assert.equal(X.tierNames(11)[2], 'Ôn thi THPT và đánh giá năng lực');
 });

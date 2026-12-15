@@ -1698,6 +1698,8 @@ button.tt-chip { cursor: pointer; }
 
 /* Ôn tập chương: bài gốc của câu và kết quả theo từng bài. */
 .src-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.src-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.src-row .review-new { padding: 6px 12px; font-size: .9em; }
 .src-chip { font-size: 13.5px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #eef2f7; color: #4b5b6d; }
 .src-chip.ok { background: #e3f4e8; color: #1d7a3e; }
 .src-chip.try { background: #fff1dc; color: #a85b00; }

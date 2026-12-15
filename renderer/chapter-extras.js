@@ -6,7 +6,8 @@
   else root.VungChapterExtras = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   const NC_BOOK = 'Bài tập nâng cao';
-  const REVIEW_SIZE = 15;
+  const REVIEW_SIZE = 30;
+  const REVIEW_ROUND = 10; // Ôn tập chương chia lượt khoảng 10 câu
   const AI_MIN_GRADE = 7; // lớp 7 trở lên (khoảng 13 tuổi) mới hiện liên kết sang Gia sư AI
   const LEVELS = ['Biết', 'Hiểu', 'Vận dụng'];
 
@@ -84,41 +85,88 @@
     return a;
   }
 
-  /* Đề Ôn tập chương: khoảng 15 câu trắc nghiệm hoặc điền số lấy từ các bài của chương, chia đều cho các bài
+  /* Đề Ôn tập chương: khoảng 30 câu trắc nghiệm hoặc điền số lấy từ các bài của chương, chia đều cho các bài
      và đủ các mức Biết, Hiểu, Vận dụng (không lấy câu Nâng cao). Mỗi câu ghi rõ bài gốc để chấm theo từng bài
      và để câu sai vào Sổ câu sai đúng bài của nó.
      sources: [{ relPath, title, lesson }] (lesson là nội dung bài đã nạp). */
-  function pickReview(sources, size, rand) {
+  /* Mã một câu ôn tập theo bài gốc: "<bài>#<mã câu>" (dùng để nhớ đề đang làm và các câu đã gặp). */
+  function reviewKey(relPath, id) { return `${relPath}#${id}`; }
+  function cloneReviewItem(it, i, src) {
+    return Object.assign({}, it, {
+      id: `r${i}-${it.id}`, srcId: it.id, srcLessonId: src.relPath, srcLesson: src.title || src.lesson.lesson || '',
+      srcNo: lessonNo(src.title || src.lesson.lesson),
+    });
+  }
+  /* avoid: tập mã câu đã gặp ở các đề trước, được ưu tiên lấy sau cùng (chỉ dùng lại khi chương hết câu mới). */
+  function pickReview(sources, size, rand, avoid) {
     size = size || REVIEW_SIZE; rand = rand || Math.random;
+    const seen = avoid instanceof Set ? avoid : new Set(avoid || []);
     const pools = (sources || []).filter((s) => s && s.lesson && Array.isArray(s.lesson.items)).map((s) => {
       const byLevel = {};
       s.lesson.items.filter((it) => LEVELS.includes(it.level) && (it.type === 'mcq' || it.type === 'fill'))
         .forEach((it) => { (byLevel[it.level] = byLevel[it.level] || []).push(it); });
-      Object.keys(byLevel).forEach((k) => { byLevel[k] = shuffle(byLevel[k], rand); });
-      return { src: s, byLevel, turn: 0, taken: [] };
-    }).filter((p) => Object.keys(p.byLevel).some((k) => p.byLevel[k].length));
+      const fresh = {}; const old = {};
+      Object.keys(byLevel).forEach((k) => {
+        fresh[k] = shuffle(byLevel[k].filter((it) => !seen.has(reviewKey(s.relPath, it.id))), rand);
+        old[k] = shuffle(byLevel[k].filter((it) => seen.has(reviewKey(s.relPath, it.id))), rand);
+      });
+      return { src: s, phases: [fresh, old], turn: 0, taken: [] };
+    }).filter((p) => p.phases.some((ph) => Object.keys(ph).some((k) => ph[k].length)));
     let left = size;
-    let progress = true;
-    while (left > 0 && progress) {
-      progress = false;
-      for (const p of pools) {
-        if (left <= 0) break;
-        // Lần lượt Biết → Hiểu → Vận dụng trong mỗi bài; mức hết câu thì sang mức kế.
-        for (let k = 0; k < LEVELS.length; k++) {
-          const lv = LEVELS[(p.turn + k) % LEVELS.length];
-          const q = p.byLevel[lv];
-          if (q && q.length) { p.taken.push(q.shift()); p.turn = (p.turn + k + 1) % LEVELS.length; left -= 1; progress = true; break; }
+    // Lượt đầu chỉ lấy câu chưa gặp; còn thiếu mới lấy lại câu đã gặp.
+    for (let phase = 0; phase < 2 && left > 0; phase++) {
+      let progress = true;
+      while (left > 0 && progress) {
+        progress = false;
+        for (const p of pools) {
+          if (left <= 0) break;
+          // Lần lượt Biết → Hiểu → Vận dụng trong mỗi bài; mức hết câu thì sang mức kế.
+          for (let k = 0; k < LEVELS.length; k++) {
+            const lv = LEVELS[(p.turn + k) % LEVELS.length];
+            const q = p.phases[phase][lv];
+            if (q && q.length) { p.taken.push(q.shift()); p.turn = (p.turn + k + 1) % LEVELS.length; left -= 1; progress = true; break; }
+          }
         }
       }
     }
+    // Xếp xen kẽ các bài (bài 1, bài 2, …, bài 1, …) để lượt nào cũng có câu của nhiều bài.
     const items = [];
-    pools.forEach((p, i) => p.taken.forEach((it) => {
-      items.push(Object.assign({}, it, {
-        id: `r${i}-${it.id}`, srcId: it.id, srcLessonId: p.src.relPath, srcLesson: p.src.title || p.src.lesson.lesson || '',
-        srcNo: lessonNo(p.src.title || p.src.lesson.lesson),
-      }));
-    }));
+    const idx = pools.map((p) => ({ p, k: 0 }));
+    let more = true;
+    while (more) {
+      more = false;
+      idx.forEach((x, i) => {
+        if (x.k < x.p.taken.length) { items.push(cloneReviewItem(x.p.taken[x.k], i, x.p.src)); x.k += 1; more = true; }
+      });
+    }
     return items;
+  }
+  /* Dựng lại đúng đề đã chọn từ danh sách mã câu (để làm tiếp các lượt). Thiếu câu nào (nội dung đổi) thì trả về null. */
+  function reviewFromKeys(sources, keys) {
+    const list = (sources || []).filter((s) => s && s.lesson && Array.isArray(s.lesson.items));
+    const items = [];
+    for (const k of keys || []) {
+      const cut = String(k).lastIndexOf('#');
+      const rel = String(k).slice(0, cut); const id = String(k).slice(cut + 1);
+      const i = list.findIndex((s) => s.relPath === rel);
+      const it = i >= 0 ? list[i].lesson.items.find((x) => x.id === id) : null;
+      if (!it) return null;
+      items.push(cloneReviewItem(it, i, list[i]));
+    }
+    return items.length ? items : null;
+  }
+  function reviewKeys(items) { return (items || []).map((it) => reviewKey(it.srcLessonId, it.srcId)); }
+  /* Số câu có thể lấy cho đề ôn tập của chương. */
+  function reviewPoolSize(sources) {
+    return (sources || []).filter((s) => s && s.lesson && Array.isArray(s.lesson.items))
+      .reduce((n, s) => n + s.lesson.items.filter((it) => LEVELS.includes(it.level) && (it.type === 'mcq' || it.type === 'fill')).length, 0);
+  }
+  /* Chia đề thành các lượt liên tiếp khoảng 10 câu (dưới 16 câu thì một lượt). */
+  function reviewRounds(n) {
+    const all = Array.from({ length: n }, (_, i) => i);
+    if (n < 16) return [all];
+    const count = Math.round(n / REVIEW_ROUND) || 1;
+    return Array.from({ length: count }, (_, r) => all.slice(Math.round((r * n) / count), Math.round(((r + 1) * n) / count)));
   }
 
   /* Bài Ôn tập chương dựng từ các câu đã chọn (không có lý thuyết, ví dụ riêng). */
@@ -131,7 +179,8 @@
       id: `on-chuong-${chapter.id}`, kind: 'chapter-review', grade: L.grade, subject: L.subject, bookSeries: L.bookSeries,
       book: chapter.book, chapter: chapter.title, lesson: `Ôn tập chương: ${ch.name}`,
       theory: [], examples: [],
-      items: pickReview(sources, opts.size, opts.rand),
+      items: (opts.keys && reviewFromKeys(sources, opts.keys)) || pickReview(sources, opts.size, opts.rand, opts.avoid),
+      set: opts.set || 1,
       sources: (sources || []).filter((s) => s && s.lesson).map((s) => ({ relPath: s.relPath, title: s.title, no: lessonNo(s.title) })),
     };
   }
@@ -277,9 +326,10 @@
   }
 
   return {
-    NC_BOOK, REVIEW_SIZE, AI_MIN_GRADE,
+    NC_BOOK, REVIEW_SIZE, REVIEW_ROUND, AI_MIN_GRADE,
     tierNames, splitChapter, lessonNo, reviewPath, tierPath, parsePath, realPath,
     chapters, findChapter, chapterOfLesson, pickReview, buildReview, breakdown,
+    reviewKey, reviewKeys, reviewFromKeys, reviewPoolSize, reviewRounds,
     hasTiers, groupOf, tierOf, tierCounts, tierLesson, orderByGroup, groupNo,
     shuffleOrder, orderValue, orderCorrect, firstWrong, figureAtStep,
     aiAllowed, aiPrompt, aiCard,

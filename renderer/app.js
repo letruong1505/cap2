@@ -908,9 +908,14 @@ function showLessonResult(lesson, attempt) {
       b.addEventListener('click', () => openLesson(w.relPath, 'practice', lessonBack));
       btns.append(b);
     }
-    // Đạt từ 8/10 thì nút chính mời sang Bài nâng cao của chương.
+    // Làm xong các lượt của đề: mời làm đề khác; đạt từ 8/10 thì nút chính mời sang Bài nâng cao của chương.
     const ch = CXm.findChapter(manifestCache[subj], subj, virt.chapterId);
-    if (ch && ch.nc) {
+    if (nextRound < 0) {
+      const other = el('button', { type: 'button', class: 'ghost' }, 'Làm đề khác');
+      other.addEventListener('click', () => newReviewSet(attempt.relPath));
+      btns.append(other);
+    }
+    if (ch && ch.nc && nextRound < 0) {
       const good = total && correct / total >= 0.8;
       const b = el('button', { type: 'button', class: good ? 'primary' : 'ghost' }, 'Sang Bài nâng cao →');
       if (good && wrongIds.length) { const r = btns.querySelector('.primary'); if (r) r.className = 'ghost'; }
@@ -1158,7 +1163,7 @@ function chapterTiles(ex, subject) {
     t.dataset.reviewId = ex.reviewPath;
     t.append(
       el('span', { class: 'cx-head' }, el('span', { class: 'cx-ico', 'aria-hidden': 'true' }, '↺'), el('span', { class: 'cx-name' }, 'Ôn tập chương'), el('span', { class: 'cx-mark', hidden: '' })),
-      el('span', { class: 'cx-text' }, `${CXm.REVIEW_SIZE} câu trộn từ ${first && last ? `${first} đến ${last}` : 'các bài của chương'}, chấm điểm và chỉ ra bài nào còn yếu.`),
+      el('span', { class: 'cx-text' }, `Tối đa ${CXm.REVIEW_SIZE} câu trộn từ ${first && last ? `${first} đến ${last}` : 'các bài của chương'}, chia lượt khoảng ${CXm.REVIEW_ROUND} câu, chỉ ra bài nào còn yếu; làm xong có thể đổi đề khác.`),
       el('span', { class: 'cx-chips' }, el('span', { class: 'cx-chip' }, 'Biết'), el('span', { class: 'cx-chip' }, 'Hiểu'), el('span', { class: 'cx-chip' }, 'Vận dụng'), el('span', { class: 'cx-chip cx-after', hidden: '' }, last ? `Nên làm sau ${last}` : '')),
     );
     if (ex.reviewLocked) { const lock = el('span', { class: 'lesson-lock', title: 'Cần bản quyền' }); lock.innerHTML = LOCK_SVG; t.querySelector('.cx-head').append(lock); }
@@ -1461,15 +1466,26 @@ function lessonRounds(lesson) {
 }
 function roundResults(relPath, count) {
   const P = window.VungProgress;
-  try { return P && P.roundStatus ? P.roundStatus(P.load(window.localStorage), relPath, count) : new Array(count).fill(null); } catch (e) { return new Array(count).fill(null); }
+  try {
+    if (!P || !P.roundStatus) return new Array(count).fill(null);
+    const data = P.load(window.localStorage);
+    // Ôn tập chương: chỉ tính các lượt của đề đang làm (đề mới thì các lượt bắt đầu lại).
+    const CXm = window.VungChapterExtras;
+    const virt = CXm ? CXm.parsePath(relPath) : null;
+    if (virt && virt.kind === 'review') {
+      const since = (reviewSets()[relPath] || {}).since || 0;
+      return P.roundStatus({ attempts: data.attempts.filter((a) => a && a.t >= since), goals: data.goals }, relPath, count);
+    }
+    return P.roundStatus(data, relPath, count);
+  } catch (e) { return new Array(count).fill(null); }
 }
 function startPractice(lesson, relPath, onlyIds, opts) {
   opts = opts || {};
   const CXm = window.VungChapterExtras;
   const tiered = !!(CXm && CXm.hasTiers(lesson));
   const review = lesson.kind === 'chapter-review';
-  // Ôn tập chương và từng mức Bài nâng cao đã ngắn, không chia lượt.
-  const rounds = tiered || review ? [lesson.items.map((_, i) => i)] : lessonRounds(lesson);
+  // Từng mức Bài nâng cao đã ngắn, không chia lượt; Ôn tập chương chia lượt liên tiếp khoảng 10 câu.
+  const rounds = tiered ? [lesson.items.map((_, i) => i)] : review ? CXm.reviewRounds(lesson.items.length) : lessonRounds(lesson);
   let round = null;
   if (rounds.length > 1) {
     const LR = window.VungLessonResult;
@@ -1482,7 +1498,7 @@ function startPractice(lesson, relPath, onlyIds, opts) {
   document.getElementById('lesson-meta').textContent = onlyIds
     ? `Làm lại ${run.items.length} câu sai. ${how}`
     : review
-      ? `${lesson.items.length} câu trộn từ ${(lesson.sources || []).length} bài của chương. Mỗi câu ghi rõ thuộc bài nào để em biết cần ôn lại chỗ nào. ${how}`
+      ? `Đề số ${lesson.set || 1}: ${lesson.items.length} câu trộn từ ${(lesson.sources || []).length} bài của chương${rounds.length > 1 ? `, chia thành ${rounds.length} lượt` : ''}. Mỗi câu ghi rõ thuộc bài nào để em biết cần ôn lại chỗ nào. ${how}`
     : tiered
       ? `Mức ${lesson.tier} · ${tierName}: ${lesson.items.length} câu, chia theo dạng bài. Dành cho em muốn thử sức thêm, nên làm Ôn tập chương trước.`
     : round === null
@@ -1513,7 +1529,7 @@ function startPractice(lesson, relPath, onlyIds, opts) {
     renderExamples(lesson);
   }
   if (tiered) renderTierTabs(lesson, relPath);
-  else if (review) renderReviewSources(lesson);
+  else if (review) { renderRoundNav(lesson, relPath, rounds.length, round, !!onlyIds); renderReviewSources(lesson, relPath); }
   else renderRoundNav(lesson, relPath, rounds.length, round, !!onlyIds);
   if (tiered || review) {
     // Không có lý thuyết, ví dụ riêng: mỗi dạng bài có thẻ "Cách làm", mỗi câu ôn tập ghi rõ bài gốc.
@@ -1553,12 +1569,15 @@ function renderTierTabs(lesson, relPath) {
     b.addEventListener('click', () => { if (k !== lesson.tier) openLesson(CXm.tierPath(base, k), 'practice', lessonBack); });
     row.append(b);
   });
-  nav.replaceChildren(row);
+  const other = el('button', { type: 'button', class: 'ghost small review-new' }, 'Làm đề khác');
+  other.title = 'Chọn đề ôn tập mới, ưu tiên câu em chưa gặp';
+  other.addEventListener('click', () => newReviewSet(relPath));
+  nav.prepend(el('div', { class: 'src-row' }, row, other));
   nav.hidden = false;
 }
 
 // Ôn tập chương: dòng các bài trong chương kèm điểm hiện có (Bài 6 ✓ · Bài 7 6,5 · Bài 9).
-function renderReviewSources(lesson) {
+function renderReviewSources(lesson, relPath) {
   const nav = document.getElementById('round-nav');
   if (!nav) return;
   const P = window.VungProgress;
@@ -1570,7 +1589,10 @@ function renderReviewSources(lesson) {
     const score = r ? viNumber(P.score10(r.bestCorrect, r.bestTotal)) : '';
     row.append(el('span', { class: 'src-chip' + (r ? (r.done ? ' ok' : ' try') : ''), title: s.title }, s.no || s.title, r ? (r.done ? ' ✓' : ` · ${score}`) : ''));
   });
-  nav.replaceChildren(row);
+  const other = el('button', { type: 'button', class: 'ghost small review-new' }, 'Làm đề khác');
+  other.title = 'Chọn đề ôn tập mới, ưu tiên câu em chưa gặp';
+  other.addEventListener('click', () => newReviewSet(relPath));
+  nav.prepend(el('div', { class: 'src-row' }, row, other));
   nav.hidden = false;
 }
 
@@ -1585,7 +1607,7 @@ function renderRoundNav(lesson, relPath, count, current, part) {
   const passed = res.filter((x) => x && x.passed).length;
   nav.append(el('p', { class: 'round-note' }, part
     ? `Đang làm lại câu sai của lượt ${current + 1}.`
-    : `Bài này có ${count} lượt, mỗi lượt khoảng ${Math.ceil(lesson.items.length / count)} câu. Đã đạt ${passed}/${count} lượt.`));
+    : `${lesson.kind === 'chapter-review' ? `Đề số ${lesson.set || 1}` : 'Bài này'} có ${count} lượt, mỗi lượt khoảng ${Math.ceil(lesson.items.length / count)} câu. Đã đạt ${passed}/${count} lượt.`));
   const row = el('div', { class: 'round-chips', role: 'group', 'aria-label': 'Chọn lượt' });
   for (let i = 0; i < count; i++) {
     const r = res[i];
@@ -1639,18 +1661,60 @@ function leaveLesson() {
   showOnly('home');
 }
 // Đề Ôn tập chương: nạp các bài luyện tập của chương (bài còn khóa thì không mở được ôn tập) rồi trộn câu.
-async function loadChapterReview(virt) {
+// Đề Ôn tập chương đang làm của mỗi chương được nhớ lại để làm tiếp các lượt; "Làm đề khác" chọn đề mới,
+// ưu tiên câu chưa gặp ở các đề trước. Lưu: đường dẫn ôn tập → { keys, seen, since, set }.
+const REVIEW_SETS_KEY = 'vungbai.review-sets.v1';
+function reviewSets() {
+  try { const v = JSON.parse(window.localStorage.getItem(REVIEW_SETS_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; }
+}
+function saveReviewSet(path, rec) {
+  try {
+    const all = reviewSets();
+    all[path] = rec;
+    const keys = Object.keys(all);
+    if (keys.length > 300) keys.sort((a, b) => (all[a].since || 0) - (all[b].since || 0)).slice(0, keys.length - 300).forEach((k) => { delete all[k]; });
+    window.localStorage.setItem(REVIEW_SETS_KEY, JSON.stringify(all));
+  } catch (e) { /* không lưu được thì lần sau chọn đề mới */ }
+}
+async function loadChapterReview(virt, fresh) {
   const CXm = window.VungChapterExtras;
   let manifest = manifestCache[virt.subject];
   if (!manifest) manifest = manifestCache[virt.subject] = await window.vungBai.loadManifest(virt.subject);
   const ch = CXm.findChapter(manifest, virt.subject, virt.chapterId);
   if (!ch) throw new Error('Không tìm thấy chương');
   if (ch.reviewLocked) throw new Error('LOCKED');
-  const sources = await Promise.all(ch.lessons.map((l) => window.vungBai.loadLesson(l.relPath)
-    .then((lesson) => ({ relPath: l.relPath, title: l.title, lesson })).catch((e) => { if (String(e && e.message).includes('NOT_DOWNLOADED')) throw e; return null; })));
-  const lesson = CXm.buildReview(ch, sources.filter(Boolean));
+  const sources = (await Promise.all(ch.lessons.map((l) => window.vungBai.loadLesson(l.relPath)
+    .then((lesson) => ({ relPath: l.relPath, title: l.title, lesson })).catch((e) => { if (String(e && e.message).includes('NOT_DOWNLOADED')) throw e; return null; })))).filter(Boolean);
+  const path = CXm.reviewPath(virt.subject, virt.chapterId);
+  const prev = reviewSets()[path];
+  if (!fresh && prev && Array.isArray(prev.keys) && prev.keys.length) {
+    const kept = CXm.buildReview(ch, sources, { keys: prev.keys, set: prev.set || 1 });
+    if (kept.items.length && CXm.reviewKeys(kept.items).join('|') === prev.keys.join('|')) { kept.since = prev.since || 0; return kept; }
+  }
+  // Đề mới: tránh các câu đã gặp; chương đã hết câu mới thì bắt đầu lại từ đầu.
+  let seen = new Set(prev && Array.isArray(prev.seen) ? prev.seen : []);
+  if (seen.size + Math.min(CXm.REVIEW_SIZE, 10) > CXm.reviewPoolSize(sources)) seen = new Set();
+  const set = prev ? (prev.set || 1) + 1 : 1;
+  const lesson = CXm.buildReview(ch, sources, { avoid: seen, set });
   if (!lesson.items.length) throw new Error('Chương chưa có câu để ôn');
+  const keys = CXm.reviewKeys(lesson.items);
+  keys.forEach((k) => seen.add(k));
+  lesson.since = Date.now();
+  saveReviewSet(path, { keys, seen: Array.from(seen).slice(-800), since: lesson.since, set });
   return lesson;
+}
+// "Làm đề khác": dựng đề mới cho chương rồi mở ngay.
+async function newReviewSet(relPath) {
+  const CXm = window.VungChapterExtras;
+  const virt = CXm.parsePath(relPath);
+  try {
+    const lesson = await loadChapterReview(virt, true);
+    startPractice(lesson, relPath, null, { round: 0, keep: true });
+    const q = document.getElementById('quiz-heading');
+    if (q) q.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  } catch (e) {
+    if (String(e && e.message).includes('LOCKED')) showLockedNotice();
+  }
 }
 async function openLesson(relPath, mode = 'practice', back = null) {
   lessonBack = typeof back === 'function' ? back : null;
