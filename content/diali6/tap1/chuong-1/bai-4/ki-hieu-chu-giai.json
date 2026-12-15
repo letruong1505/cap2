@@ -188,11 +188,22 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Có bao nhiêu loại kí hiệu bản đồ (điểm, đường, diện tích)?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "3."
+      "type": "mcq",
+      "stem": "Trên bản đồ, một nhà máy được thể hiện bằng kí hiệu điểm, sông bằng kí hiệu đường, vùng trồng lúa bằng kí hiệu diện tích. Vì sao?",
+      "choices": [
+        "Vì mỗi loại kí hiệu phù hợp với hình dạng, phạm vi của đối tượng thực tế",
+        "Vì chọn ngẫu nhiên",
+        "Vì kí hiệu điểm đẹp hơn",
+        "Vì sông không có chiều dài"
+      ],
+      "answer": 0,
+      "explain": "Đối tượng nhỏ dùng kí hiệu điểm, đối tượng kéo dài dùng kí hiệu đường, đối tượng chiếm vùng rộng dùng kí hiệu diện tích.",
+      "wrong_explain": {
+        "1": "Kí hiệu được chọn có quy ước.",
+        "2": "Không phải lí do.",
+        "3": "Sông kéo dài nên dùng kí hiệu đường."
+      },
+      "concept": true
     },
     {
       "id": "q06",
@@ -206,11 +217,22 @@
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Đi bộ 5 km/h quãng đường 2,5 km mất bao nhiêu phút?",
-      "expr": "30",
-      "answer": "30",
-      "explain": "0,5 giờ."
+      "type": "mcq",
+      "stem": "Muốn biết một kí hiệu lạ trên bản đồ thể hiện đối tượng gì, em cần:",
+      "choices": [
+        "Đọc bảng chú giải của bản đồ",
+        "Đoán theo màu sắc",
+        "Đo bằng thước",
+        "Xem tỉ lệ bản đồ"
+      ],
+      "answer": 0,
+      "explain": "Bảng chú giải giải thích ý nghĩa của các kí hiệu.",
+      "wrong_explain": {
+        "1": "Dễ đoán sai.",
+        "2": "Thước dùng để đo khoảng cách.",
+        "3": "Tỉ lệ cho biết mức thu nhỏ."
+      },
+      "concept": true
     }
   ]
 }

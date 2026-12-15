@@ -194,11 +194,22 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Có bao nhiêu đới ôn hoà?",
-      "expr": "2",
-      "answer": "2",
-      "explain": "2."
+      "type": "mcq",
+      "stem": "Câu \"Hôm nay trời nắng, chiều có mưa rào\" nói về:",
+      "choices": [
+        "Thời tiết",
+        "Khí hậu",
+        "Đới khí hậu",
+        "Biến đổi khí hậu"
+      ],
+      "answer": 0,
+      "explain": "Thời tiết là trạng thái khí quyển trong thời gian ngắn.",
+      "wrong_explain": {
+        "1": "Khí hậu là quy luật lâu dài.",
+        "2": "Không phải.",
+        "3": "Không phải."
+      },
+      "concept": true
     },
     {
       "id": "q06",
@@ -212,11 +223,22 @@
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Trong: băng tan, nước biển dâng, nhiệt độ tăng, động đất – có bao nhiêu biểu hiện của biến đổi khí hậu?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "Động đất không phải."
+      "type": "mcq",
+      "stem": "Việc làm nào của học sinh góp phần ứng phó với biến đổi khí hậu?",
+      "choices": [
+        "Tiết kiệm điện, trồng cây, hạn chế đồ nhựa",
+        "Đốt rác nhựa",
+        "Bật điều hoà cả ngày",
+        "Chặt cây xanh"
+      ],
+      "answer": 0,
+      "explain": "Giảm phát thải khí nhà kính là cách ứng phó.",
+      "wrong_explain": {
+        "1": "Gây ô nhiễm.",
+        "2": "Tốn điện.",
+        "3": "Ngược lại."
+      },
+      "concept": true
     }
   ]
 }

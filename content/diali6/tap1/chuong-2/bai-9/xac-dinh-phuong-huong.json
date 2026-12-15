@@ -207,11 +207,22 @@
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Có bao nhiêu cách xác định phương hướng được nêu (Mặt Trời, sao, la bàn)?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "3."
+      "type": "mcq",
+      "stem": "Đi rừng ban đêm không có la bàn, em có thể xác định hướng Bắc nhờ:",
+      "choices": [
+        "Sao Bắc Cực",
+        "Mặt Trời",
+        "Hướng gió",
+        "Màu lá cây"
+      ],
+      "answer": 0,
+      "explain": "Sao Bắc Cực luôn ở phía bắc bầu trời.",
+      "wrong_explain": {
+        "1": "Ban đêm không có Mặt Trời.",
+        "2": "Gió đổi hướng.",
+        "3": "Không đáng tin."
+      },
+      "concept": true
     }
   ]
 }

@@ -198,29 +198,62 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Có bao nhiêu tầng đất chính (mùn, tích tụ, đá mẹ)?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "3."
+      "type": "mcq",
+      "stem": "Tầng nào của đất quan trọng nhất với cây trồng?",
+      "choices": [
+        "Tầng chứa mùn (tầng trên cùng)",
+        "Tầng đá mẹ",
+        "Tầng đá gốc",
+        "Tầng tích tụ dưới sâu"
+      ],
+      "answer": 0,
+      "explain": "Tầng mùn giàu chất dinh dưỡng nuôi cây.",
+      "wrong_explain": {
+        "1": "Ở dưới sâu.",
+        "2": "Ở dưới sâu.",
+        "3": "Ít chất hữu cơ."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Có bao nhiêu nhân tố hình thành đất được nêu (đá mẹ, khí hậu, sinh vật, địa hình, thời gian, con người)?",
-      "expr": "6",
-      "answer": "6",
-      "explain": "6."
+      "type": "mcq",
+      "stem": "Vì sao đất ở vùng đồi núi dốc dễ bị xói mòn?",
+      "choices": [
+        "Vì nước mưa chảy mạnh cuốn trôi lớp đất mặt, nhất là khi mất rừng",
+        "Vì đất quá cứng",
+        "Vì không có mưa",
+        "Vì có nhiều cây"
+      ],
+      "answer": 0,
+      "explain": "Địa hình dốc và mất lớp phủ thực vật làm xói mòn tăng.",
+      "wrong_explain": {
+        "1": "Không phải lí do.",
+        "2": "Vùng núi mưa nhiều.",
+        "3": "Cây giữ đất."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một mảnh ruộng 2 000 m², đất dày 0,2 m. Thể tích lớp đất (m³):",
-      "expr": "400",
-      "answer": "400",
-      "explain": "2 000·0,2."
+      "type": "mcq",
+      "stem": "Biện pháp nào giúp bảo vệ đất ở vùng đồi núi?",
+      "choices": [
+        "Trồng cây theo đường đồng mức, làm ruộng bậc thang, trồng rừng",
+        "Đốt rừng làm rẫy",
+        "Bỏ hoang đất",
+        "Cày xới theo sườn dốc"
+      ],
+      "answer": 0,
+      "explain": "Các biện pháp này giảm dòng chảy, giữ đất.",
+      "wrong_explain": {
+        "1": "Gây xói mòn.",
+        "2": "Đất dễ bạc màu.",
+        "3": "Tăng xói mòn."
+      },
+      "concept": true
     }
   ]
 }

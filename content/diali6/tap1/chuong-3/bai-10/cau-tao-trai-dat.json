@@ -182,20 +182,42 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Trái Đất gồm bao nhiêu lớp?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "Vỏ, man-ti, nhân."
+      "type": "mcq",
+      "stem": "Lớp nào của Trái Đất quan trọng nhất với đời sống con người?",
+      "choices": [
+        "Vỏ Trái Đất",
+        "Man-ti",
+        "Nhân ngoài",
+        "Nhân trong"
+      ],
+      "answer": 0,
+      "explain": "Vỏ Trái Đất là nơi tồn tại các thành phần tự nhiên và mọi hoạt động của con người.",
+      "wrong_explain": {
+        "1": "Ở sâu bên dưới.",
+        "2": "Ở sâu, nhiệt độ rất cao.",
+        "3": "Ở trung tâm Trái Đất."
+      },
+      "concept": true
     },
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Kể tên 7 mảng lớn đã nêu. Có bao nhiêu mảng?",
-      "expr": "7",
-      "answer": "7",
-      "explain": "7."
+      "type": "mcq",
+      "stem": "Vì sao Nhật Bản thường xuyên có động đất, núi lửa?",
+      "choices": [
+        "Vì nằm ở nơi tiếp xúc giữa các mảng kiến tạo",
+        "Vì nằm giữa một mảng",
+        "Vì có nhiều sông",
+        "Vì khí hậu lạnh"
+      ],
+      "answer": 0,
+      "explain": "Nơi các mảng xô vào nhau thường xảy ra động đất, núi lửa.",
+      "wrong_explain": {
+        "1": "Giữa mảng thường ổn định.",
+        "2": "Không liên quan.",
+        "3": "Không liên quan."
+      },
+      "concept": true
     },
     {
       "id": "q07",

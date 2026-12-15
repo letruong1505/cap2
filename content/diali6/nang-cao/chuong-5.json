@@ -38,20 +38,42 @@
     {
       "id": "b19-n02",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 19] Một vòi nước rỉ 30 giọt/phút, mỗi giọt 0,05 mL. Một ngày (1 440 phút) mất bao nhiêu mL?",
-      "expr": "30*0.05*1440",
-      "answer": "2160",
-      "explain": "2 160 mL."
+      "type": "mcq",
+      "stem": "[Bài 19] Một vòi nước rỉ suốt ngày tưởng nhỏ nhưng mất nhiều nước. Bài học rút ra là:",
+      "choices": [
+        "Sửa ngay vòi rỉ, tiết kiệm từng giọt nước ngọt",
+        "Không cần quan tâm",
+        "Mở vòi to hơn",
+        "Chỉ tiết kiệm khi mất nước"
+      ],
+      "answer": 0,
+      "explain": "Nước ngọt hạn chế nên cần tiết kiệm thường xuyên.",
+      "wrong_explain": {
+        "1": "Lãng phí nước.",
+        "2": "Lãng phí hơn.",
+        "3": "Cần tiết kiệm thường xuyên."
+      },
+      "concept": true
     },
     {
       "id": "b20-n01",
       "level": "Nâng cao",
-      "type": "fill",
-      "stem": "[Bài 20] Hồ chứa 9 tỉ m³ nước, mỗi ngày xả 30 triệu m³ và không có nước vào. Sau bao nhiêu ngày cạn?",
-      "expr": "300",
-      "answer": "300",
-      "explain": "9 000 : 30."
+      "type": "mcq",
+      "stem": "[Bài 20] Hồ thuỷ điện có vai trò gì ngoài phát điện?",
+      "choices": [
+        "Điều tiết lũ, cung cấp nước tưới, nuôi trồng thuỷ sản, du lịch",
+        "Không có vai trò khác",
+        "Gây hạn hán",
+        "Chỉ để bơi lội"
+      ],
+      "answer": 0,
+      "explain": "Hồ nhân tạo có nhiều giá trị kinh tế.",
+      "wrong_explain": {
+        "1": "Có nhiều vai trò.",
+        "2": "Ngược lại.",
+        "3": "Không chỉ vậy."
+      },
+      "concept": true
     },
     {
       "id": "b20-n02",

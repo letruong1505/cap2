@@ -204,20 +204,42 @@
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Sông Hồng dài khoảng 1 149 km, phần chảy trên lãnh thổ Việt Nam khoảng 556 km. Phần chảy ngoài lãnh thổ (km):",
-      "expr": "593",
-      "answer": "593",
-      "explain": "1 149 − 556."
+      "type": "mcq",
+      "stem": "Sông Hồng bắt nguồn từ Trung Quốc rồi chảy vào Việt Nam. Điều đó đặt ra vấn đề gì?",
+      "choices": [
+        "Cần hợp tác với nước bạn để quản lí, bảo vệ nguồn nước",
+        "Không ảnh hưởng gì",
+        "Việt Nam có thể tự quyết toàn bộ dòng sông",
+        "Sông không có thượng nguồn"
+      ],
+      "answer": 0,
+      "explain": "Sông xuyên biên giới cần hợp tác quốc tế.",
+      "wrong_explain": {
+        "1": "Có ảnh hưởng.",
+        "2": "Thượng nguồn ở nước ngoài.",
+        "3": "Có thượng nguồn."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Một hệ thống sông có 1 sông chính, 5 phụ lưu, 3 chi lưu. Tổng số sông:",
-      "expr": "9",
-      "answer": "9",
-      "explain": "9."
+      "type": "mcq",
+      "stem": "Phân biệt phụ lưu và chi lưu:",
+      "choices": [
+        "Phụ lưu đổ nước vào sông chính; chi lưu thoát nước cho sông chính",
+        "Phụ lưu thoát nước cho sông chính",
+        "Hai khái niệm giống nhau",
+        "Chi lưu đổ nước vào sông chính"
+      ],
+      "answer": 0,
+      "explain": "Phụ lưu, sông chính, chi lưu hợp thành hệ thống sông.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Khác nhau.",
+        "3": "Ngược lại."
+      },
+      "concept": true
     }
   ]
 }

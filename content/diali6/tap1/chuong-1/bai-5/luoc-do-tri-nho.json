@@ -140,11 +140,22 @@
     {
       "id": "q04",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Đi từ nhà 200 m, rẽ phải 350 m, rẽ trái 150 m. Tổng quãng đường (m):",
-      "expr": "700",
-      "answer": "700",
-      "explain": "200 + 350 + 150."
+      "type": "mcq",
+      "stem": "Lược đồ trí nhớ khác bản đồ ở điểm nào?",
+      "choices": [
+        "Lược đồ trí nhớ được vẽ theo trí nhớ, không cần chính xác về tỉ lệ",
+        "Lược đồ trí nhớ chính xác hơn bản đồ",
+        "Lược đồ trí nhớ phải có lưới kinh, vĩ tuyến",
+        "Không có gì khác"
+      ],
+      "answer": 0,
+      "explain": "Lược đồ trí nhớ là hình ảnh không gian trong đầu mỗi người, chỉ gần đúng.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Không cần lưới kinh, vĩ tuyến.",
+        "3": "Khác nhau rõ."
+      },
+      "concept": true
     },
     {
       "id": "q05",
@@ -158,20 +169,42 @@
     {
       "id": "q06",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Trên đường đến trường có 3 ngã tư và 2 ngã ba. Tổng số nút giao:",
-      "expr": "5",
-      "answer": "5",
-      "explain": "5."
+      "type": "mcq",
+      "stem": "Để vẽ lược đồ trí nhớ đường từ nhà đến trường cho bạn mới, em nên ghi chú những gì?",
+      "choices": [
+        "Các điểm mốc dễ nhận biết (ngã tư, chợ, cây xăng) và hướng rẽ",
+        "Chỉ ghi tên trường",
+        "Màu sơn của các ngôi nhà",
+        "Số người đi đường"
+      ],
+      "answer": 0,
+      "explain": "Điểm mốc và hướng đi giúp người khác dễ tìm đường.",
+      "wrong_explain": {
+        "1": "Không đủ để tìm đường.",
+        "2": "Không cần thiết.",
+        "3": "Thay đổi liên tục."
+      },
+      "concept": true
     },
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Đi 400 m mất 5 phút. Tốc độ (m/phút):",
-      "expr": "80",
-      "answer": "80",
-      "explain": "400 : 5."
+      "type": "mcq",
+      "stem": "Khi đến một nơi lạ, việc nào giúp em hình thành lược đồ trí nhớ nhanh nhất?",
+      "choices": [
+        "Quan sát và ghi nhớ các điểm mốc, hướng đi trên đường",
+        "Nhắm mắt khi đi",
+        "Chỉ nhìn điện thoại",
+        "Không để ý xung quanh"
+      ],
+      "answer": 0,
+      "explain": "Quan sát điểm mốc là cách tạo lược đồ trí nhớ.",
+      "wrong_explain": {
+        "1": "Ngược lại.",
+        "2": "Không giúp ghi nhớ không gian.",
+        "3": "Ngược lại."
+      },
+      "concept": true
     }
   ]
 }

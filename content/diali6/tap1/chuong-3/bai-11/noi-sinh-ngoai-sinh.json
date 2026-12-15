@@ -182,11 +182,22 @@
     {
       "id": "q05",
       "level": "Hiểu",
-      "type": "fill",
-      "stem": "Trong: phong hoá, động đất, bồi tụ, núi lửa, bóc mòn – có bao nhiêu quá trình ngoại sinh?",
-      "expr": "3",
-      "answer": "3",
-      "explain": "Phong hoá, bồi tụ, bóc mòn."
+      "type": "mcq",
+      "stem": "Quá trình nào sau đây là ngoại sinh?",
+      "choices": [
+        "Gió bào mòn đá ở sa mạc",
+        "Núi lửa phun trào",
+        "Động đất",
+        "Uốn nếp tạo núi"
+      ],
+      "answer": 0,
+      "explain": "Quá trình ngoại sinh xảy ra bên ngoài, do gió, nước, nhiệt độ…",
+      "wrong_explain": {
+        "1": "Là quá trình nội sinh.",
+        "2": "Là quá trình nội sinh.",
+        "3": "Là quá trình nội sinh."
+      },
+      "concept": true
     },
     {
       "id": "q06",
@@ -200,11 +211,22 @@
     {
       "id": "q07",
       "level": "Vận dụng",
-      "type": "fill",
-      "stem": "Có bao nhiêu quá trình tác động đến địa hình (nội sinh, ngoại sinh)?",
-      "expr": "2",
-      "answer": "2",
-      "explain": "2."
+      "type": "mcq",
+      "stem": "Hai quá trình nội sinh và ngoại sinh tác động đến địa hình như thế nào?",
+      "choices": [
+        "Diễn ra đồng thời và đối nghịch: nội sinh nâng cao, ngoại sinh san bằng",
+        "Chỉ có nội sinh tác động",
+        "Cả hai đều nâng cao địa hình",
+        "Không tác động"
+      ],
+      "answer": 0,
+      "explain": "Địa hình là kết quả tác động qua lại của hai quá trình.",
+      "wrong_explain": {
+        "1": "Cả hai cùng tác động.",
+        "2": "Ngoại sinh san bằng.",
+        "3": "Có tác động."
+      },
+      "concept": true
     }
   ]
 }
