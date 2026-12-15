@@ -94,13 +94,13 @@
   ],
   "examples": [
     {
-      "problem": "Anh M kết hôn năm 24 tuổi, chị K kết hôn năm 20 tuổi. Tuổi tối thiểu kết hôn của nam là 20, của nữ là 18. Tổng số tuổi chênh lệch so với tuổi tối thiểu của hai người là bao nhiêu?",
+      "problem": "Anh M 24 tuổi và chị K 20 tuổi muốn kết hôn. Họ có đủ điều kiện về tuổi không?",
       "steps": [
-        "Anh M hơn tuổi tối thiểu: 24 − 20 = 4.",
-        "Chị K hơn tuổi tối thiểu: 20 − 18 = 2; tổng = 4 + 2 = 6."
+        "Luật quy định nam từ đủ 20 tuổi, nữ từ đủ 18 tuổi trở lên được kết hôn.",
+        "Anh M 24 tuổi, chị K 20 tuổi đều đã đủ tuổi.",
+        "Ngoài tuổi, hai người còn phải tự nguyện và không thuộc trường hợp bị cấm kết hôn."
       ],
-      "expr": "(24-20)+(20-18)",
-      "answer": "6"
+      "proof": true
     }
   ],
   "items": [
