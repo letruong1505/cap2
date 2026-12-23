@@ -4,7 +4,7 @@
 window.NL_PAYMENT = {
   bankBin: '970422',
   bankName: 'Ngân hàng TMCP Quân đội (MB Bank)',
-  accountNo: '', // ĐIỀN số tài khoản MB đứng tên công ty vào giữa hai dấu ' trước khi merge
+  accountNo: '3718906886', // ĐIỀN số tài khoản MB đứng tên công ty vào giữa hai dấu ' trước khi merge
   accountName: 'CTY TNHH GP VA UNG DUNG CN NAM LINH',
   zalo: '0968 646 853',
   email: 'hotro@namlinh.com.vn',
