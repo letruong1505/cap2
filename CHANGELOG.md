@@ -1,10 +1,12 @@
 ## Bản mới
+- Thanh toán chuyển vào tài khoản công ty Nam Linh, cập nhật điều khoản và email hỗ trợ hotro@namlinh.com.vn
+- Android: bản này yêu cầu cài apk mới
+
+## Các bản trước
 - Lịch sử 6, 8, 9, 11, 12: các ví dụ mẫu kiểu "tính kỉ niệm bao nhiêu năm", trừ hai mốc năm hoặc đếm số được viết lại thành ví dụ vận dụng có lời giải từng bước: vì sao, ý nghĩa, so sánh, bài học (158 ví dụ); giữ nguyên ví dụ của bài "Thời gian trong lịch sử" lớp 6
 - Địa lí 8, 9, 11, 12 và GDKTPL 12: viết lại các ví dụ mẫu trừ năm hoặc phép tính vô nghĩa thành ví dụ vận dụng (18 ví dụ); vẫn giữ các ví dụ tính số liệu có ý nghĩa
 - Phần lý thuyết: sửa ví dụ mẫu trong thẻ "Cách làm" của Địa lí 11 (bài 4, bài 13) và câu hỏi thử trong thẻ lý thuyết Lịch sử 11 bài 6
 - Android: bản này yêu cầu cài apk mới
-
-## Các bản trước
 - Lịch sử 6, 8, 9, 11, 12: các câu Vận dụng chỉ bắt trừ hai mốc năm được thay bằng câu vận dụng thật: vì sao, so sánh, liên hệ ngày nay, sắp xếp sự kiện, nhận định đúng sai (khoảng 356 câu)
 - Địa lí 6, 7, 8, 9, 11, 12: thay các câu đếm hoặc tính số không liên quan địa lí bằng câu vận dụng (139 câu); vẫn giữ các câu tính tỉ lệ bản đồ, giờ, mật độ dân số, nhiệt độ theo độ cao, tỉ trọng, số liệu thống kê
 - GDKTPL 12: thay câu trừ năm và phép tính vô nghĩa bằng tình huống pháp luật, kinh tế (53 câu); giữ các câu tính GDP, hoà vốn, lợi nhuận, thuế, bảo hiểm y tế
