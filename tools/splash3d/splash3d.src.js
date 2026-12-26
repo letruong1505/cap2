@@ -21,7 +21,7 @@ function css() {
   const s = document.createElement('style');
   s.id = 'nl-splash-css';
   s.textContent = `
-#nl-splash{position:fixed;inset:0;z-index:20000;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,#24578f 0%,#163a63 42%,#0b1d33 100%);color:#fff;font-family:inherit;opacity:1;transition:opacity .7s cubic-bezier(.22,1,.36,1);cursor:pointer;user-select:none}
+#nl-splash{position:fixed;inset:0;z-index:20000;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,#24578f 0%,#163a63 42%,#0b1d33 100%);color:#fff;font-family:inherit;opacity:1;transition:opacity .7s cubic-bezier(.22,1,.36,1);user-select:none}
 #nl-splash.is-out{opacity:0;pointer-events:none}
 #nl-splash canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #nl-splash .nl-sp-text{position:absolute;left:0;right:0;bottom:11vh;text-align:center;pointer-events:none}
@@ -204,7 +204,7 @@ function bokehTexture() {
 }
 
 function play(opts) {
-  const o = Object.assign({ title: 'Nam Linh <b>Educenter</b>', tagline: 'Văn hóa 6–12 · Kỹ năng số · Ôn thi THPT', logo: 'logo-3d.jpg', duration: 5.2, low: null }, opts || {});
+  const o = Object.assign({ title: 'Nam Linh <b>Educenter</b>', tagline: 'Văn hóa 6–12 · Kỹ năng số · Ôn thi THPT', logo: 'logo-3d.jpg', duration: 8, low: null }, opts || {});
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve('reduced');
   if (!webglOK()) return Promise.resolve('no-webgl');
   const low = o.low == null ? isLowEnd() : !!o.low;
@@ -305,7 +305,9 @@ function play(opts) {
     window.addEventListener('resize', onResize);
 
     const D = o.duration;
-    let start = null, outAt = null, done = false, raf = 0;
+    // Đồng hồ cảnh chỉ chạy theo khung hình đã vẽ (mỗi khung tối đa 1/30 giây),
+    // nên lúc app đang nạp nặng làm máy khựng, cảnh không bị nhảy cóc rồi tắt sớm.
+    let start = null, last = null, t = 0, outAt = null, done = false, raf = 0;
     const finish = (why) => {
       if (outAt != null) return;
       outAt = performance.now();
@@ -322,7 +324,6 @@ function play(opts) {
       resolve(why);
     };
     root.querySelector('.nl-sp-skip').addEventListener('click', (e) => { e.stopPropagation(); finish('skip'); });
-    root.addEventListener('click', () => { if (start && (performance.now() - start) / 1000 > 0.8) finish('skip'); });
     // Phím bấm khi đang chào chỉ dùng để bỏ qua, không lọt xuống hộp thoại của app bên dưới.
     const onKey = (e) => {
       if (done) return;
@@ -335,8 +336,8 @@ function play(opts) {
     const tmp = new THREE.Vector3();
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
-      if (start == null) start = now;
-      const t = (now - start) / 1000;
+      if (start == null) { start = now; last = now; }
+      t += Math.min((now - last) / 1000, 1 / 30); last = now;
       const outT = outAt == null ? 0 : (now - outAt) / 700;
 
       // Máy quay: lùi xa rồi tiến lại gần, cuối cùng lao vào khi chuyển sang app.
@@ -378,6 +379,8 @@ function play(opts) {
 
       renderer.render(scene, camera);
     };
+    // Dịch sẵn shader trước khi chạy đồng hồ để khung đầu không bị khựng.
+    try { renderer.compile(scene, camera); } catch (e) { /* bỏ qua */ }
     raf = requestAnimationFrame(frame);
   });
 }

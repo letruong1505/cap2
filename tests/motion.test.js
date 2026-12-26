@@ -42,7 +42,7 @@ test('màn hình chào: lần đầu trong ngày chạy đủ, các lần sau ch
   assert.equal(splash.durationFor('', '2026-12-27'), splash.FULL);
   assert.equal(splash.durationFor('2026-12-26', '2026-12-27'), splash.FULL);
   assert.equal(splash.durationFor('2026-12-27', '2026-12-27'), splash.SHORT);
-  assert.ok(splash.SHORT < splash.FULL && splash.FULL <= 6);
+  assert.ok(splash.SHORT < splash.FULL && splash.FULL <= 9 && splash.SHORT >= 4);
 });
 
 test('màn hình chào: tên sản phẩm in đậm phần sau "Nam Linh" và thoát ký tự HTML', () => {
@@ -61,4 +61,8 @@ test('màn hình chào: nạp splash3d.js rồi splash-start.js trước app.js;
   const src = fs.readFileSync(path.join(__dirname, '..', 'tools', 'splash3d', 'splash3d.src.js'), 'utf8');
   assert.match(src, /prefers-reduced-motion: reduce/);
   assert.match(src, /Bỏ qua/);
+  // Đồng hồ theo khung hình, không theo giờ thật: app nạp nặng không làm cảnh tắt sớm.
+  assert.match(src, /Math\.min\(\(now - last\) \/ 1000, 1 \/ 30\)/);
+  const start = fs.readFileSync(path.join(R, 'splash-start.js'), 'utf8');
+  assert.match(start, /getElementById\('brand'\)/);
 });
