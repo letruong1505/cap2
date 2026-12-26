@@ -62,7 +62,10 @@ test('màn hình chào: nạp splash3d.js rồi splash-start.js trước app.js;
   assert.match(src, /prefers-reduced-motion: reduce/);
   assert.match(src, /Bỏ qua/);
   // Đồng hồ theo khung hình, không theo giờ thật: app nạp nặng không làm cảnh tắt sớm.
-  assert.match(src, /Math\.min\(\(now - last\) \/ 1000, 1 \/ 30\)/);
+  assert.match(src, /t \+= dt > 0\.1 \? 1 \/ 30 : dt;/);
+  // Máy rất yếu: cảnh tự tắt sau tối đa 14 giây giờ thật.
+  assert.match(src, /const MAX_WALL = 14;/);
+  assert.match(src, /\(now - start\) \/ 1000 >= MAX_WALL/);
   const start = fs.readFileSync(path.join(R, 'splash-start.js'), 'utf8');
   assert.match(start, /getElementById\('brand'\)/);
   // Câu nói của Bác lấy từ màn hình chính và đưa vào cảnh chào.
