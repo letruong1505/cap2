@@ -40,10 +40,10 @@ function css() {
 #nl-splash.show-quote .nl-sp-quote .w{opacity:1;filter:none;transform:none}
 #nl-splash .nl-sp-quote footer{margin-top:8px;text-align:right;font-size:clamp(14px,1.6vw,19px);font-weight:700;color:#ffcf3f;opacity:0;transition:opacity .6s ease var(--qby,2.2s)}
 #nl-splash.show-quote .nl-sp-quote footer{opacity:1}
-@media (max-width:600px){#nl-splash .nl-sp-skip{top:auto;bottom:calc(6vh + 14px)}}
-#nl-splash .nl-sp-skip{position:absolute;top:18px;right:18px;padding:8px 16px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;backdrop-filter:blur(6px);transition:background-color .15s ease,scale .15s cubic-bezier(.22,1,.36,1)}
+#nl-splash .nl-sp-skip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);right:16px;bottom:auto;left:auto;width:auto;height:auto;min-width:0;min-height:0;line-height:1.2;padding:8px 16px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;backdrop-filter:blur(6px);transition:background-color .15s ease,scale .15s cubic-bezier(.22,1,.36,1)}
 #nl-splash .nl-sp-skip:hover{background:rgba(255,255,255,.18)}
-#nl-splash .nl-sp-skip:active{scale:.96}`;
+#nl-splash .nl-sp-skip:active{scale:.96}
+@media (max-width:600px){#nl-splash .nl-sp-skip{top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;padding:5px 12px;font-size:13px}}`;
   document.head.append(s);
 }
 
@@ -274,7 +274,7 @@ function play(opts) {
     const sweep = new THREE.PointLight(0xffffff, 0, 8); sweep.position.set(-6, 1, 2.6); scene.add(sweep);
 
     // Sàn bóng mờ trong sương để có bóng đổ và phản chiếu nhẹ như sân khấu.
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 64), new THREE.MeshStandardMaterial({ color: 0x10294a, roughness: 0.42, metalness: 0.25 }));
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 64), new THREE.MeshStandardMaterial({ color: 0x1d4d85, roughness: 0.78, metalness: 0.05, envMapIntensity: 0.3 }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -2.3; floor.receiveShadow = true; scene.add(floor);
 
     const seg = low ? 16 : 32;
@@ -286,22 +286,23 @@ function play(opts) {
 
     // Các vật thể học tập bay vào quanh huy hiệu.
     // Vị trí xếp vòng quanh huy hiệu, chừa khoảng giữa phía dưới cho dòng chữ.
+    // pp: chỗ đặt khi màn hình dựng đứng (điện thoại), tính theo tỉ lệ ngang/dọc của màn hình.
     const defs = [
-      { make: () => cap(mats), pos: [-1.75, 1.95, 0.4], s: 0.8 },
-      { make: () => pencil(mats), pos: [1.8, 1.95, 0.6], s: 0.75 },
-      { make: () => atom(mats, seg), pos: [-3.3, 0.95, -0.6], s: 1.0 },
-      { make: () => globe(mats, seg), pos: [3.3, 1.0, -0.9], s: 1.0 },
-      { make: () => gem(mats), pos: [-2.25, -0.2, 1.3], s: 0.7 },
-      { make: () => cube(mats), pos: [2.3, -0.15, 1.2], s: 0.65 },
-      { make: () => dna(mats, seg), pos: [-3.5, -1.25, -0.2], s: 1.0 },
-      { make: () => book(mats), pos: [3.4, -1.3, 0.1], s: 1.05 },
+      { make: () => cap(mats), pos: [-1.75, 1.95, 0.4], pp: [0.24, 0.41], s: 0.8 },
+      { make: () => pencil(mats), pos: [1.8, 1.95, 0.6], pp: [0.76, 0.41], s: 0.75 },
+      { make: () => atom(mats, seg), pos: [-3.3, 0.95, -0.6], pp: [0.17, 0.55], s: 1.0 },
+      { make: () => globe(mats, seg), pos: [3.3, 1.0, -0.9], pp: [0.83, 0.55], s: 1.0 },
+      { make: () => gem(mats), pos: [-2.25, -0.2, 1.3], pp: [0.37, 0.73], s: 0.7 },
+      { make: () => cube(mats), pos: [2.3, -0.15, 1.2], pp: [0.63, 0.73], s: 0.65 },
+      { make: () => dna(mats, seg), pos: [-3.5, -1.25, -0.2], pp: [0.19, 0.69], s: 1.0 },
+      { make: () => book(mats), pos: [3.4, -1.3, 0.1], pp: [0.81, 0.69], s: 1.05 },
     ];
     const items = defs.map((d, i) => {
       const g = shadowAll(d.make());
       const wrap = new THREE.Group(); wrap.add(g); scene.add(wrap);
       const target = new THREE.Vector3(...d.pos);
       const from = target.clone().multiplyScalar(2.6).add(new THREE.Vector3(0, 0, -8));
-      return { wrap, inner: g, target, from, s: d.s, delay: 0.15 + i * 0.12, spin: (i % 2 ? 1 : -1) * (0.25 + (i % 3) * 0.1), bob: i * 0.9, baseRot: g.rotation.clone() };
+      return { wrap, inner: g, target, from, d, s: d.s, delay: 0.15 + i * 0.12, spin: (i % 2 ? 1 : -1) * (0.25 + (i % 3) * 0.1), bob: i * 0.9, baseRot: g.rotation.clone() };
     });
 
     // Bụi sáng bay lơ lửng (bokeh).
@@ -316,12 +317,34 @@ function play(opts) {
     const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
     const onMove = (e) => { ptr.tx = (e.clientX / window.innerWidth - 0.5) * 2; ptr.ty = (e.clientY / window.innerHeight - 0.5) * 2; };
     window.addEventListener('pointermove', onMove, { passive: true });
-    // Màn hình hẹp (điện thoại dựng đứng) thì lùi máy quay ra xa để thấy đủ cảnh.
-    let fitK = 1;
+    // Bố cục theo khung màn hình:
+    // - Màn hình ngang: xếp vòng rộng quanh huy hiệu; màn hình hơi hẹp thì lùi máy quay ra.
+    // - Màn hình dựng đứng (điện thoại): máy quay lùi ra cho bề ngang thấy được khoảng 5,2 đơn vị,
+    //   các vật thể xếp theo tỉ lệ màn hình (pp) nên không bị cắt ở hai mép,
+    //   chừa phía trên cho câu trích dẫn và phía dưới cho tên app.
+    let fitK = 1, lookY = 0, medalY = o.quote ? -0.22 : 0.3, itemK = 1, portrait = false;
+    const TAN = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const onResize = () => {
       camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      fitK = camera.aspect >= 1.6 ? 1 : Math.pow(1.6 / camera.aspect, 0.9);
+      portrait = camera.aspect < 0.85;
+      if (portrait) {
+        const W = 2.6, H = W / camera.aspect;
+        fitK = H / TAN / 7.1; lookY = 0; itemK = 0.8;
+        medalY = (0.5 - 0.53) * 2 * H;
+        items.forEach((it) => {
+          it.target.set((it.d.pp[0] - 0.5) * 2 * W, (0.5 - it.d.pp[1]) * 2 * H, 0);
+          it.from.copy(it.target).multiplyScalar(1.8).add(new THREE.Vector3(0, 0, -8));
+        });
+      } else {
+        fitK = camera.aspect >= 1.6 ? 1 : Math.pow(1.6 / camera.aspect, 0.9);
+        lookY = 0.05 - 0.25 * (fitK - 1); itemK = 1;
+        medalY = o.quote ? -0.22 : 0.3;
+        items.forEach((it) => {
+          it.target.set(...it.d.pos);
+          it.from.copy(it.target).multiplyScalar(2.6).add(new THREE.Vector3(0, 0, -8));
+        });
+      }
       scene.fog.near = 7.6 * fitK + 1.5; scene.fog.far = 7.6 * fitK + 15;
     };
     onResize();
@@ -359,7 +382,6 @@ function play(opts) {
     let textShown = false, quoteShown = false;
     // Có câu trích dẫn ở trên thì huy hiệu nhỏ lại và hạ xuống, nằm gọn giữa câu trích dẫn và dòng tên app.
     const medalScale = o.quote ? 0.72 : 1;
-    const medalY = o.quote ? -0.22 : 0.3;
     const tmp = new THREE.Vector3();
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
@@ -372,8 +394,9 @@ function play(opts) {
       ptr.x += (ptr.tx - ptr.x) * 0.05; ptr.y += (ptr.ty - ptr.y) * 0.05;
       const dolly = (15 - 7.4 * easeOutCubic(t / 2.6) - 0.5 * easeInOut(phase(t, 2.6, D))) * fitK;
       const push = 4.5 * easeInOut(outT);
-      camera.position.set(Math.sin(t * 0.25) * 0.5 + ptr.x * 0.6, 0.9 - 0.5 * easeOutCubic(t / 2.6) - ptr.y * 0.35, dolly - push);
-      camera.lookAt(0, 0.05 - 0.25 * (fitK - 1), 0);
+      const sway = portrait ? 0.2 : 0.5;
+      camera.position.set(Math.sin(t * 0.25) * sway + ptr.x * 0.6, lookY + 0.9 - 0.5 * easeOutCubic(t / 2.6) - ptr.y * 0.35, dolly - push);
+      camera.lookAt(0, lookY, 0);
 
       // Huy hiệu lật vào, xoay chậm, có ánh sáng quét ngang.
       const mi = easeOutBack(phase(t, 0.2, 1.8));
@@ -390,7 +413,7 @@ function play(opts) {
         tmp.copy(it.from).lerp(it.target, p);
         tmp.y += Math.sin(t * 1.3 + it.bob) * 0.09;
         it.wrap.position.copy(tmp);
-        it.wrap.scale.setScalar(it.s * (0.2 + 0.8 * p));
+        it.wrap.scale.setScalar(it.s * itemK * (0.2 + 0.8 * p));
         it.inner.rotation.y = it.baseRot.y + t * it.spin + (1 - p) * 4;
         it.inner.rotation.x = it.baseRot.x + Math.sin(t * 0.7 + it.bob) * 0.15;
         if (it.inner.userData.tick) it.inner.userData.tick(t);
