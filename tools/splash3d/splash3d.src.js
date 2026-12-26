@@ -21,16 +21,25 @@ function css() {
   const s = document.createElement('style');
   s.id = 'nl-splash-css';
   s.textContent = `
-#nl-splash{position:fixed;inset:0;z-index:20000;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,#24578f 0%,#163a63 42%,#0b1d33 100%);color:#fff;font-family:inherit;opacity:1;transition:opacity .7s cubic-bezier(.22,1,.36,1);cursor:pointer;user-select:none}
+#nl-splash{position:fixed;inset:0;z-index:20000;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,#24578f 0%,#163a63 42%,#0b1d33 100%);color:#fff;font-family:inherit;opacity:1;transition:opacity .7s cubic-bezier(.22,1,.36,1);user-select:none}
 #nl-splash.is-out{opacity:0;pointer-events:none}
 #nl-splash canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #nl-splash .nl-sp-text{position:absolute;left:0;right:0;bottom:11vh;text-align:center;pointer-events:none}
 #nl-splash .nl-sp-title{margin:0;font-size:clamp(30px,5.2vw,60px);font-weight:800;letter-spacing:-.02em;line-height:1.1;text-shadow:0 6px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1),filter .9s cubic-bezier(.22,1,.36,1)}
-#nl-splash .nl-sp-title b{color:#ffcf3f;font-weight:800}
+#nl-splash .nl-sp-title b{color:#ffcf3f;-webkit-text-fill-color:#ffcf3f;font-weight:800}
+#nl-splash .nl-sp-title{color:#6cb8f5;background:linear-gradient(180deg,#9fd6ff 0%,#5aa8ec 55%,#3d8fdc 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 6px 22px rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(90,168,236,.35))}
 #nl-splash .nl-sp-tag{margin:10px 0 0;font-size:clamp(14px,1.8vw,20px);font-weight:500;color:#cfe2f5;letter-spacing:.02em;opacity:0;transform:translateY(12px);transition:opacity .9s cubic-bezier(.22,1,.36,1) .15s,transform .9s cubic-bezier(.22,1,.36,1) .15s}
-#nl-splash.show-text .nl-sp-title,#nl-splash.show-text .nl-sp-tag{opacity:1;transform:none;filter:none}
+#nl-splash.show-text .nl-sp-title,#nl-splash.show-text .nl-sp-tag{opacity:1;transform:none}
 #nl-splash .nl-sp-bar{position:absolute;left:50%;bottom:6vh;width:min(260px,50vw);height:4px;margin-left:calc(min(260px,50vw)/-2);border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
 #nl-splash .nl-sp-bar i{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#5aa2d6,#ffcf3f);transform-origin:left center;transform:scaleX(0)}
+#nl-splash .nl-sp-quote{position:absolute;left:50%;top:clamp(56px,9vh,96px);width:min(920px,calc(100vw - 32px));transform:translateX(-50%);margin:0;padding:clamp(14px,2.2vw,24px) clamp(16px,2.6vw,30px);border-left:5px solid #c8102e;border-radius:14px;background:rgba(8,22,40,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 18px 50px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .6s ease}
+#nl-splash.show-quote .nl-sp-quote{opacity:1}
+#nl-splash .nl-sp-quote p{margin:0;font-size:clamp(15px,2.05vw,25px);line-height:1.5;font-style:italic;font-weight:500;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+#nl-splash .nl-sp-quote .w{display:inline-block;opacity:0;filter:blur(5px);transform:translateY(8px);transition:opacity .5s ease,filter .5s ease,transform .5s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i)*var(--qstep,45ms))}
+#nl-splash.show-quote .nl-sp-quote .w{opacity:1;filter:none;transform:none}
+#nl-splash .nl-sp-quote footer{margin-top:8px;text-align:right;font-size:clamp(14px,1.6vw,19px);font-weight:700;color:#ffcf3f;opacity:0;transition:opacity .6s ease var(--qby,2.2s)}
+#nl-splash.show-quote .nl-sp-quote footer{opacity:1}
+@media (max-width:600px){#nl-splash .nl-sp-skip{top:auto;bottom:calc(6vh + 14px)}}
 #nl-splash .nl-sp-skip{position:absolute;top:18px;right:18px;padding:8px 16px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;backdrop-filter:blur(6px);transition:background-color .15s ease,scale .15s cubic-bezier(.22,1,.36,1)}
 #nl-splash .nl-sp-skip:hover{background:rgba(255,255,255,.18)}
 #nl-splash .nl-sp-skip:active{scale:.96}`;
@@ -204,7 +213,7 @@ function bokehTexture() {
 }
 
 function play(opts) {
-  const o = Object.assign({ title: 'Nam Linh <b>Educenter</b>', tagline: 'Văn hóa 6–12 · Kỹ năng số · Ôn thi THPT', logo: 'logo-3d.jpg', duration: 5.2, low: null }, opts || {});
+  const o = Object.assign({ title: 'Nam Linh <b>Educenter</b>', tagline: 'Văn hóa 6–12 · Kỹ năng số · Ôn thi THPT', logo: 'logo-3d.jpg', duration: 8, low: null, quote: null, quoteBy: '' }, opts || {});
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve('reduced');
   if (!webglOK()) return Promise.resolve('no-webgl');
   const low = o.low == null ? isLowEnd() : !!o.low;
@@ -216,6 +225,19 @@ function play(opts) {
     root.setAttribute('role', 'presentation');
     root.innerHTML = `<div class="nl-sp-text"><p class="nl-sp-title">${o.title}</p><p class="nl-sp-tag"></p></div><div class="nl-sp-bar"><i></i></div><button type="button" class="nl-sp-skip">Bỏ qua ›</button>`;
     root.querySelector('.nl-sp-tag').textContent = o.tagline;
+    // Câu trích dẫn đặt phía trước cảnh 3D, các từ hiện dần lần lượt.
+    if (o.quote) {
+      const q = document.createElement('blockquote'); q.className = 'nl-sp-quote';
+      const para = document.createElement('p');
+      const words = String(o.quote).trim().split(/\s+/);
+      const step = Math.max(25, Math.min(60, Math.round(2400 / words.length)));
+      q.style.setProperty('--qstep', step + 'ms');
+      q.style.setProperty('--qby', ((words.length * step) / 1000 + 0.3).toFixed(2) + 's');
+      words.forEach((w, i) => { const sp = document.createElement('span'); sp.className = 'w'; sp.style.setProperty('--i', String(i)); sp.textContent = w; para.append(sp, ' '); });
+      q.append(para);
+      if (o.quoteBy) { const f = document.createElement('footer'); f.textContent = o.quoteBy; q.append(f); }
+      root.append(q);
+    }
     document.body.append(root);
     const bar = root.querySelector('.nl-sp-bar i');
 
@@ -305,7 +327,9 @@ function play(opts) {
     window.addEventListener('resize', onResize);
 
     const D = o.duration;
-    let start = null, outAt = null, done = false, raf = 0;
+    // Đồng hồ cảnh chỉ chạy theo khung hình đã vẽ (mỗi khung tối đa 1/30 giây),
+    // nên lúc app đang nạp nặng làm máy khựng, cảnh không bị nhảy cóc rồi tắt sớm.
+    let start = null, last = null, t = 0, outAt = null, done = false, raf = 0;
     const finish = (why) => {
       if (outAt != null) return;
       outAt = performance.now();
@@ -322,7 +346,6 @@ function play(opts) {
       resolve(why);
     };
     root.querySelector('.nl-sp-skip').addEventListener('click', (e) => { e.stopPropagation(); finish('skip'); });
-    root.addEventListener('click', () => { if (start && (performance.now() - start) / 1000 > 0.8) finish('skip'); });
     // Phím bấm khi đang chào chỉ dùng để bỏ qua, không lọt xuống hộp thoại của app bên dưới.
     const onKey = (e) => {
       if (done) return;
@@ -331,12 +354,15 @@ function play(opts) {
     };
     document.addEventListener('keydown', onKey, true);
 
-    let textShown = false;
+    let textShown = false, quoteShown = false;
+    // Có câu trích dẫn ở trên thì huy hiệu nhỏ lại và hạ xuống, nằm gọn giữa câu trích dẫn và dòng tên app.
+    const medalScale = o.quote ? 0.72 : 1;
+    const medalY = o.quote ? -0.22 : 0.3;
     const tmp = new THREE.Vector3();
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
-      if (start == null) start = now;
-      const t = (now - start) / 1000;
+      if (start == null) { start = now; last = now; }
+      t += Math.min((now - last) / 1000, 1 / 30); last = now;
       const outT = outAt == null ? 0 : (now - outAt) / 700;
 
       // Máy quay: lùi xa rồi tiến lại gần, cuối cùng lao vào khi chuyển sang app.
@@ -348,10 +374,10 @@ function play(opts) {
 
       // Huy hiệu lật vào, xoay chậm, có ánh sáng quét ngang.
       const mi = easeOutBack(phase(t, 0.2, 1.8));
-      medal.scale.setScalar(0.55 + 0.45 * mi);
+      medal.scale.setScalar((0.55 + 0.45 * mi) * medalScale);
       medal.rotation.y = -Math.PI * 1.15 * (1 - easeOutCubic(phase(t, 0.2, 2.0))) + Math.sin(t * 0.6) * 0.12;
       medal.rotation.x = Math.sin(t * 0.8) * 0.05;
-      medal.position.y = Math.sin(t * 1.1) * 0.06 + 0.3;
+      medal.position.y = Math.sin(t * 1.1) * 0.06 + medalY;
       const sw = phase(t, 1.5, 2.9);
       sweep.position.x = -6 + 12 * easeInOut(sw);
       sweep.intensity = 30 * Math.sin(Math.PI * sw);
@@ -372,14 +398,23 @@ function play(opts) {
       pg.attributes.position.needsUpdate = true;
       pts.material.opacity = 0.75 * easeOutCubic(phase(t, 0.3, 2));
 
-      if (!textShown && t > 1.9) { textShown = true; root.classList.add('show-text'); }
+      if (!quoteShown && t > 0.5) { quoteShown = true; root.classList.add('show-quote'); }
+      if (!textShown && t > 2.6) { textShown = true; root.classList.add('show-text'); }
       bar.style.transform = `scaleX(${clamp01(t / D)})`;
       if (t >= D && outAt == null) finish('done');
 
       renderer.render(scene, camera);
     };
+    // Dịch sẵn shader trước khi chạy đồng hồ để khung đầu không bị khựng.
+    try { renderer.compile(scene, camera); } catch (e) { /* bỏ qua */ }
     raf = requestAnimationFrame(frame);
   });
 }
 
-window.NLSplash3D = { play };
+// Máy này có chạy được cảnh chào không (có WebGL, không bật giảm chuyển động).
+function canPlay() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  return webglOK();
+}
+
+window.NLSplash3D = { play, canPlay };

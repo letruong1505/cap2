@@ -1,8 +1,10 @@
 ## Bản mới
-- Màn hình chào 3D khi mở app: huy hiệu Nam Linh lật vào giữa sân khấu, các vật thể học tập (sách, bút, nguyên tử, quả địa cầu, ADN, mũ tốt nghiệp) bay quanh; lần đầu trong ngày khoảng 5 giây, các lần sau khoảng 3 giây, có nút Bỏ qua
+- Màn hình chào 3D: câu nói của Chủ tịch Hồ Chí Minh hiện phía trước, chữ hiện dần từng từ; cảnh chạy lâu hơn và không tắt sớm khi máy đang nạp (lần đầu trong ngày khoảng 10 giây, các lần sau khoảng 6 giây); chữ Nam Linh đổi sang màu xanh; bấm tên app ở thanh trên cùng để xem lại
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Màn hình chào 3D khi mở app: huy hiệu Nam Linh lật vào giữa sân khấu, các vật thể học tập (sách, bút, nguyên tử, quả địa cầu, ADN, mũ tốt nghiệp) bay quanh; lần đầu trong ngày khoảng 5 giây, các lần sau khoảng 3 giây, có nút Bỏ qua
+- Android: bản này yêu cầu cài apk mới
 - Giao diện chuyển động mượt hơn: thẻ lớp, môn, khóa Kỹ năng nghiêng 3D theo chuột; chuyển màn hình nhẹ nhàng; trả lời đúng có dấu tích tự vẽ, trả lời sai ô đáp án lắc nhẹ; nút bấm và hộp thoại mượt hơn
 - Android: bản này yêu cầu cài apk mới
 - Thanh toán chuyển vào tài khoản công ty Nam Linh, cập nhật điều khoản và email hỗ trợ hotro@namlinh.com.vn
