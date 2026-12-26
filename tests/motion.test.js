@@ -42,7 +42,7 @@ test('màn hình chào: lần đầu trong ngày chạy đủ, các lần sau ch
   assert.equal(splash.durationFor('', '2026-12-27'), splash.FULL);
   assert.equal(splash.durationFor('2026-12-26', '2026-12-27'), splash.FULL);
   assert.equal(splash.durationFor('2026-12-27', '2026-12-27'), splash.SHORT);
-  assert.ok(splash.SHORT < splash.FULL && splash.FULL <= 9 && splash.SHORT >= 4);
+  assert.ok(splash.SHORT < splash.FULL && splash.FULL <= 12 && splash.SHORT >= 5);
 });
 
 test('màn hình chào: tên sản phẩm in đậm phần sau "Nam Linh" và thoát ký tự HTML', () => {
@@ -65,4 +65,7 @@ test('màn hình chào: nạp splash3d.js rồi splash-start.js trước app.js;
   assert.match(src, /Math\.min\(\(now - last\) \/ 1000, 1 \/ 30\)/);
   const start = fs.readFileSync(path.join(R, 'splash-start.js'), 'utf8');
   assert.match(start, /getElementById\('brand'\)/);
+  // Câu nói của Bác lấy từ màn hình chính và đưa vào cảnh chào.
+  assert.match(start, /#launch \.quote p/);
+  assert.match(src, /nl-sp-quote/);
 });

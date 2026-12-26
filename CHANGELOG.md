@@ -1,5 +1,5 @@
 ## Bản mới
-- Màn hình chào 3D chạy lâu hơn và không tắt sớm khi máy đang nạp: lần đầu trong ngày khoảng 8 giây, các lần sau khoảng 5 giây; bấm tên app ở thanh trên cùng để xem lại
+- Màn hình chào 3D: câu nói của Chủ tịch Hồ Chí Minh hiện phía trước, chữ hiện dần từng từ; cảnh chạy lâu hơn và không tắt sớm khi máy đang nạp (lần đầu trong ngày khoảng 10 giây, các lần sau khoảng 6 giây); chữ Nam Linh đổi sang màu xanh; bấm tên app ở thanh trên cùng để xem lại
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
