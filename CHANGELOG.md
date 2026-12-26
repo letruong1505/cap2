@@ -1,8 +1,10 @@
 ## Bản mới
-- Thanh toán chuyển vào tài khoản công ty Nam Linh, cập nhật điều khoản và email hỗ trợ hotro@namlinh.com.vn
+- Giao diện chuyển động mượt hơn: thẻ lớp, môn, khóa Kỹ năng nghiêng 3D theo chuột; chuyển màn hình nhẹ nhàng; trả lời đúng có dấu tích tự vẽ, trả lời sai ô đáp án lắc nhẹ; nút bấm và hộp thoại mượt hơn
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Thanh toán chuyển vào tài khoản công ty Nam Linh, cập nhật điều khoản và email hỗ trợ hotro@namlinh.com.vn
+- Android: bản này yêu cầu cài apk mới
 - Lịch sử 6, 8, 9, 11, 12: các ví dụ mẫu kiểu "tính kỉ niệm bao nhiêu năm", trừ hai mốc năm hoặc đếm số được viết lại thành ví dụ vận dụng có lời giải từng bước: vì sao, ý nghĩa, so sánh, bài học (158 ví dụ); giữ nguyên ví dụ của bài "Thời gian trong lịch sử" lớp 6
 - Địa lí 8, 9, 11, 12 và GDKTPL 12: viết lại các ví dụ mẫu trừ năm hoặc phép tính vô nghĩa thành ví dụ vận dụng (18 ví dụ); vẫn giữ các ví dụ tính số liệu có ý nghĩa
 - Phần lý thuyết: sửa ví dụ mẫu trong thẻ "Cách làm" của Địa lí 11 (bài 4, bài 13) và câu hỏi thử trong thẻ lý thuyết Lịch sử 11 bài 6
