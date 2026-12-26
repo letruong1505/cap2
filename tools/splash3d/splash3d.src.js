@@ -15,6 +15,7 @@ const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
 const easeInOut = (t) => { t = clamp01(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
 const easeOutBack = (t) => { t = clamp01(t); const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 const phase = (t, a, b) => clamp01((t - a) / (b - a));
+const MAX_WALL = 14; // giây giờ thật tối đa của cảnh chào, kể cả trên máy rất yếu
 
 function css() {
   if (document.getElementById('nl-splash-css')) return;
@@ -327,8 +328,9 @@ function play(opts) {
     window.addEventListener('resize', onResize);
 
     const D = o.duration;
-    // Đồng hồ cảnh chỉ chạy theo khung hình đã vẽ (mỗi khung tối đa 1/30 giây),
-    // nên lúc app đang nạp nặng làm máy khựng, cảnh không bị nhảy cóc rồi tắt sớm.
+    // Đồng hồ cảnh chạy theo giờ thật, nhưng một lần máy khựng hẳn (trên 0,1 giây, ví dụ lúc app đang nạp)
+    // chỉ tính 1/30 giây, nên cảnh không nhảy cóc rồi tắt sớm. Máy chậm đều (khoảng 10 khung/giây) vẫn chạy đúng giờ.
+    // Dù thế nào, quá MAX_WALL giây giờ thật kể từ khung đầu thì cảnh tự tắt.
     let start = null, last = null, t = 0, outAt = null, done = false, raf = 0;
     const finish = (why) => {
       if (outAt != null) return;
@@ -362,7 +364,8 @@ function play(opts) {
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
       if (start == null) { start = now; last = now; }
-      t += Math.min((now - last) / 1000, 1 / 30); last = now;
+      const dt = (now - last) / 1000; last = now;
+      t += dt > 0.1 ? 1 / 30 : dt;
       const outT = outAt == null ? 0 : (now - outAt) / 700;
 
       // Máy quay: lùi xa rồi tiến lại gần, cuối cùng lao vào khi chuyển sang app.
@@ -401,7 +404,7 @@ function play(opts) {
       if (!quoteShown && t > 0.5) { quoteShown = true; root.classList.add('show-quote'); }
       if (!textShown && t > 2.6) { textShown = true; root.classList.add('show-text'); }
       bar.style.transform = `scaleX(${clamp01(t / D)})`;
-      if (t >= D && outAt == null) finish('done');
+      if ((t >= D || (now - start) / 1000 >= MAX_WALL) && outAt == null) finish('done');
 
       renderer.render(scene, camera);
     };
