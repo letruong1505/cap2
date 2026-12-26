@@ -236,3 +236,12 @@ CREATE TABLE IF NOT EXISTS seller_payouts (
   note TEXT,
   PRIMARY KEY (code, month)
 );
+
+-- Đơn mua trên trang namlinh.com.vn/mua: chưa gắn với thiết bị nào (orders.machine = 'WEB').
+-- Sau khi thanh toán, khách mở phần mềm, vào "Đã mua ở thiết bị khác?" nhập mã đơn + số điện thoại để nhận khóa cho máy tính và điện thoại.
+CREATE TABLE IF NOT EXISTS web_orders (
+  code TEXT PRIMARY KEY,
+  ip_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_web_orders_ip ON web_orders (ip_hash, created_at);

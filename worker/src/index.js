@@ -9,6 +9,7 @@ import { receiptPage } from './receipt.js';
 import { registerSeller, sellerSummary, sellerPage, adminSellers, markPayout } from './seller.js';
 import { partnerLinks, partnerByToken, partnerSummary, partnerPage } from './partner-portal.js';
 import { packKeys, packIndex, packFile } from './pack.js';
+import { createWebOrder, webOrderStatus, webCatalog, ipHash } from './web.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
@@ -84,6 +85,14 @@ async function route(req, env, now) {
     if (req.method === 'GET' && m) {
       return json(await orderStatus(db, env, catalog, m[1], url.searchParams.get('machine'), now));
     }
+
+    // --- Trang mua trên website namlinh.com.vn/mua ---
+    if (req.method === 'GET' && path === '/api/web/catalog') return json(webCatalog(catalog));
+    if (req.method === 'POST' && path === '/api/web/orders') {
+      return json(await createWebOrder(db, env, catalog, await body(req), await ipHash(req), now), 201);
+    }
+    m = /^\/api\/web\/orders\/([A-Za-z0-9]{6})$/.exec(path);
+    if (req.method === 'GET' && m) return json(await webOrderStatus(db, env, catalog, m[1].toUpperCase(), url.searchParams.get('phone')));
 
     // Trang xem lại phiếu xác nhận thanh toán (khách nhập mã đơn và số điện thoại).
     if (req.method === 'GET' && path === '/hoa-don') {
@@ -197,10 +206,16 @@ async function route(req, env, now) {
 export const APP_ORIGINS = ['https://localhost', 'http://localhost', 'capacitor://localhost'];
 const CLIENT_PATH = /^\/api\/(orders(\/[A-Za-z0-9]{6}\/status)?|trial(-offer)?|seller\/(register|summary)|pin-reset|claim-device|family\/(create|sync)|register-legacy|ping|pack\/(keys|index|file\/(lop\d{1,2}|course-[a-z0-9-]{1,60})-[0-9a-f]{10}\.nlp)|progress\/(settings|push|view)|app\/(android\/(latest|ota\/\d{1,9})|parent\/latest))$/;
 
+// Trang mua trên website công ty chỉ gọi được 3 đường dẫn /api/web/... (danh mục, tạo đơn, xem trạng thái đơn bằng mã đơn + số điện thoại).
+// http://localhost:8000 để anh xem thử trang trên máy trước khi tải lên hosting.
+export const WEB_ORIGINS = ['https://namlinh.com.vn', 'https://www.namlinh.com.vn', 'http://localhost:8000'];
+const WEB_PATH = /^\/api\/web\/(catalog|orders(\/[A-Za-z0-9]{6})?)$/;
+
 export async function handle(req, env, now = new Date()) {
   const origin = req.headers.get('origin');
   const path = new URL(req.url).pathname.replace(/\/+$/, '') || '/';
-  const cors = origin && APP_ORIGINS.includes(origin) && CLIENT_PATH.test(path) ? { 'access-control-allow-origin': origin, vary: 'Origin' } : null;
+  const allowed = origin && ((APP_ORIGINS.includes(origin) && CLIENT_PATH.test(path)) || (WEB_ORIGINS.includes(origin) && WEB_PATH.test(path)));
+  const cors = allowed ? { 'access-control-allow-origin': origin, vary: 'Origin' } : null;
   if (req.method === 'OPTIONS') {
     if (!cors) return new Response(null, { status: 403 });
     return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });

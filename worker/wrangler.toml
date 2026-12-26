@@ -3,6 +3,11 @@ main = "src/index.js"
 compatibility_date = "2025-09-01"
 
 [vars]
+# Tài khoản nhận tiền hiện trên trang mua namlinh.com.vn/mua (mã QR SePay). Để trống BANK_ACC thì trang báo liên hệ thay vì hiện QR.
+BANK_ACC = ""                      # ĐIỀN số tài khoản MB đứng tên công ty (giống ô accountNo trong renderer/payment-config.js)
+BANK_NAME = "CTY TNHH GP VA UNG DUNG CN NAM LINH"
+BANK_LABEL = "MB Bank"
+BANK_QR = "MBBank"                 # tên ngân hàng theo qr.sepay.vn
 UPDATES_BASE = "https://pub-ccfe83f2b7834443814836e1985185b3.r2.dev"   # nơi workflow đẩy bản Android và gói cập nhật lên R2
 
 [[d1_databases]]
