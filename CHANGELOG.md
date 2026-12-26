@@ -1,8 +1,10 @@
 ## Bản mới
-- Giao diện chuyển động mượt hơn: thẻ lớp, môn, khóa Kỹ năng nghiêng 3D theo chuột; chuyển màn hình nhẹ nhàng; trả lời đúng có dấu tích tự vẽ, trả lời sai ô đáp án lắc nhẹ; nút bấm và hộp thoại mượt hơn
+- Màn hình chào 3D khi mở app: huy hiệu Nam Linh lật vào giữa sân khấu, các vật thể học tập (sách, bút, nguyên tử, quả địa cầu, ADN, mũ tốt nghiệp) bay quanh; lần đầu trong ngày khoảng 5 giây, các lần sau khoảng 3 giây, có nút Bỏ qua
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Giao diện chuyển động mượt hơn: thẻ lớp, môn, khóa Kỹ năng nghiêng 3D theo chuột; chuyển màn hình nhẹ nhàng; trả lời đúng có dấu tích tự vẽ, trả lời sai ô đáp án lắc nhẹ; nút bấm và hộp thoại mượt hơn
+- Android: bản này yêu cầu cài apk mới
 - Thanh toán chuyển vào tài khoản công ty Nam Linh, cập nhật điều khoản và email hỗ trợ hotro@namlinh.com.vn
 - Android: bản này yêu cầu cài apk mới
 - Lịch sử 6, 8, 9, 11, 12: các ví dụ mẫu kiểu "tính kỉ niệm bao nhiêu năm", trừ hai mốc năm hoặc đếm số được viết lại thành ví dụ vận dụng có lời giải từng bước: vì sao, ý nghĩa, so sánh, bài học (158 ví dụ); giữ nguyên ví dụ của bài "Thời gian trong lịch sử" lớp 6

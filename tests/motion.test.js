@@ -35,3 +35,30 @@ test('hiệu ứng tắt khi máy bật giảm chuyển động', () => {
 test('giữ ghi chú nguồn Transitions.dev trong motion.css', () => {
   assert.match(fs.readFileSync(path.join(R, 'motion.css'), 'utf8'), /Transitions\.dev/);
 });
+
+const splash = require('../renderer/splash-start.js');
+
+test('màn hình chào: lần đầu trong ngày chạy đủ, các lần sau chạy ngắn', () => {
+  assert.equal(splash.durationFor('', '2026-12-27'), splash.FULL);
+  assert.equal(splash.durationFor('2026-12-26', '2026-12-27'), splash.FULL);
+  assert.equal(splash.durationFor('2026-12-27', '2026-12-27'), splash.SHORT);
+  assert.ok(splash.SHORT < splash.FULL && splash.FULL <= 6);
+});
+
+test('màn hình chào: tên sản phẩm in đậm phần sau "Nam Linh" và thoát ký tự HTML', () => {
+  assert.equal(splash.titleHtml('Nam Linh Educenter'), 'Nam Linh <b>Educenter</b>');
+  assert.equal(splash.titleHtml('Giáo trình <THCS>'), 'Giáo trình &lt;THCS&gt;');
+  assert.equal(splash.titleHtml(''), 'Nam Linh <b>Educenter</b>');
+});
+
+test('màn hình chào: nạp splash3d.js rồi splash-start.js trước app.js; có nguồn và giấy phép three.js', () => {
+  const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
+  const a = html.indexOf('src="splash3d.js"'), b = html.indexOf('src="splash-start.js"'), c = html.indexOf('src="app.js"');
+  assert.ok(a > 0 && a < b && b < c);
+  const bundle = fs.readFileSync(path.join(R, 'splash3d.js'), 'utf8');
+  assert.match(bundle, /NLSplash3D/);
+  assert.match(bundle, /SPDX-License-Identifier: MIT/);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'tools', 'splash3d', 'splash3d.src.js'), 'utf8');
+  assert.match(src, /prefers-reduced-motion: reduce/);
+  assert.match(src, /Bỏ qua/);
+});
