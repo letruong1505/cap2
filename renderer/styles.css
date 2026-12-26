@@ -863,6 +863,15 @@ button.ghost:hover { background: var(--paper); }
 .thpt-pick.sel { border-color: var(--sky); background: #e6effa; color: var(--sky); }
 .thpt-combo { margin: 0 0 10px; font-weight: 700; color: var(--ink); }
 .thpt-subject { border: 1px solid var(--rule); border-radius: 12px; padding: 14px; background: #fff; }
+.vao10-subj { text-align: left; font: inherit; cursor: pointer; }
+.vao10-subj:hover { border-color: var(--sky); }
+.vao10-goal { font-weight: 600; margin: 0 0 10px; }
+.vao10-where { display: inline-block; margin: 0 0 8px; padding: 2px 10px; border-radius: 999px; background: #e6effa; color: var(--sky); font-size: 13px; font-weight: 700; }
+.vao10-label { margin: 14px 0 6px; font-weight: 700; }
+.vao10-traps li::before { background: #d9822b; }
+.vao10-skills { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--rule); }
+.vao10-skill { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; cursor: pointer; }
+.vao10-skill input { width: 20px; height: 20px; margin-top: 2px; flex: 0 0 auto; accent-color: #1e8e4e; }
 .thpt-subject-name { font-weight: 700; font-size: 17px; margin-bottom: 4px; }
 .thpt-bar { height: 8px; background: var(--rule); border-radius: 99px; overflow: hidden; margin-top: 10px; }
 .thpt-bar > span { display: block; height: 100%; background: #1e8e4e; }

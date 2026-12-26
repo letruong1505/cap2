@@ -2156,7 +2156,7 @@ function gradeTile(g) {
   if (ib) { ib.classList.add('grade-ico'); btn.append(ib); }
   if (g.grade === 9) {
     btn.classList.add('grade-gift');
-    btn.append(giftBadge(), el('span', { class: 'gift-note' }, 'Tặng bộ đề ôn thi chuyển cấp (sắp có)'));
+    btn.append(giftBadge(), el('span', { class: 'gift-note' }, 'Tặng phần ôn thi vào lớp 10'));
   }
   if (g.available) btn.addEventListener('click', () => showSubjects(g.grade));
   else btn.disabled = true;
@@ -2195,27 +2195,10 @@ function showThpt() {
   window.scrollTo(0, 0);
 }
 
-// Ôn thi và luyện đề (tặng kèm Lớp 9): chọn môn rồi làm đề thử vào lớp 10. Đề đang được biên soạn.
+// Ôn thi vào lớp 10 (tặng kèm Lớp 9): kỳ thi 2027, lộ trình và cách ôn Toán, Ngữ văn, Tiếng Anh (renderer/vao10.js). Đề luyện đang biên soạn.
 const EXAM_PREP_GRADE = 9;
-const EXAM_PREP = [
-  { name: 'Toán', note: 'Sắp có' },
-  { name: 'Ngữ văn', note: 'Sắp có' },
-  { name: 'Tiếng Anh', note: 'Sắp có' },
-  { name: 'Đề tổng hợp', note: 'Giống đề thi thật · sắp có' },
-];
 function showExamPrep() {
-  const box = document.getElementById('examprep-body');
-  box.replaceChildren(
-    el('button', { class: 'back-link', type: 'button' }, '← Chọn môn học'),
-    el('header', { class: 'screen-head' },
-      el('p', { class: 'screen-kicker' }, `Lớp ${EXAM_PREP_GRADE} · Tặng kèm`),
-      el('h1', {}, 'Ôn thi và luyện đề'),
-      el('p', { class: 'screen-sub' }, 'Bộ đề ôn thi chuyển cấp vào lớp 10. Chọn môn rồi làm đề; điểm và câu sai được lưu vào Sổ câu sai như các bài khác. Các đề sắp có, phần mềm tự cập nhật khi xong.')),
-    el('div', { class: 'grades' }, ...EXAM_PREP.map((x) => {
-      const b = el('button', { class: 'grade subject-btn', type: 'button', disabled: true }, x.name, el('small', {}, x.note));
-      return b;
-    })));
-  box.querySelector('.back-link').addEventListener('click', () => showSubjects(EXAM_PREP_GRADE));
+  window.Vao10.open({ onBack: () => showSubjects(EXAM_PREP_GRADE) });
   showOnly('examprep');
   window.scrollTo(0, 0);
 }
@@ -2494,8 +2477,8 @@ function showSubjects(grade) {
   }
   if (grade === EXAM_PREP_GRADE) {
     const ex = el('button', { class: 'exam-entry', type: 'button' },
-      el('span', { class: 'exam-title' }, 'Ôn thi và luyện đề'),
-      el('span', { class: 'exam-sub' }, 'Bộ đề ôn thi chuyển cấp vào lớp 10 · ', el('span', { class: 'soon-tag' }, 'Sắp có')),
+      el('span', { class: 'exam-title' }, 'Ôn thi vào lớp 10'),
+      el('span', { class: 'exam-sub' }, 'Toán, Ngữ văn, Tiếng Anh: lộ trình và cách ôn từng dạng câu · ', el('span', { class: 'soon-tag' }, 'Đề luyện sắp có')),
       giftBadge());
     ex.addEventListener('click', () => showExamPrep());
     box.append(ex);
