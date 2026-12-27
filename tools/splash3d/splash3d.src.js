@@ -35,8 +35,8 @@ function css() {
 #nl-splash .nl-sp-bar i{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#5aa2d6,#ffcf3f);transform-origin:left center;transform:scaleX(0)}
 #nl-splash .nl-sp-quote{position:absolute;left:50%;top:clamp(56px,9vh,96px);width:min(920px,calc(100vw - 32px));transform:translateX(-50%);margin:0;padding:clamp(14px,2.2vw,24px) clamp(16px,2.6vw,30px);border-left:5px solid #c8102e;border-radius:14px;background:rgba(8,22,40,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 18px 50px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .6s ease}
 #nl-splash.show-quote .nl-sp-quote{opacity:1}
-#nl-splash .nl-sp-quote p{margin:0;font-size:clamp(15px,2.05vw,25px);line-height:1.5;font-style:italic;font-weight:500;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
-#nl-splash .nl-sp-quote .w{display:inline-block;opacity:0;filter:blur(5px);transform:translateY(8px);transition:opacity .5s ease,filter .5s ease,transform .5s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i)*var(--qstep,45ms))}
+#nl-splash .nl-sp-quote p{margin:0;text-wrap:balance;font-size:clamp(15px,2.05vw,25px);line-height:1.5;font-style:italic;font-weight:500;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+#nl-splash .nl-sp-quote .w{display:inline-block;white-space:nowrap;opacity:0;filter:blur(5px);transform:translateY(8px);transition:opacity .5s ease,filter .5s ease,transform .5s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--i)*var(--qstep,45ms))}
 #nl-splash.show-quote .nl-sp-quote .w{opacity:1;filter:none;transform:none}
 #nl-splash .nl-sp-quote footer{margin-top:8px;text-align:right;font-size:clamp(14px,1.6vw,19px);font-weight:700;color:#ffcf3f;opacity:0;transition:opacity .6s ease var(--qby,2.2s)}
 #nl-splash.show-quote .nl-sp-quote footer{opacity:1}
@@ -234,7 +234,12 @@ function play(opts) {
       const step = Math.max(25, Math.min(60, Math.round(2400 / words.length)));
       q.style.setProperty('--qstep', step + 'ms');
       q.style.setProperty('--qby', ((words.length * step) / 1000 + 0.3).toFixed(2) + 's');
-      words.forEach((w, i) => { const sp = document.createElement('span'); sp.className = 'w'; sp.style.setProperty('--i', String(i)); sp.textContent = w; para.append(sp, ' '); });
+      // Ba từ cuối đi liền một khối (ví dụ "của các em.") để không còn một chữ nằm trơ trọi ở dòng cuối;
+      // các dòng còn lại được chia đều nhờ text-wrap: balance.
+      const tail = words.length > 4 ? 3 : 1;
+      const groups = words.slice(0, words.length - tail).map((w) => [w]).concat([words.slice(words.length - tail)]);
+      let k = 0;
+      groups.forEach((g) => { const sp = document.createElement('span'); sp.className = 'w'; sp.style.setProperty('--i', String(k)); k += g.length; sp.textContent = g.join('\u00a0'); para.append(sp, ' '); });
       q.append(para);
       if (o.quoteBy) { const f = document.createElement('footer'); f.textContent = o.quoteBy; q.append(f); }
       root.append(q);

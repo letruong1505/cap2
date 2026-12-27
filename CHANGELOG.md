@@ -1,8 +1,10 @@
 ## Bản mới
-- Lớp 9: thêm phần Ôn thi vào lớp 10 (Toán, Ngữ văn, Tiếng Anh) theo kỳ thi Nghệ An 2027: cấu trúc đề, lộ trình ôn từ tháng 1 đến ngày thi, cách ôn từng dạng câu, lỗi hay gặp, tự đánh dấu kĩ năng đã làm được và cách chia giờ trong phòng thi
+- Màn hình chào 3D: câu nói của Bác chia dòng đều, chữ "em." cuối câu không còn xuống hàng một mình
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Lớp 9: thêm phần Ôn thi vào lớp 10 (Toán, Ngữ văn, Tiếng Anh) theo kỳ thi Nghệ An 2027: cấu trúc đề, lộ trình ôn từ tháng 1 đến ngày thi, cách ôn từng dạng câu, lỗi hay gặp, tự đánh dấu kĩ năng đã làm được và cách chia giờ trong phòng thi
+- Android: bản này yêu cầu cài apk mới
 - Màn hình chào 3D trên điện thoại: nút Bỏ qua gọn lại, các vật thể xếp vừa màn hình dựng đứng không bị cắt ở mép; sàn sân khấu phía sau chữ Nam Linh đổi sang màu xanh
 - Android: bản này yêu cầu cài apk mới
 - Màn hình chào 3D trên máy yếu: cảnh chạy đúng giờ, tự tắt sau tối đa 14 giây
