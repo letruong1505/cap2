@@ -32,7 +32,7 @@
         x = x || {};
         return call('POST', '/api/orders', {
           name: s(x.name), phone: s(x.phone), ids: Array.isArray(x.ids) ? x.ids.map(String) : [],
-          partnerCode: s(x.partnerCode).trim().slice(0, 20), family: x.family ? s(x.family).slice(0, 12) : undefined,
+          partnerCode: s(x.partnerCode).trim().slice(0, 20), family: x.family ? s(x.family).slice(0, 12) : undefined, child: x.child ? s(x.child).slice(0, 16) : undefined,
           terms: { version: s(x.terms && x.terms.version), at: s(x.terms && x.terms.at) }, machineId: machineId(), platform: PLATFORM,
         });
       },
@@ -50,7 +50,9 @@
       claimDevice: function (x) { x = x || {}; return call('POST', '/api/claim-device', { phone: s(x.phone), code: s(x.code), machineId: machineId(), platform: PLATFORM }); },
       progressSettings: function (x) { x = x || {}; return call('POST', '/api/progress/settings', { code: s(x.code), machineId: machineId(), enabled: typeof x.enabled === 'boolean' ? x.enabled : undefined, purge: x.purge === true ? true : undefined, goals: x.goals && typeof x.goals === 'object' ? { daily: Number(x.goals.daily), weekend: Number(x.goals.weekend), weekly: Number(x.goals.weekly), pass: Number(x.goals.pass) || undefined, passBy: x.goals.passBy && typeof x.goals.passBy === 'object' ? x.goals.passBy : undefined } : undefined, reward: x && x.reward && typeof x.reward === 'object' ? x.reward : undefined, timetable: x && x.timetable && typeof x.timetable === 'object' ? x.timetable : undefined, orientation: x && Array.isArray(x.orientation) ? x.orientation.slice(0, 3).map(String) : undefined, redo: x && x.redo && typeof x.redo === 'object' ? x.redo : undefined, quiz: x && Array.isArray(x.quiz) ? x.quiz.slice(0, 5).map((q) => ({ id: String(q && q.id), p: Number(q && q.p) })) : undefined, badges: x && x.badges && typeof x.badges === 'object' ? x.badges : undefined }); },
       progressPush: function (x) { x = x || {}; return call('POST', '/api/progress/push', { code: s(x.code), machineId: machineId(), days: Array.isArray(x.days) ? x.days : [], usage: Array.isArray(x.usage) ? x.usage.slice(0, 400) : [] }); },
-      progressView: function (x) { x = x || {}; return call('POST', '/api/progress/view', { code: s(x.code), phone: s(x.phone), machineId: machineId(), from: s(x.from), to: s(x.to), grade: Number(x.grade) || 0 }); },
+      progressView: function (x) { x = x || {}; return call('POST', '/api/progress/view', { code: s(x.code), phone: s(x.phone), machineId: machineId(), from: s(x.from), to: s(x.to), grade: Number(x.grade) || 0, child: x.child ? s(x.child).slice(0, 16) : undefined }); },
+      // Phụ huynh nhiều con: danh sách con và máy, thêm/đổi tên/xóa con, gán đơn cho con, gỡ máy (action: list|add|rename|remove|assign|release).
+      children: function (x) { x = x || {}; return call('POST', '/api/children', { code: s(x.code), phone: s(x.phone), machineId: machineId(), action: s(x.action || 'list'), name: x.name != null ? s(x.name).slice(0, 60) : undefined, cid: x.cid != null ? s(x.cid).slice(0, 16) : undefined, order: x.order ? s(x.order).slice(0, 10) : undefined, platform: x.platform ? s(x.platform) : undefined, machine: x.machine ? s(x.machine).slice(0, 20) : undefined }); },
       // Xin khoá giải mã gói nội dung các lớp đang có bản quyền (khớp main/orders.js).
       packKeys: function (x) { x = x || {}; return call('POST', '/api/pack/keys', { machineId: machineId(), keys: Array.isArray(x.keys) ? x.keys.slice(0, 10).map(String) : [] }); },
       ping: function (x) { x = x || {}; return call('POST', '/api/ping', { machineId: machineId(), ids: Array.isArray(x.ids) ? x.ids.map(String) : [], version: s(x.version) }); },

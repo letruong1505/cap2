@@ -1,7 +1,7 @@
 // Điều hướng app Phụ huynh: màn hình chính, xem con học, thời khóa biểu (đồng bộ từ máy của con), liên hệ, khóa học và giá.
 (function () {
   'use strict';
-  const SECTIONS = ['home', 'parent-view', 'timetable', 'orient', 'redo', 'advice', 'purchase', 'buy', 'digest', 'seller'];
+  const SECTIONS = ['home', 'kids', 'parent-view', 'timetable', 'orient', 'redo', 'advice', 'purchase', 'buy', 'digest', 'seller'];
   const NAMES = { toan: 'Toán', van: 'Ngữ văn', anh: 'Tiếng Anh', ly: 'Vật lí', hoa: 'Hoá học', sinh: 'Sinh học', lichsu: 'Lịch sử', diali: 'Địa lí', gdktpl: 'Giáo dục KT&PL', tin: 'Tin học' };
   const T = window.VungTimetable;
   const $ = (id) => document.getElementById(id);
@@ -149,7 +149,8 @@
     $('rd-view').replaceChildren();
     const c = creds();
     if (!c) { $('rd-msg').textContent = 'Hãy vào "Xem con học" và nhập mã đơn, số điện thoại trước.'; return; }
-    const r = await window.vungBai.progressView({ code: c.code, phone: c.phone, from: '', to: '', grade: 0 });
+    const r = await window.vungBai.progressView({ code: c.code, phone: c.phone, from: '', to: '', grade: 0, child: kid() });
+    kidPick('rd-kid', r, openRedo);
     renderRedo(r.ok ? r : { ok: false, error: r.offline ? 'Không có mạng. Thử lại sau.' : (r.error || 'Không đọc được dữ liệu.') });
   }
   async function openOrient() {
@@ -158,7 +159,8 @@
     $('or-view').replaceChildren();
     const c = creds();
     if (!c) { $('or-msg').textContent = 'Hãy vào "Xem con học" và nhập mã đơn, số điện thoại trước.'; return; }
-    const r = await window.vungBai.progressView({ code: c.code, phone: c.phone, from: '', to: '', grade: 0 });
+    const r = await window.vungBai.progressView({ code: c.code, phone: c.phone, from: '', to: '', grade: 0, child: kid() });
+    kidPick('or-kid', r, openOrient);
     renderOrient(r.ok ? r : { ok: false, error: r.offline ? 'Không có mạng. Thử lại sau.' : (r.error || 'Không đọc được dữ liệu.') });
   }
   async function openTimetable() {
@@ -175,6 +177,19 @@
     if (res.ok && res.list.length && remindOn() && window.NLNotify) { try { await window.NLNotify.request(); await applyReminders(); } catch (e) { /* bỏ qua */ } }
     renderTimetable(res);
     T.banner($('tt-banner'), { grades: gradesOf(), names: NAMES, warn: true });
+  }
+
+  /* Nhà nhiều con: chọn con để xem riêng; danh sách con lấy từ máy chủ (kèm trong dữ liệu xem) và lưu lại. */
+  const K = () => window.ParentKids;
+  const kid = () => (K() ? K().selected() : '');
+  function kidPick(id, r, reopen) {
+    const box = $(id); if (!box) return;
+    box.replaceChildren();
+    if (!K()) return;
+    const list = r && r.ok && r.data && r.data.children;
+    if (list) { const c = creds(); if (c) K().remember(c.phone, list); }
+    const el = K().chooser(list, () => reopen());
+    if (el) box.append(el);
   }
 
   function openBuy(preselect) {
@@ -208,6 +223,7 @@
   document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => { if (b.closest('#buy')) openCourses(); else home(); }));
   const openProgress = () => { setupWeeklyRemind(); window.VungProgressUI.renderParentView($('parent-body')); show('parent-view'); };
   $('go-progress').addEventListener('click', openProgress);
+  $('go-kids').addEventListener('click', () => { if (K()) { K().open($('kids-body')); show('kids'); } });
   // Chạm vào thông báo báo cáo tuần (mã nhỏ hơn 100 triệu) thì mở thẳng báo cáo.
   if (window.NLNotify && window.NLNotify.onTap) window.NLNotify.onTap((id) => { if (Number(id) > 0 && Number(id) < 100000000) openProgress(); });
   $('go-timetable').addEventListener('click', openTimetable);

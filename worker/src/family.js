@@ -1,6 +1,8 @@
 // Mua cho con từ app Phụ huynh. Phụ huynh có một "mã gia đình"; máy của con nhập mã này một lần,
 // sau đó tự nhận khóa của mọi đơn phụ huynh mua cho gia đình mỗi lần có mạng.
-import { HttpError, MACHINE_RE, PLATFORM_NAME, getOrder, getSlots, issueSlotKey } from './orders.js';
+import { HttpError, MACHINE_RE, PLATFORM_NAME, getOrder, getSlots, issueSlotKey, ensureSlotRows } from './orders.js';
+import { childByCode } from './children.js';
+import { ensureKids } from './kids-db.js';
 
 const PHONE_RE = /^(0|\+84)\d{9}$/;
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -45,19 +47,26 @@ export async function syncFamily(db, env, catalog, input, now = new Date()) {
   const recent = await db.prepare('SELECT COUNT(*) AS n FROM pin_attempts WHERE machine = ?1 AND ok = 0 AND at > ?2').bind(machine, since).first();
   if (recent.n >= 5) throw new HttpError(429, 'Thử quá nhiều lần. Vui lòng thử lại sau 1 giờ hoặc liên hệ hỗ trợ.');
   const fam = /^[A-Z0-9]{8}$/.test(fcode) ? await db.prepare('SELECT fcode FROM families WHERE fcode = ?1').bind(fcode).first() : null;
-  await db.prepare('INSERT INTO pin_attempts (machine, at, ok) VALUES (?1, ?2, ?3)').bind(machine, nowIso(now), fam ? 1 : 0).run();
-  if (!fam) throw new HttpError(404, 'Mã gia đình không đúng.');
+  // Cùng ô nhập còn nhận "mã của con" (phụ huynh nhiều con): máy chỉ nhận khóa các đơn đã gán cho con đó.
+  const kid = fam ? null : await childByCode(db, fcode);
+  await db.prepare('INSERT INTO pin_attempts (machine, at, ok) VALUES (?1, ?2, ?3)').bind(machine, nowIso(now), fam || kid ? 1 : 0).run();
+  if (!fam && !kid) throw new HttpError(404, 'Mã gia đình không đúng.');
   await db.prepare('INSERT INTO family_links (fcode, machine, platform, linked_at) VALUES (?1,?2,?3,?4) ON CONFLICT(fcode, machine) DO UPDATE SET platform = ?3').bind(fcode, machine, platform, nowIso(now)).run();
-  const rows = (await db.prepare('SELECT code FROM family_orders WHERE fcode = ?1 ORDER BY created_at').bind(fcode).all()).results;
+  await ensureKids(db);
+  // Mã gia đình: các đơn gia đình chưa gán cho con nào (đơn đã gán chỉ về máy đang giữ chỗ, máy mới dùng mã của con).
+  const rows = kid ? kid.codes.map((code) => ({ code, assigned: true }))
+    : (await db.prepare('SELECT f.code AS code, c.cid AS cid FROM family_orders f LEFT JOIN child_orders c ON c.code = f.code WHERE f.fcode = ?1 ORDER BY f.created_at').bind(fcode).all()).results.map((r) => ({ code: r.code, assigned: !!r.cid }));
   const keys = []; let full = 0;
-  for (const { code } of rows) {
+  for (const { code, assigned } of rows) {
     const o = await getOrder(db, code);
     if (!o || o.status !== 'paid') continue;
     if (await db.prepare('SELECT 1 AS x FROM revocations WHERE code = ?1 AND restored_at IS NULL').bind(code).first()) continue;
     const cur = (await getSlots(db, o))[platform];
     if (cur && cur.machine !== machine) { full++; continue; }
+    if (!cur && assigned && !kid) continue;
+    if (!cur && kid) await ensureSlotRows(db, o);
     const key = cur && cur.key ? cur.key : await issueSlotKey(db, env, catalog, o, platform, machine, now);
     keys.push({ code, key, items: JSON.parse(o.items) });
   }
-  return { keys, full, platform: PLATFORM_NAME[platform] };
+  return { keys, full, platform: PLATFORM_NAME[platform], ...(kid ? { child: kid.name } : {}) };
 }

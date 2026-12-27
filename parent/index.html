@@ -7,7 +7,7 @@
   <title>Nam Linh Educenter cho phụ huynh</title>
   <link rel="stylesheet" href="fonts.css" />
   <link rel="stylesheet" href="styles.css" />
-  <style>.launch-tools{display:flex;flex-direction:column;gap:10px}.launch-tools button{width:100%;text-align:left;padding:14px 16px;font-size:16px}</style>
+  <style>.launch-tools{display:flex;flex-direction:column;gap:10px}.launch-tools button{width:100%;text-align:left;padding:14px 16px;font-size:16px}.kid-order{border-top:1px solid #e6edf5;padding-top:8px;margin-top:8px}.kid-pick{margin-bottom:10px}</style>
 </head>
 <body>
   <header class="topbar">
@@ -24,6 +24,7 @@
       <div id="tt-banner-home"></div>
       <div class="launch-tools">
         <button type="button" id="go-progress">Xem con học (tiến độ, báo cáo, phần thưởng)</button>
+        <button type="button" id="go-kids">Các con và máy (mã của từng con, đổi máy)</button>
         <button type="button" id="go-timetable">Thời khóa biểu và nhắc học</button>
         <button type="button" id="go-redo">Môn con cần ôn lại</button>
         <button type="button" id="go-orient">Định hướng con đã chọn</button>
@@ -31,13 +32,18 @@
         <button type="button" id="go-advice">Liên hệ Nam Linh</button>
         <button type="button" id="go-buy">Khóa học và giá</button>
       </div>
-      <p class="meta">Xem tiến độ cần mã đơn và số điện thoại đã dùng khi mua khóa học. Máy của con phải bật "Cho phụ huynh xem kết quả" trong mục "Báo cáo cho phụ huynh".</p>
+      <p class="meta">Xem tiến độ cần mã đơn và số điện thoại đã dùng khi mua khóa học. Máy của con phải bật "Cho phụ huynh xem kết quả" trong mục "Báo cáo cho phụ huynh". Nhà có nhiều con: vào "Các con và máy" để tạo hồ sơ và mã riêng cho từng con.</p>
     </section>
 
     <section id="parent-view" class="panel" hidden>
       <button class="back-link" type="button" data-back>← Quay lại</button>
       <div class="tt-remind-row"><label><input type="checkbox" id="weekly-remind" /> Nhắc xem báo cáo tuần vào tối thứ Bảy lúc <select id="weekly-hour" aria-label="Giờ nhắc báo cáo tuần"><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option></select></label></div>
       <div id="parent-body"></div>
+    </section>
+
+    <section id="kids" class="panel" hidden>
+      <button class="back-link" type="button" data-back>← Quay lại</button>
+      <div id="kids-body"></div>
     </section>
 
     <section id="seller" class="panel" hidden>
@@ -60,6 +66,7 @@
       <button class="back-link" type="button" data-back>← Quay lại</button>
       <h1>Môn con cần ôn lại</h1>
       <p class="meta">Các bài con làm chưa đạt ngưỡng, và những lần con chủ động làm lại để học lại kiến thức.</p>
+      <div id="rd-kid"></div>
       <div id="rd-view"></div>
       <p class="meta" id="rd-msg" role="status"></p>
     </section>
@@ -68,6 +75,7 @@
       <button class="back-link" type="button" data-back>← Quay lại</button>
       <h1>Định hướng con đã chọn</h1>
       <p class="meta">Các hướng nghề con chọn trong khóa "Định hướng công nghệ quốc gia" trên app học: ngành nghề phù hợp và các môn con nên học ở THCS và THPT.</p>
+      <div id="or-kid"></div>
       <div id="or-view"></div>
       <p class="meta" id="or-msg" role="status"></p>
     </section>
@@ -132,6 +140,7 @@
   <script src="dhqg-data.js"></script>
   <script src="timetable.js"></script>
   <script src="courses.js"></script>
+  <script src="children.js"></script>
   <script src="buy.js"></script>
   <script src="digest.js"></script>
   <script src="parent-update.js"></script>
