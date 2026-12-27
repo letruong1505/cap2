@@ -1,6 +1,7 @@
 // Phụ huynh xem kết quả học trên điện thoại. Chỉ lưu tóm tắt theo ngày (ngày × môn × lớp × chương), chỉ khi phụ huynh bật trên máy của học sinh.
 // Ba việc: máy học sinh bật/tắt/xóa (settings), máy học sinh gửi tóm tắt (push), điện thoại phụ huynh xem (view, bằng mã đơn + số điện thoại).
 import { HttpError, MACHINE_RE, getOrder, getSlots } from './orders.js';
+import { ensureKids } from './kids-db.js';
 
 const PHONE_RE = /^(0|\+84)\d{9}$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -249,15 +250,30 @@ export async function progressView(db, catalog, input, now = new Date()) {
 
   // Phụ huynh có thể có nhiều đơn (cùng số điện thoại, mỗi đơn một mã khóa): gom tất cả đơn đã thanh toán và chưa bị thu hồi.
   const mine = (await db.prepare("SELECT code, items FROM orders WHERE phone = ?1 AND status = 'paid' ORDER BY created_at").bind(o.phone).all()).results;
-  const orders = [];
-  for (const r of mine) if (r.code === o.code || !(await revoked(db, r.code))) orders.push(r);
+  const all = [];
+  for (const r of mine) if (r.code === o.code || !(await revoked(db, r.code))) all.push(r);
+  // Phụ huynh nhiều con: hồ sơ con theo số điện thoại; chọn một con thì chỉ lấy các đơn đã gán cho con đó.
+  await ensureKids(db);
+  const kids = (await db.prepare('SELECT cid, name FROM parent_children WHERE phone = ?1 ORDER BY created_at, cid').bind(o.phone).all()).results;
+  const kidOf = new Map();
+  if (kids.length) {
+    const ph0 = all.map((_, i) => `?${i + 1}`).join(',');
+    for (const r of (await db.prepare(`SELECT code, cid FROM child_orders WHERE code IN (${ph0})`).bind(...all.map((x) => x.code)).all()).results) kidOf.set(r.code, r.cid);
+  }
+  const kidName = new Map(kids.map((k) => [k.cid, k.name]));
+  const child = kids.some((k) => k.cid === String(input.child || '')) ? String(input.child) : '';
+  const orders = child ? all.filter((r) => kidOf.get(r.code) === child) : all;
+  const children = kids.map((k) => ({ cid: k.cid, name: k.name, codes: all.filter((r) => kidOf.get(r.code) === k.cid).map((r) => r.code) }));
   const codes = orders.map((r) => r.code);
+  if (!codes.length) return { timetables: [], orientations: [], redos: [], badges: [], code: o.code, codes, name: o.name, courses: [], enabled: false, goals: null, lastSync: null, reward: null, rewards: [], children, child, rows: [], usage: [] };
   const byGrade = new Map();
   for (const r of orders) for (const id of JSON.parse(r.items)) {
     const m = /^van-hoa-(\d+)$/.exec(id);
     if (m && !byGrade.has(Number(m[1]))) byGrade.set(Number(m[1]), (catalog.byId[id] && catalog.byId[id].name) || id);
   }
   const courses = [...byGrade].map(([grade, name]) => ({ grade, name })).sort((a, b) => a.grade - b.grade);
+  // Nhãn từng đơn: tên con nếu đơn đã gán cho con, nếu không thì tên các lớp trong đơn.
+  const labelOf = (code, gs) => kidName.get(kidOf.get(code)) || gs.map((g) => (byGrade.get(g) || 'Lớp ' + g)).join(', ');
   const ph = codes.map((_, i) => `?${i + 1}`).join(',');
   const sts = (await db.prepare(`SELECT code, enabled, goal_daily, goal_weekly, last_sync FROM progress_sync WHERE code IN (${ph})`).bind(...codes).all()).results;
   const enabled = sts.some((x) => x.enabled);
@@ -270,25 +286,25 @@ export async function progressView(db, catalog, input, now = new Date()) {
     const rw = await rewardOf(db, r.code);
     if (!rw || !rw.on) continue;
     const gs2 = JSON.parse(r.items).map((id) => /^van-hoa-(\d+)$/.exec(id)).filter(Boolean).map((m) => Number(m[1]));
-    rewards.push({ code: r.code, grades: gs2, label: gs2.map((g) => (byGrade.get(g) || 'Lớp ' + g)).join(', '), ...rw });
+    rewards.push({ code: r.code, grades: gs2, label: labelOf(r.code, gs2), ...rw });
   }
   const timetables = [];
   for (const r of orders) {
     const tt = await timetableOf(db, r.code);
     if (!tt || !Object.keys(tt.grades).length) continue;
     const gs3 = JSON.parse(r.items).map((id) => /^van-hoa-(\d+)$/.exec(id)).filter(Boolean).map((m) => Number(m[1]));
-    timetables.push({ code: r.code, grades: gs3, label: gs3.map((g) => (byGrade.get(g) || 'Lớp ' + g)).join(', '), data: tt });
+    timetables.push({ code: r.code, grades: gs3, label: labelOf(r.code, gs3), data: tt });
   }
   const orientations = []; const redos = []; const badges = [];
   for (const r of orders) {
     const oc = await orientationOf(db, r.code);
     if (!oc) continue;
     const gs4 = JSON.parse(r.items).map((id) => /^van-hoa-(\d+)$/.exec(id)).filter(Boolean).map((m) => Number(m[1]));
-    orientations.push({ code: r.code, grades: gs4, label: gs4.map((g) => (byGrade.get(g) || 'Lớp ' + g)).join(', '), ids: oc.ids, quiz: oc.quiz, at: oc.at });
-    if (oc.badges && oc.badges.items.length) badges.push({ code: r.code, grades: gs4, label: gs4.map((g) => (byGrade.get(g) || 'Lớp ' + g)).join(', '), state: oc.badges, at: oc.at });
-    if (oc.redo) redos.push({ code: r.code, grades: gs4, label: gs4.map((g) => (byGrade.get(g) || 'Lớp ' + g)).join(', '), pending: oc.redo.pending, done: oc.redo.done, at: oc.at });
+    orientations.push({ code: r.code, grades: gs4, label: labelOf(r.code, gs4), ids: oc.ids, quiz: oc.quiz, at: oc.at });
+    if (oc.badges && oc.badges.items.length) badges.push({ code: r.code, grades: gs4, label: labelOf(r.code, gs4), state: oc.badges, at: oc.at });
+    if (oc.redo) redos.push({ code: r.code, grades: gs4, label: labelOf(r.code, gs4), pending: oc.redo.pending, done: oc.redo.done, at: oc.at });
   }
-  const base = { timetables, orientations, redos, badges, code: o.code, codes, name: o.name, courses, enabled, goals: gs ? { daily: gs.goal_daily, weekend: (gx && gx.goal_weekend) || 80, weekly: gs.goal_weekly, ...(await passOf(db, gs.code)) } : null, lastSync, reward: gs ? await rewardOf(db, gs.code) : null, rewards };
+  const base = { timetables, orientations, redos, badges, children, child, code: o.code, codes, name: o.name, courses, enabled, goals: gs ? { daily: gs.goal_daily, weekend: (gx && gx.goal_weekend) || 80, weekly: gs.goal_weekly, ...(await passOf(db, gs.code)) } : null, lastSync, reward: gs ? await rewardOf(db, gs.code) : null, rewards };
   if (!enabled) return { ...base, rows: [] };
 
   const today = now.toISOString().slice(0, 10);

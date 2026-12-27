@@ -1,6 +1,7 @@
 import catalog from '../../renderer/catalog.js';
 import { HttpError, createOrder, createOrderAuto, createTrial, trialOffer, orderStatus, applyPayment, listOrders, listUnmatched, approveOrder, cancelOrder, reissueOrder, attachTransaction, pinReset, claimDevice, revokeOrder, restoreOrder, revokeItem, restoreItem, ping, listPartnerCodes, createPartnerCode, setPartnerActive } from './orders.js';
 import { createFamily, syncFamily } from './family.js';
+import { childrenAction } from './children.js';
 import { adminPage } from './admin.js';
 import { importLegacy } from './legacy.js';
 import { registerLegacy } from './register.js';
@@ -106,6 +107,7 @@ async function route(req, env, now) {
 
     if (req.method === 'POST' && path === '/api/family/create') return json(await createFamily(db, await body(req), now), 201);
     if (req.method === 'POST' && path === '/api/family/sync') return json(await syncFamily(db, env, catalog, await body(req), now));
+    if (req.method === 'POST' && path === '/api/children') return json(await childrenAction(db, catalog, await body(req), now));
 
     if (req.method === 'GET' && path === '/api/trial-offer') {
       const o = await trialOffer(db, url.searchParams.get('machine'), now);
@@ -195,7 +197,7 @@ async function route(req, env, now) {
 // Ứng dụng Android chạy trong WebView ở địa chỉ https://localhost nên trình duyệt đòi CORS khi gọi sang máy chủ này.
 // Chỉ mở cho các địa chỉ của chính ứng dụng và chỉ cho các đường dẫn của phần mềm khách; trang quản trị và SePay không mở.
 export const APP_ORIGINS = ['https://localhost', 'http://localhost', 'capacitor://localhost'];
-const CLIENT_PATH = /^\/api\/(orders(\/[A-Za-z0-9]{6}\/status)?|trial(-offer)?|seller\/(register|summary)|pin-reset|claim-device|family\/(create|sync)|register-legacy|ping|pack\/(keys|index|file\/(lop\d{1,2}|course-[a-z0-9-]{1,60})-[0-9a-f]{10}\.nlp)|progress\/(settings|push|view)|app\/(android\/(latest|ota\/\d{1,9})|parent\/latest))$/;
+const CLIENT_PATH = /^\/api\/(orders(\/[A-Za-z0-9]{6}\/status)?|trial(-offer)?|seller\/(register|summary)|pin-reset|claim-device|family\/(create|sync)|children|register-legacy|ping|pack\/(keys|index|file\/(lop\d{1,2}|course-[a-z0-9-]{1,60})-[0-9a-f]{10}\.nlp)|progress\/(settings|push|view)|app\/(android\/(latest|ota\/\d{1,9})|parent\/latest))$/;
 
 export async function handle(req, env, now = new Date()) {
   const origin = req.headers.get('origin');

@@ -39,7 +39,8 @@
   const phoneOk = (s) => /^(0|\+84)\d{9}$/.test(normPhone(s));
 
   const fam = load(FAM_KEY) || {};
-  const st = { name: fam.name || '', phone: fam.phone || '', picks: new Set(), agreed: false, refundOk: false, partner: '' };
+  const st = { name: fam.name || '', phone: fam.phone || '', picks: new Set(), agreed: false, refundOk: false, partner: '', child: '' };
+  const kidsOf = () => (window.ParentKids ? window.ParentKids.cached() : { phone: '', children: [] });
   let root; let timer = null;
   const stopPoll = () => { if (timer) clearInterval(timer); timer = null; };
 
@@ -53,15 +54,27 @@
       } }, 'Sao chép mã'), ' ', msg);
   }
 
+  function kidCard(k) {
+    const msg = h('span', { class: 'muted', 'aria-live': 'polite' });
+    return h('div', { class: 'goal-box family-box' },
+      h('h2', {}, 'Mã của ' + k.name + ': ', h('b', { class: 'family-code' }, k.ccode)),
+      h('p', {}, 'Đơn này đã ghi cho ' + k.name + '. Trên máy tính và điện thoại của ' + k.name + ', mở app Nam Linh Educenter → phần bản quyền → ô ', h('b', {}, 'Phụ huynh mua cho con?'), ' → nhập mã này (nếu máy đã nhập rồi thì không cần nhập lại). Khóa học tự về khi máy có mạng.'),
+      h('button', { type: 'button', class: 'ghost', onclick: async () => {
+        try { await navigator.clipboard.writeText(k.ccode); msg.textContent = 'Đã sao chép mã.'; } catch (e) { msg.textContent = 'Không sao chép được, hãy chép tay.'; }
+      } }, 'Sao chép mã'), ' ', msg);
+  }
+  const pendKid = () => { const p = load(PEND_KEY); return p && p.child ? kidsOf().children.find((k) => k.cid === p.child && k.ccode) || null : null; };
+
   function done(code, d) {
     const f = load(FAM_KEY) || {};
+    const kid = pendKid();
     const names = ALL.filter((x) => (d.items || []).includes(x.id)).map((x) => x.name);
     save(PEND_KEY, null); stopPoll();
     root.replaceChildren(
       h('h1', {}, 'Thanh toán thành công'),
       h('p', { class: 'buy-ok' }, 'Đơn NL-' + code + ' đã được ghi nhận.'),
       h('ul', { class: 'buy-lines' }, names.map((n) => h('li', {}, h('span', {}, n)))),
-      f.fcode ? familyCard(f.fcode) : null,
+      kid ? kidCard(kid) : (f.fcode ? familyCard(f.fcode) : null),
       h('p', { class: 'muted' }, 'Mỗi đơn dùng được cho 1 máy tính và 1 điện thoại của con. Khóa về máy của con khi máy đó mở app và có mạng. Xem lại phiếu thanh toán trên web: https://nam-linh-orders.namlinh.workers.dev/hoa-don (nhập mã đơn và số điện thoại). Cần hỗ trợ: Zalo ' + window.NL_PAYMENT.zalo + '.'),
       h('button', { type: 'button', class: 'primary', onclick: () => document.querySelector('#buy [data-back]').click() }, 'Xong'));
   }
@@ -99,7 +112,7 @@
         h('div', { class: 'buy-actions' },
           h('button', { type: 'button', class: 'primary', onclick: () => { statusEl.textContent = 'Đang kiểm tra...'; check(o.code, statusEl); } }, 'Kiểm tra thanh toán'),
           h('button', { type: 'button', class: 'ghost', onclick: () => { stopPoll(); save(PEND_KEY, null); build(); } }, 'Hủy, chọn lại'))),
-      f.fcode ? familyCard(f.fcode) : null);
+      pendKid() ? kidCard(pendKid()) : (f.fcode ? familyCard(f.fcode) : null));
     stopPoll();
     const t0 = Date.now();
     check(o.code, statusEl);
@@ -120,7 +133,13 @@
     const hint = h('p', { class: 'muted buy-hint', 'aria-live': 'polite' });
     const create = h('button', { type: 'button', class: 'primary buy-create' }, 'Tạo mã QR thanh toán');
     const total = () => ALL.filter((x) => st.picks.has(x.id)).reduce((s, x) => s + x.price, 0);
-    const formOk = () => st.name.trim().length >= 2 && phoneOk(st.phone) && st.picks.size > 0 && st.agreed && st.refundOk;
+    // Nhà nhiều con: chọn đơn này của con nào (hồ sơ con gắn với số điện thoại đã tạo hồ sơ).
+    const kids = kidsOf();
+    if (st.child && !kids.children.some((k) => k.cid === st.child)) st.child = '';
+    const kidSel = kids.children.length ? h('select', { id: 'pbuy-child', 'aria-label': 'Mua cho con' }, h('option', { value: '' }, 'Chưa chọn (dùng mã gia đình)'), ...kids.children.map((k) => h('option', { value: k.cid, selected: k.cid === st.child }, k.name))) : null;
+    if (kidSel) kidSel.addEventListener('change', () => { st.child = kidSel.value; render(); });
+    const kidPhoneOk = () => !st.child || normPhone(st.phone) === kids.phone;
+    const formOk = () => st.name.trim().length >= 2 && phoneOk(st.phone) && st.picks.size > 0 && st.agreed && st.refundOk && kidPhoneOk();
     function render() {
       const sel = ALL.filter((x) => st.picks.has(x.id));
       summary.replaceChildren(h('h2', {}, 'Đơn hàng'),
@@ -132,6 +151,7 @@
       if (!st.picks.size) miss.push('ít nhất một khóa học');
       if (!st.agreed) miss.push('đồng ý điều khoản');
       if (!st.refundOk) miss.push('xác nhận chính sách hoàn tiền');
+      if (!kidPhoneOk()) miss.push('số điện thoại trùng với số đã tạo hồ sơ con (' + kids.phone + ')');
       create.disabled = !formOk();
       hint.textContent = miss.length ? 'Còn thiếu: ' + miss.join(', ') + '.' : '';
     }
@@ -171,10 +191,10 @@
       const fcode = fr.data.fcode;
       save(FAM_KEY, { fcode, phone: phoneN, name: st.name.trim() });
       const at = new Date().toLocaleString('vi-VN');
-      const r = await window.vungBai.createOrder({ name: st.name.trim(), phone: phoneN, ids: ALL.filter((x) => st.picks.has(x.id)).map((x) => x.id), partnerCode: st.partner.trim(), family: fcode, terms: { version: T.version, at } });
+      const r = await window.vungBai.createOrder({ name: st.name.trim(), phone: phoneN, ids: ALL.filter((x) => st.picks.has(x.id)).map((x) => x.id), partnerCode: st.partner.trim(), family: fcode, child: st.child || undefined, terms: { version: T.version, at } });
       if (!r.ok) { hint.textContent = r.offline ? 'Cần kết nối mạng để mua. Hãy kiểm tra mạng rồi thử lại.' : r.error; create.disabled = false; return; }
       const o = { code: r.data.code, amount: r.data.amount, partner: r.data.partner };
-      save(PEND_KEY, { code: o.code });
+      save(PEND_KEY, { code: o.code, child: st.child || undefined });
       if (o.amount === 0) { showPay(o); return; }
       showPay(o);
     });
@@ -185,7 +205,8 @@
       h('p', { class: 'screen-sub' }, 'Bạn thanh toán ngay trên điện thoại này. Khóa học tự về máy tính và điện thoại của con khi con mở app học có mạng (con nhập "mã gia đình" một lần).'),
       f && f.fcode ? familyCard(f.fcode) : null,
       h('section', { class: 'buy-card' }, h('h2', {}, '1. Thông tin phụ huynh'),
-        h('div', { class: 'buy-fields' }, h('label', { for: 'pbuy-name' }, 'Họ và tên', name), h('label', { for: 'pbuy-phone' }, 'Số điện thoại (Zalo)', phone))),
+        h('div', { class: 'buy-fields' }, h('label', { for: 'pbuy-name' }, 'Họ và tên', name), h('label', { for: 'pbuy-phone' }, 'Số điện thoại (Zalo)', phone),
+          kidSel ? h('label', { for: 'pbuy-child' }, 'Mua cho con', kidSel) : null)),
       h('section', { class: 'buy-card' }, h('h2', {}, '2. Chọn khóa học của con'),
         h('p', { class: 'muted' }, 'Mỗi khóa dùng vĩnh viễn trên 1 máy tính và 1 điện thoại của con.'), groups,
         h('div', { class: 'buy-partner' }, h('label', { for: 'pbuy-partner' }, 'Mã đối tác (không bắt buộc)', partner))),

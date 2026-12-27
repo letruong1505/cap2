@@ -236,3 +236,27 @@ CREATE TABLE IF NOT EXISTS seller_payouts (
   note TEXT,
   PRIMARY KEY (code, month)
 );
+
+-- Phụ huynh nhiều con, nhiều máy: hồ sơ từng con (theo số điện thoại đã mua) với mã riêng của con, đơn gán cho con,
+-- và các lần phụ huynh gỡ máy khỏi một chỗ của đơn (máy đã gỡ coi như bị thu hồi đơn đó). Worker cũng tự tạo khi dùng lần đầu.
+CREATE TABLE IF NOT EXISTS parent_children (
+  cid TEXT PRIMARY KEY,
+  phone TEXT NOT NULL,
+  name TEXT NOT NULL,
+  ccode TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_parent_children_phone ON parent_children (phone);
+CREATE TABLE IF NOT EXISTS child_orders (
+  code TEXT PRIMARY KEY,
+  cid TEXT NOT NULL,
+  assigned_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_child_orders_cid ON child_orders (cid);
+CREATE TABLE IF NOT EXISTS slot_releases (
+  code TEXT NOT NULL,
+  platform TEXT NOT NULL,
+  machine TEXT NOT NULL,
+  at TEXT NOT NULL,
+  PRIMARY KEY (code, platform, machine)
+);
