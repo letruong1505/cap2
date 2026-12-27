@@ -71,4 +71,7 @@ test('màn hình chào: nạp splash3d.js rồi splash-start.js trước app.js;
   // Câu nói của Bác lấy từ màn hình chính và đưa vào cảnh chào.
   assert.match(start, /#launch \.quote p/);
   assert.match(src, /nl-sp-quote/);
+  // Chữ cuối câu nói không xuống hàng một mình: chia dòng đều và ba từ cuối đi liền.
+  assert.match(src, /text-wrap:balance/);
+  assert.match(src, /const tail = words\.length > 4 \? 3 : 1;/);
 });
