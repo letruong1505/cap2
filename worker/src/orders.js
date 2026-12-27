@@ -230,9 +230,19 @@ export async function isFamilyOrder(db, code) {
   return !!(await db.prepare('SELECT 1 AS x FROM family_orders WHERE code = ?1').bind(code).first());
 }
 
+// Đơn mua trên website: không gắn máy nào lúc tạo đơn, khách tự nhận khóa trong phần mềm bằng mã đơn + số điện thoại.
+export const WEB_MACHINE = 'WEB';
+export async function isWebOrder(db, code) {
+  return !!(await db.prepare('SELECT 1 AS x FROM web_orders WHERE code = ?1').bind(code).first());
+}
+// Đơn chưa có máy đặt đơn (đơn gia đình, đơn website): không có chỗ máy tính mặc định.
+async function isUnboundOrder(db, code) {
+  return (await isFamilyOrder(db, code)) || (await isWebOrder(db, code));
+}
+
 // Đơn cũ chưa có dòng nào: ghi lại chỗ máy tính hiện có trước khi thêm chỗ mới hoặc gỡ máy.
 export async function ensureSlotRows(db, o) {
-  if (!(await db.prepare('SELECT 1 AS x FROM order_devices WHERE code = ?1').bind(o.code).first()) && !(await isFamilyOrder(db, o.code))) {
+  if (!(await db.prepare('SELECT 1 AS x FROM order_devices WHERE code = ?1').bind(o.code).first()) && !(await isUnboundOrder(db, o.code))) {
     await db.prepare('INSERT INTO order_devices (code, platform, machine, key, issued_at) VALUES (?1,\'win\',?2,?3,NULL)').bind(o.code, o.machine, o.key || null).run();
   }
 }
@@ -242,7 +252,7 @@ export async function getSlots(db, o) {
   const slots = { win: null, android: null };
   // Dòng có mã máy rỗng: chỗ đã được phụ huynh gỡ máy, đang trống.
   for (const r of rows) if (r.machine) slots[r.platform] = { machine: r.machine, key: r.key, issued_at: r.issued_at };
-  if (!rows.length && !(await isFamilyOrder(db, o.code))) slots.win = { machine: o.machine, key: o.key || null, issued_at: null };
+  if (!rows.length && !(await isUnboundOrder(db, o.code))) slots.win = { machine: o.machine, key: o.key || null, issued_at: null };
   return slots;
 }
 
@@ -337,7 +347,8 @@ export async function applyPayment(db, env, catalog, tx, now = new Date()) {
     return finish('underpaid', order.code);
   }
   await db.prepare('UPDATE orders SET status = \'paid\', paid_amount = ?1, paid_at = ?2, tx_id = ?3 WHERE code = ?4').bind(paid, nowIso(now), tx.id, order.code).run();
-  try {
+  // Đơn website chưa có máy: khóa được cấp khi khách nhận trong phần mềm (claimDevice).
+  if (order.machine !== WEB_MACHINE) try {
     await issueKey(db, env, catalog, { ...order }, now);
   } catch (e) {
     return finish('paid-nokey', order.code); // đã thu tiền; key sẽ được cấp khi phần mềm hỏi hoặc khi admin cấp lại
@@ -381,7 +392,7 @@ export async function listOrders(db, { status, q, partner, from, to } = {}, now 
   return orders.map((o) => {
     const pr = byPrice.get(o.code) || { prices: {}, partner: null };
     // Đơn cũ chưa có dòng chỗ thiết bị: chỗ máy tính là máy đặt đơn.
-    const slots = bySlot.get(o.code) || { win: { machine: o.machine, issued_at: null } };
+    const slots = bySlot.get(o.code) || (o.machine === WEB_MACHINE ? {} : { win: { machine: o.machine, issued_at: null } });
     const known = new Set(Object.values(slots).map((x) => x.machine));
     const devices = (byDev.get(o.code) || []).map((d) => ({ ...d, platform: Object.keys(slots).find((k) => slots[k].machine === d.machine) || null, stranger: !known.has(d.machine) }));
     return { ...o, slots, devices, revoked: byRev.get(o.code) || null, item_revoked: byItem.get(o.code) || [], prices: pr.prices, partner: pr.partner };
@@ -453,7 +464,7 @@ export async function reissueOrder(db, env, catalog, code, machine, now = new Da
   const slots = await getSlots(db, o);
   // Không nói rõ chỗ nào: giữ cách cũ, cấp lại cho chỗ của máy đặt đơn.
   const want = platform ? platformOf(platform) : (Object.keys(slots).find((k) => slots[k] && slots[k].machine === o.machine) || 'win');
-  if (!(await db.prepare('SELECT 1 AS x FROM order_devices WHERE code = ?1').bind(o.code).first())) {
+  if (!(await db.prepare('SELECT 1 AS x FROM order_devices WHERE code = ?1').bind(o.code).first()) && o.machine !== WEB_MACHINE) {
     await db.prepare('INSERT INTO order_devices (code, platform, machine, key, issued_at) VALUES (?1,\'win\',?2,?3,NULL)').bind(o.code, o.machine, o.key || null).run();
   }
   const key = await issueSlotKey(db, env, catalog, o, want, m, now);
