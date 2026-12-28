@@ -2,6 +2,7 @@
 // Khoá lớp = HMAC-SHA256(PACK_MASTER, "nl-pack-v1:lop<N>") (khớp core/pack-format.js). Gói mã hóa nằm công khai trên R2;
 // không có khoá lớp thì không đọc được. Máy gửi các khoá NL1-... đang dùng; máy chủ kiểm tra chữ ký, mã máy, hạn, thu hồi.
 import { HttpError, MACHINE_RE } from './orders.js';
+import { releasedFrom } from './kids-db.js';
 
 const enc = new TextEncoder();
 const GRADES = [6, 7, 8, 9, 10, 11, 12];
@@ -68,6 +69,7 @@ export async function packKeys(db, env, catalog, input, now = new Date()) {
     const code = String(p.id || '').replace(/^NL-/, '');
     if (/^[A-Z0-9]{6}$/.test(code)) {
       if (await db.prepare('SELECT 1 AS x FROM revocations WHERE code = ?1 AND restored_at IS NULL').bind(code).first()) continue;
+      if (await releasedFrom(db, code, machine)) continue; // phụ huynh đã gỡ máy này khỏi đơn
       const gone = (await db.prepare('SELECT item FROM item_revocations WHERE code = ?1 AND restored_at IS NULL').bind(code).all()).results.map((r) => r.item);
       const dropped = new Set(gone.map((id) => catalog.byId[id]?.grade).filter((g) => Number.isInteger(g)));
       if (p.grades !== 'all') {

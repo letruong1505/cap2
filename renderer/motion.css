@@ -1,0 +1,112 @@
+/* Hiệu ứng chuyển động cho app học sinh (motion.js gắn class).
+   Dựa trên các hiệu ứng miễn phí của Transitions.dev (transitions.dev, Jakub Antalik):
+   Card hover tilt, Modal open / close, Button press and hover, Error state shake,
+   Success check, Panel reveal, List row enter, Progress bar. Đã chỉnh lại cho Nam Linh Educenter.
+   Máy bật "giảm chuyển động" thì tắt hết. */
+
+:root {
+  --nl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nl-ease-bob: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --tilt-perspective: 900px;
+  --tilt-return: 900ms;
+  --tilt-follow: 380ms;
+  --tilt-glare-opacity: 0.55;
+  --press-scale: 0.97;
+  --screen-dur: 420ms;
+  --rise-dur: 460ms;
+  --rise-step: 32ms;
+  --shake-distance: 6px;
+  --shake-overshoot: 4px;
+}
+
+/* 1. Bấm nút: nút lún xuống dưới ngón tay rồi bật lại. */
+#app button {
+  transition: scale 150ms var(--nl-ease), transform .15s ease, background-color .15s ease,
+    border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+#app button:not(:disabled):active { scale: var(--press-scale); transition-duration: 80ms, .15s, .12s, .12s, .12s, .12s; }
+.choice { transition: background-color .15s ease, border-color .15s ease, scale 150ms var(--nl-ease); }
+.choice:active:not(:has(input:disabled)) { scale: 0.99; }
+
+/* 2. Thẻ nghiêng 3D theo chuột (chỉ máy tính có chuột). */
+#app .nl-tilt {
+  transform:
+    perspective(var(--tilt-perspective))
+    rotateX(var(--tilt-rx, 0deg))
+    rotateY(var(--tilt-ry, 0deg))
+    translateY(var(--tilt-lift, 0px));
+  transition: transform var(--tilt-return) var(--nl-ease), scale 150ms var(--nl-ease),
+    background-color .15s ease, border-color .15s ease, box-shadow .3s var(--nl-ease);
+}
+#app .nl-tilt:focus-visible { --tilt-lift: -2px; }
+#app .nl-tilt.is-hover { --tilt-lift: -3px; box-shadow: 0 14px 28px -14px rgba(20, 45, 80, .35); }
+#app .nl-tilt.is-tilting { transition: transform var(--tilt-follow) var(--nl-ease), scale 150ms var(--nl-ease),
+    background-color .15s ease, border-color .15s ease, box-shadow .3s var(--nl-ease); }
+.nl-tilt-glare {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  mix-blend-mode: soft-light;
+  background:
+    radial-gradient(circle 90px at var(--tilt-gx, 50%) var(--tilt-gy, 50%), rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 80%),
+    radial-gradient(circle 220px at var(--tilt-gx, 50%) var(--tilt-gy, 50%), rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 85%);
+  transition: opacity .3s var(--nl-ease);
+}
+.nl-tilt.is-hover .nl-tilt-glare { opacity: var(--tilt-glare-opacity); }
+
+/* 3. Chuyển màn hình: màn mới trượt lên nhẹ và rõ dần; các ô hiện lần lượt. */
+.nl-screen-in { animation: nl-screen-in var(--screen-dur) var(--nl-ease) both; }
+@keyframes nl-screen-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .nl-screen-in { animation-name: nl-screen-in-blur; }
+  @keyframes nl-screen-in-blur { from { opacity: 0; transform: translateY(14px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+}
+.nl-rise { animation: nl-rise var(--rise-dur) var(--nl-ease) both; animation-delay: calc(var(--rise-i, 0) * var(--rise-step)); }
+@keyframes nl-rise { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+
+/* 4. Trả lời đúng: ô đáp án nảy nhẹ, dấu tích tự vẽ. */
+.nl-pop { animation: nl-pop 420ms var(--nl-ease-bob); }
+@keyframes nl-pop { 0% { scale: 1; } 40% { scale: 1.025; } 100% { scale: 1; } }
+.nl-check { display: inline-block; vertical-align: -4px; width: 22px; height: 22px; margin-right: 6px; color: #1f8a4c; transform-origin: center; }
+.nl-check svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.nl-check svg path { stroke-dasharray: 20; stroke-dashoffset: 20; }
+.nl-check[data-state="in"] {
+  animation: nl-check-fade 500ms var(--nl-ease) forwards, nl-check-rotate 500ms var(--nl-ease) forwards,
+    nl-check-blur 500ms var(--nl-ease) forwards, nl-check-bob 500ms var(--nl-ease-bob) forwards;
+}
+.nl-check[data-state="in"] svg path { animation: nl-check-draw 500ms var(--nl-ease) 80ms forwards; }
+@keyframes nl-check-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nl-check-rotate { from { transform: rotate(80deg); } to { transform: rotate(0deg); } }
+@keyframes nl-check-blur { from { filter: blur(6px); } to { filter: blur(0); } }
+@keyframes nl-check-bob { from { translate: 0 16px; } to { translate: 0 0; } }
+@keyframes nl-check-draw { to { stroke-dashoffset: 0; } }
+
+/* 5. Trả lời sai: ô lắc nhẹ hai lần. */
+.nl-shake { animation: nl-shake 280ms linear; }
+@keyframes nl-shake {
+  0%      { transform: translateX(0);                                 animation-timing-function: var(--nl-ease); }
+  28.57%  { transform: translateX(var(--shake-distance));             animation-timing-function: var(--nl-ease); }
+  57.14%  { transform: translateX(calc(var(--shake-distance) * -1)); animation-timing-function: var(--nl-ease); }
+  78.57%  { transform: translateX(var(--shake-overshoot));            animation-timing-function: var(--nl-ease); }
+  100%    { transform: translateX(0); }
+}
+
+/* 6. Hộp thoại: phóng nhẹ từ 96% và nền tối dần. */
+.nl-dlg-back { animation: nl-fade 200ms ease-out; }
+.nl-dlg { animation: nl-modal-in 250ms var(--nl-ease); }
+@keyframes nl-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nl-modal-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+
+/* Câu nói của Bác đã hiện ở phía trước cảnh chào 3D thì không lặp lại ở màn hình chính. */
+body.nl-quote-in-splash #launch .launch-head .quote { display: none; }
+
+/* 7. Thanh tiến độ chạy mượt hơn. */
+.goal-fill, .today-bar span, .qp-fill, .pack-bar-fill { transition: width 400ms var(--nl-ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  #app button { transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+  #app button:not(:disabled):active, .choice:active { scale: none; }
+  #app .nl-tilt { transform: none !important; transition: none !important; }
+  .nl-tilt-glare { display: none; }
+  .nl-screen-in, .nl-rise, .nl-pop, .nl-shake, .nl-dlg-back, .nl-dlg { animation: none !important; }
+  .nl-check, .nl-check svg path { animation: none !important; opacity: 1; stroke-dashoffset: 0 !important; }
+  .goal-fill, .today-bar span, .qp-fill, .pack-bar-fill { transition: none; }
+}

@@ -785,7 +785,7 @@
     body.append(msg);
     const now = Date.now(); const today = new Date(now).setHours(0, 0, 0, 0);
     const rg = rangeOf(pvView.period, now, pvView.from, pvView.to);
-    window.vungBai.progressView({ code: saved.code, phone: saved.phone, from: S.isoOf(isWeekKind(pvView.period) ? rg.from - 21 * 86400000 : rg.from), to: S.isoOf(rg.to), grade: pvView.grade }).then((res) => {
+    window.vungBai.progressView({ code: saved.code, phone: saved.phone, from: S.isoOf(isWeekKind(pvView.period) ? rg.from - 21 * 86400000 : rg.from), to: S.isoOf(rg.to), grade: pvView.grade, child: window.ParentKids ? window.ParentKids.selected() : '' }).then((res) => {
       if (!res.ok) {
         if (res.offline) { msg.textContent = 'Không có mạng. Vui lòng thử lại.'; body.append(h('button', { type: 'button' }, 'Thử lại')); body.lastChild.addEventListener('click', () => renderParentView(body)); return; }
         pvSave(null); renderParentView(body, res.error || 'Không xem được.'); return;
@@ -793,6 +793,14 @@
       const d = res.data; const rerender = () => renderParentView(body);
       msg.remove();
       body.append(h('p', { class: 'meta' }, `${d.name ? d.name + ' · ' : ''}Đơn ${d.code}${d.lastSync ? ' · cập nhật lúc ' + new Date(d.lastSync).toLocaleString('vi-VN') : ''}`));
+      // App Phụ huynh, nhà nhiều con: chọn con để báo cáo chỉ tính riêng con đó (hồ sơ con tạo ở "Các con và máy").
+      const K = window.ParentKids;
+      if (K && Array.isArray(d.children)) {
+        K.remember(saved.phone, d.children);
+        const pick = K.chooser(d.children, () => { pvView.grade = 0; pvView.subject = ''; rerender(); });
+        if (pick) body.append(pick);
+        if (d.child && !d.codes.length) body.append(h('div', { class: 'goal-box' }, h('p', {}, 'Con này chưa có đơn nào. Vào "Các con và máy" để gán đơn cho con.')));
+      }
       if (!d.enabled) {
         body.append(h('div', { class: 'goal-box' }, h('p', {}, 'Chưa có dữ liệu. Trên máy tính của con, vào "Báo cáo cho phụ huynh" và bật "Cho phụ huynh xem trên điện thoại".')));
       } else {

@@ -1,4 +1,5 @@
-/* Đề thi thử theo cấu trúc thi tốt nghiệp THPT: 90 phút, ba phần (trắc nghiệm, đúng–sai, trả lời ngắn), điểm thang 10.
+/* Đề thi thử theo cấu trúc thi tốt nghiệp THPT: ba phần (trắc nghiệm, đúng–sai, trả lời ngắn), điểm thang 10.
+   Số câu và điểm mỗi câu lấy từ lesson.structure (mặc định đề Toán: 12 câu x 0,25; 4 câu đúng–sai; 6 câu x 0,5).
    Dùng các hàm chung của app.js (el, figureNode, isCorrect, showResult, shuffle, showOnly) tại thời điểm gọi.
    Phần chấm điểm (scoreExam) là logic thuần để kiểm thử trong Node. */
 (function (root, factory) {
@@ -14,7 +15,10 @@
 
   /* Chấm đề. answers: { mã câu: đáp án đã chọn/nhập } với câu tf là { chỉ số ý: true|false }.
      eq(item, value) báo câu trắc nghiệm hoặc trả lời ngắn đúng hay không. Trả về điểm từng phần và từng câu. */
-  function scoreExam(items, answers, eq) {
+  function scoreExam(items, answers, eq, structure) {
+    const st = structure || {};
+    const p1Each = st.p1 && st.p1.each !== undefined ? st.p1.each : P1_EACH;
+    const p3Each = st.p3 && st.p3.each !== undefined ? st.p3.each : P3_EACH;
     const out = { p1: 0, p2: 0, p3: 0, total: 0, per: {}, right: { p1: 0, p2: 0, p3: 0 } };
     items.forEach((it) => {
       const a = answers[it.id];
@@ -24,7 +28,7 @@
         out.p2 += TF_POINTS[k]; if (k === 4) out.right.p2 += 1;
       } else {
         const ok = !!eq(it, a);
-        const pts = ok ? (it.part === 3 ? P3_EACH : P1_EACH) : 0;
+        const pts = ok ? (it.part === 3 ? p3Each : p1Each) : 0;
         out.per[it.id] = { ok, pts };
         if (it.part === 3) { out.p3 += pts; if (ok) out.right.p3 += 1; } else { out.p1 += pts; if (ok) out.right.p1 += 1; }
       }
@@ -40,14 +44,31 @@
   let timer = null;
   const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
 
-  function open(lesson, relPath, onBack) {
+  // Số câu và điểm từng phần của đề (theo structure, mặc định đề Toán).
+  function partsOf(lesson) {
+    const st = lesson.structure || {};
+    const n = (p) => lesson.items.filter((it) => it.part === p).length;
+    const each1 = st.p1 && st.p1.each !== undefined ? st.p1.each : P1_EACH;
+    const each3 = st.p3 && st.p3.each !== undefined ? st.p3.each : P3_EACH;
+    return [
+      { p: 1, n: n(1), each: each1, max: r2(n(1) * each1), name: 'Trắc nghiệm nhiều phương án chọn một', short: 'Trắc nghiệm 4 phương án', rule: `${fmt(each1)} điểm/câu` },
+      { p: 2, n: n(2), each: 1, max: n(2), name: 'Trắc nghiệm đúng–sai', short: 'Đúng–sai (mỗi câu 4 ý)', rule: 'đúng 1/2/3/4 ý: 0,1/0,25/0,5/1 điểm' },
+      { p: 3, n: n(3), each: each3, max: r2(n(3) * each3), name: 'Trắc nghiệm trả lời ngắn', short: 'Trả lời ngắn', rule: `${fmt(each3)} điểm/câu` },
+    ].filter((x) => x.n > 0);
+  }
+
+  /* opts: { backLabel, onFinish(res), record (mặc định true: ghi vào báo cáo và sổ câu sai), kicker } */
+  function open(lesson, relPath, onBack, opts) {
     stop();
+    const o = opts || {};
     const box = document.getElementById('exam');
     const items = lesson.items;
+    const parts = partsOf(lesson);
+    const roman = ['', 'I', 'II', 'III'];
     const meta = { subject: lesson.subject, grade: lesson.grade, lessonId: relPath, lesson: lesson.lesson, chapter: lesson.chapter };
     const hist = (readHist()[lesson.id] || []).slice(-1)[0];
 
-    const back = el('button', { class: 'back-link', type: 'button' }, '← Danh mục bài học');
+    const back = el('button', { class: 'back-link', type: 'button' }, o.backLabel || '← Danh mục bài học');
     back.addEventListener('click', async () => {
       if (timer && !(await window.VungDialog.confirm('Thoát bây giờ sẽ mất bài đang làm.', { title: 'Thoát bài kiểm tra?', ok: 'Thoát', cancel: 'Làm tiếp', danger: true }))) return;
       stop(); onBack();
@@ -55,14 +76,13 @@
 
     function intro() {
       box.replaceChildren(...[back,
-        el('header', { class: 'screen-head' }, el('p', { class: 'screen-kicker' }, lesson.chapter), el('h1', {}, lesson.title),
-          el('p', { class: 'screen-sub' }, `Đề ${lesson.durationMin} phút, 22 câu, thang điểm 10, theo cấu trúc đề thi tốt nghiệp THPT.`)),
+        el('header', { class: 'screen-head' }, el('p', { class: 'screen-kicker' }, o.kicker || lesson.chapter), el('h1', {}, lesson.title),
+          el('p', { class: 'screen-sub' }, `Đề ${lesson.durationMin} phút, ${items.length} câu, thang điểm 10, theo cấu trúc đề thi tốt nghiệp THPT.`)),
         el('table', { class: 'exam-struct' },
           el('tr', {}, el('th', {}, 'Phần'), el('th', {}, 'Dạng câu'), el('th', {}, 'Số câu'), el('th', {}, 'Điểm')),
-          el('tr', {}, el('td', {}, 'I'), el('td', {}, 'Trắc nghiệm 4 phương án'), el('td', {}, '12'), el('td', {}, '0,25 điểm/câu')),
-          el('tr', {}, el('td', {}, 'II'), el('td', {}, 'Đúng–sai (mỗi câu 4 ý)'), el('td', {}, '4'), el('td', {}, 'đúng 1/2/3/4 ý: 0,1/0,25/0,5/1 điểm')),
-          el('tr', {}, el('td', {}, 'III'), el('td', {}, 'Trả lời ngắn'), el('td', {}, '6'), el('td', {}, '0,5 điểm/câu'))),
-        el('p', { class: 'meta' }, 'Trong lúc làm bài không hiện đúng sai. Hết giờ bài tự nộp. Câu trả lời ngắn nhập số, ví dụ 3/4 hoặc 0,75.'),
+          ...parts.map((x) => el('tr', {}, el('td', {}, roman[x.p]), el('td', {}, x.short), el('td', {}, String(x.n)), el('td', {}, x.rule)))),
+        el('p', { class: 'meta' }, parts.some((x) => x.p === 3) ? 'Trong lúc làm bài không hiện đúng sai. Hết giờ bài tự nộp. Câu trả lời ngắn nhập số, ví dụ 3/4 hoặc 0,75.' : 'Trong lúc làm bài không hiện đúng sai. Hết giờ bài tự nộp.'),
+        lesson.note ? el('p', { class: 'meta' }, lesson.note) : null,
         hist ? el('p', { class: 'meta' }, `Lần làm gần nhất: ${fmt(hist.score)}/10.`) : null].filter(Boolean));
       const go = el('button', { type: 'button', class: 'exam-go' }, 'Bắt đầu làm bài');
       go.addEventListener('click', start);
@@ -84,9 +104,9 @@
         clock.textContent = `Còn ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         clock.classList.toggle('warn', st.left <= 300);
       };
-      const parts = [[1, 'Phần I. Trắc nghiệm nhiều phương án chọn một (12 câu)'], [2, 'Phần II. Trắc nghiệm đúng–sai (4 câu)'], [3, 'Phần III. Trắc nghiệm trả lời ngắn (6 câu)']];
       const nodes = {};
-      parts.forEach(([p, title]) => {
+      parts.forEach(({ p, n, name }) => {
+        const title = `Phần ${roman[p]}. ${name} (${n} câu)`;
         body.append(el('h2', { class: 'exam-part' }, title));
         items.filter((it) => it.part === p).forEach((it, k) => {
           const q = el('div', { class: 'question', 'data-id': it.id });
@@ -101,7 +121,7 @@
               q.append(label);
             });
           } else if (it.type === 'tf') {
-            q.append(el('p', { class: 'meta' }, 'Với câu hỏi trên, mỗi phương án sau đúng hay sai?'));
+            q.append(el('p', { class: 'meta' }, it.tfNote || 'Với câu hỏi trên, mỗi phương án sau đúng hay sai?'));
             it.statements.forEach((s, i) => {
               const row = el('div', { class: 'tf-row' }, el('span', { class: 'tf-text' }, `${'abcd'[i]}) ${s.text}`));
               ['Đúng', 'Sai'].forEach((lab, v) => {
@@ -125,15 +145,14 @@
       function finish(auto) {
         if (st.done) return;
         st.done = true; stop();
-        const res = scoreExam(items, st.answers, (it, v) => isCorrect(it, v));
+        const res = scoreExam(items, st.answers, (it, v) => isCorrect(it, v), lesson.structure);
         bar.remove();
         const head = el('div', { class: 'exam-result' },
           el('h2', {}, `Điểm: ${fmt(res.total)}/10`),
           el('p', {}, auto ? 'Hết giờ, bài đã tự nộp.' : `Thời gian làm bài: ${Math.max(1, Math.round((Date.now() - st.started) / 60000))} phút.`),
-          el('ul', { class: 'wrong-list' },
-            el('li', {}, `Phần I: ${res.right.p1}/12 câu đúng, ${fmt(res.p1)}/3 điểm`),
-            el('li', {}, `Phần II: ${res.right.p2}/4 câu đúng hết 4 ý, ${fmt(res.p2)}/4 điểm`),
-            el('li', {}, `Phần III: ${res.right.p3}/6 câu đúng, ${fmt(res.p3)}/3 điểm`)));
+          el('ul', { class: 'wrong-list' }, ...parts.map((x) => el('li', {}, x.p === 2
+            ? `Phần II: ${res.right.p2}/${x.n} câu đúng hết 4 ý, ${fmt(res.p2)}/${fmt(x.max)} điểm`
+            : `Phần ${roman[x.p]}: ${res.right['p' + x.p]}/${x.n} câu đúng, ${fmt(res['p' + x.p])}/${fmt(x.max)} điểm`))));
         box.insertBefore(head, body);
         items.forEach((it) => {
           const q = nodes[it.id]; const fb = q.querySelector('.feedback');
@@ -161,9 +180,10 @@
           }
         });
         saveHist(lesson.id, { t: Date.now(), score: res.total });
+        if (typeof o.onFinish === 'function') { try { o.onFinish(res, st.answers); } catch (e) { /* bỏ qua */ } }
         // Ghi vào báo cáo và sổ câu sai: các câu trắc nghiệm và trả lời ngắn (câu đúng–sai chưa vào sổ câu sai).
         if (window.VungGames && window.VungGames.recordStudy) window.VungGames.recordStudy();
-        if (window.VungProgressUI) {
+        if (window.VungProgressUI && o.record !== false) {
           const practice = items.filter((it) => it.type !== 'tf');
           const attempt = { questions: practice.map((_, i) => i), answers: st.answers, started: st.started };
           window.VungProgressUI.record({ items: practice }, attempt, meta);
@@ -186,5 +206,5 @@
     window.scrollTo(0, 0);
   }
 
-  return { open, scoreExam, TF_POINTS };
+  return { open, scoreExam, partsOf, TF_POINTS };
 });

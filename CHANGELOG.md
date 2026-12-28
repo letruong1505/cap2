@@ -1,8 +1,28 @@
 ## Bản mới
-- Thanh toán chuyển vào tài khoản công ty Nam Linh, cập nhật điều khoản và email hỗ trợ hotro@namlinh.com.vn
+- Ôn thi THPT lớp 12: tổ hợp và khối xét tuyển, lộ trình và cách ôn từng môn, thi thử tính giờ các môn, kết quả thi thử, lọc điểm và chọn trường
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Ôn thi vào lớp 10 dùng chung cả nước; thêm luyện theo dạng và thi thử tính giờ Toán, Ngữ văn, Tiếng Anh (mỗi môn 2 đề): Tiếng Anh tự chấm, Toán và Ngữ văn có đáp án và tự chấm theo từng ý
+- Android: bản này yêu cầu cài apk mới
+- Hiện địa chỉ website namlinh.com.vn trên màn hình chào 3D, thanh trên cùng và cuối trang chính; bấm vào để mở website
+- Android: bản này yêu cầu cài apk mới
+- Màn hình chào 3D: câu nói của Bác chia dòng đều, chữ "em." cuối câu không còn xuống hàng một mình
+- Android: bản này yêu cầu cài apk mới
+- Lớp 9: thêm phần Ôn thi vào lớp 10 (Toán, Ngữ văn, Tiếng Anh) theo kỳ thi Nghệ An 2027: cấu trúc đề, lộ trình ôn từ tháng 1 đến ngày thi, cách ôn từng dạng câu, lỗi hay gặp, tự đánh dấu kĩ năng đã làm được và cách chia giờ trong phòng thi
+- Android: bản này yêu cầu cài apk mới
+- Màn hình chào 3D trên điện thoại: nút Bỏ qua gọn lại, các vật thể xếp vừa màn hình dựng đứng không bị cắt ở mép; sàn sân khấu phía sau chữ Nam Linh đổi sang màu xanh
+- Android: bản này yêu cầu cài apk mới
+- Màn hình chào 3D trên máy yếu: cảnh chạy đúng giờ, tự tắt sau tối đa 14 giây
+- Android: bản này yêu cầu cài apk mới
+- Màn hình chào 3D: câu nói của Chủ tịch Hồ Chí Minh hiện phía trước, chữ hiện dần từng từ; cảnh chạy lâu hơn và không tắt sớm khi máy đang nạp (lần đầu trong ngày khoảng 10 giây, các lần sau khoảng 6 giây); chữ Nam Linh đổi sang màu xanh; bấm tên app ở thanh trên cùng để xem lại
+- Android: bản này yêu cầu cài apk mới
+- Màn hình chào 3D khi mở app: huy hiệu Nam Linh lật vào giữa sân khấu, các vật thể học tập (sách, bút, nguyên tử, quả địa cầu, ADN, mũ tốt nghiệp) bay quanh; lần đầu trong ngày khoảng 5 giây, các lần sau khoảng 3 giây, có nút Bỏ qua
+- Android: bản này yêu cầu cài apk mới
+- Giao diện chuyển động mượt hơn: thẻ lớp, môn, khóa Kỹ năng nghiêng 3D theo chuột; chuyển màn hình nhẹ nhàng; trả lời đúng có dấu tích tự vẽ, trả lời sai ô đáp án lắc nhẹ; nút bấm và hộp thoại mượt hơn
+- Android: bản này yêu cầu cài apk mới
+- Thanh toán chuyển vào tài khoản công ty Nam Linh, cập nhật điều khoản và email hỗ trợ hotro@namlinh.com.vn
+- Android: bản này yêu cầu cài apk mới
 - Lịch sử 6, 8, 9, 11, 12: các ví dụ mẫu kiểu "tính kỉ niệm bao nhiêu năm", trừ hai mốc năm hoặc đếm số được viết lại thành ví dụ vận dụng có lời giải từng bước: vì sao, ý nghĩa, so sánh, bài học (158 ví dụ); giữ nguyên ví dụ của bài "Thời gian trong lịch sử" lớp 6
 - Địa lí 8, 9, 11, 12 và GDKTPL 12: viết lại các ví dụ mẫu trừ năm hoặc phép tính vô nghĩa thành ví dụ vận dụng (18 ví dụ); vẫn giữ các ví dụ tính số liệu có ý nghĩa
 - Phần lý thuyết: sửa ví dụ mẫu trong thẻ "Cách làm" của Địa lí 11 (bài 4, bài 13) và câu hỏi thử trong thẻ lý thuyết Lịch sử 11 bài 6
