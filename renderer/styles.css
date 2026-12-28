@@ -28,6 +28,12 @@ body {
   color: #fff;
 }
 .brand { font-weight: 700; font-size: 18px; }
+/* Địa chỉ website ở thanh trên cùng: bấm mở trình duyệt. Màn hình hẹp chỉ hiện ở cuối trang chính. */
+.topbar nav { margin-left: auto; }
+.site-link { margin-left: 16px; padding: 3px 12px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; color: #cfe6ff; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.site-link:hover, .site-link:focus-visible { background: rgba(255, 255, 255, .12); color: #fff; }
+@media (max-width: 600px) { .site-link { display: none; } }
+.copyright a { color: var(--sky); font-weight: 600; }
 .app-version { position: fixed; right: 10px; bottom: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(238, 242, 247, 0.92); font-size: 11.5px; color: #7b8a9c; cursor: pointer; user-select: none; }
 .app-version:hover { color: var(--sky); text-decoration: underline; }
 .app-version:empty { display: none; }

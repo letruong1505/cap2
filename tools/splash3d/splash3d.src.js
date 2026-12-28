@@ -30,7 +30,9 @@ function css() {
 #nl-splash .nl-sp-title b{color:#ffcf3f;-webkit-text-fill-color:#ffcf3f;font-weight:800}
 #nl-splash .nl-sp-title{color:#6cb8f5;background:linear-gradient(180deg,#9fd6ff 0%,#5aa8ec 55%,#3d8fdc 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 6px 22px rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(90,168,236,.35))}
 #nl-splash .nl-sp-tag{margin:10px 0 0;font-size:clamp(14px,1.8vw,20px);font-weight:500;color:#cfe2f5;letter-spacing:.02em;opacity:0;transform:translateY(12px);transition:opacity .9s cubic-bezier(.22,1,.36,1) .15s,transform .9s cubic-bezier(.22,1,.36,1) .15s}
-#nl-splash.show-text .nl-sp-title,#nl-splash.show-text .nl-sp-tag{opacity:1;transform:none}
+#nl-splash .nl-sp-site{display:inline-block;margin-top:10px;padding:5px 14px;border:1px solid rgba(159,214,255,.45);border-radius:999px;background:rgba(255,255,255,.06);font-size:clamp(13px,1.5vw,17px);font-weight:600;letter-spacing:.03em;color:#9fd6ff;text-decoration:none;pointer-events:auto;opacity:0;transform:translateY(10px);transition:opacity .9s cubic-bezier(.22,1,.36,1) .35s,transform .9s cubic-bezier(.22,1,.36,1) .35s,background-color .15s ease}
+#nl-splash .nl-sp-site:hover{background:rgba(255,255,255,.14)}
+#nl-splash.show-text .nl-sp-title,#nl-splash.show-text .nl-sp-tag,#nl-splash.show-text .nl-sp-site{opacity:1;transform:none}
 #nl-splash .nl-sp-bar{position:absolute;left:50%;bottom:6vh;width:min(260px,50vw);height:4px;margin-left:calc(min(260px,50vw)/-2);border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
 #nl-splash .nl-sp-bar i{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#5aa2d6,#ffcf3f);transform-origin:left center;transform:scaleX(0)}
 #nl-splash .nl-sp-quote{position:absolute;left:50%;top:clamp(56px,9vh,96px);width:min(920px,calc(100vw - 32px));transform:translateX(-50%);margin:0;padding:clamp(14px,2.2vw,24px) clamp(16px,2.6vw,30px);border-left:5px solid #c8102e;border-radius:14px;background:rgba(8,22,40,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 18px 50px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .6s ease}
@@ -214,7 +216,7 @@ function bokehTexture() {
 }
 
 function play(opts) {
-  const o = Object.assign({ title: 'Nam Linh <b>Educenter</b>', tagline: 'Văn hóa 6–12 · Kỹ năng số · Ôn thi THPT', logo: 'logo-3d.jpg', duration: 8, low: null, quote: null, quoteBy: '' }, opts || {});
+  const o = Object.assign({ title: 'Nam Linh <b>Educenter</b>', tagline: 'Văn hóa 6–12 · Kỹ năng số · Ôn thi THPT', logo: 'logo-3d.jpg', duration: 8, low: null, quote: null, quoteBy: '', site: 'https://namlinh.com.vn' }, opts || {});
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve('reduced');
   if (!webglOK()) return Promise.resolve('no-webgl');
   const low = o.low == null ? isLowEnd() : !!o.low;
@@ -226,6 +228,13 @@ function play(opts) {
     root.setAttribute('role', 'presentation');
     root.innerHTML = `<div class="nl-sp-text"><p class="nl-sp-title">${o.title}</p><p class="nl-sp-tag"></p></div><div class="nl-sp-bar"><i></i></div><button type="button" class="nl-sp-skip">Bỏ qua ›</button>`;
     root.querySelector('.nl-sp-tag').textContent = o.tagline;
+    // Địa chỉ website dưới dòng giới thiệu; bấm vào thì mở trình duyệt, cảnh chào vẫn chạy tiếp.
+    if (o.site && /^https:\/\//.test(o.site)) {
+      const a = document.createElement('a');
+      a.className = 'nl-sp-site'; a.href = o.site; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = o.site.replace(/^https:\/\//, '').replace(/\/$/, '');
+      root.querySelector('.nl-sp-text').append(a);
+    }
     // Câu trích dẫn đặt phía trước cảnh 3D, các từ hiện dần lần lượt.
     if (o.quote) {
       const q = document.createElement('blockquote'); q.className = 'nl-sp-quote';
