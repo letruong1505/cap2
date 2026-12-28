@@ -78,3 +78,20 @@ test('nội dung dùng chung cả nước: không gắn riêng tỉnh nào', () 
   const text = JSON.stringify([C, D.YEARS]);
   for (const w of ['Nghệ An', 'Hà Nội', 'TP.HCM']) assert.ok(!text.includes(w), w);
 });
+
+test('khóa Ôn thi THPT bán riêng 555.000 đ, có gói nội dung riêng, app nạp bộ đề trước phần đề thi', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const cat = require('../renderer/catalog.js');
+  const c = cat.byId['on-thi-thpt'];
+  assert.equal(c.price, 555000);
+  assert.equal(c.grade, undefined); // là khóa, không phải lớp: không mở bài Lớp 12
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  assert.ok(read('renderer/course-loader.js').includes("'on-thi-thpt'"));
+  assert.ok(read('worker/src/pack.js').includes("'on-thi-thpt'"));
+  assert.ok(read('tools/build-ota.js').includes("'thpt-de-bank.js'"));
+  assert.ok(require('../tools/build-packs.js').COURSES.some((x) => x.id === 'on-thi-thpt' && x.file === 'thpt-de-bank.js'));
+  const idx = read('renderer/index.html');
+  assert.ok(idx.indexOf('thpt-de-bank.js') > 0 && idx.indexOf('thpt-de-bank.js') < idx.indexOf('thpt-exam.js'));
+  assert.ok(require('../renderer/covers.js').coverFor('on-thi-thpt'));
+});

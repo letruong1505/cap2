@@ -108,7 +108,10 @@
       parts.forEach(({ p, n, name }) => {
         const title = `Phần ${roman[p]}. ${name} (${n} câu)`;
         body.append(el('h2', { class: 'exam-part' }, title));
+        let lead = null; // bài đọc chung (Tiếng Anh): hiện một lần trước nhóm câu dùng nó
         items.filter((it) => it.part === p).forEach((it, k) => {
+          if (it.lead && it.lead !== lead) body.append(el('div', { class: 'vao10-passage exam-lead' }, it.lead));
+          lead = it.lead || null;
           const q = el('div', { class: 'question', 'data-id': it.id });
           q.append(el('div', { class: 'stem' }, `Câu ${k + 1}. ${it.stem}`));
           if (it.figureSvg) q.append(figureNode(it.figureSvg, `Hình câu ${k + 1}`));

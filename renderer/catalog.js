@@ -14,6 +14,9 @@
       { id: 'tu-duy-lap-trinh-python', name: 'Tư duy & lập trình · Python', note: 'Học sinh 12 - 18 tuổi · lộ trình Python', price: 1490000 },
       { id: 'ranh-gioi-so', name: 'Ranh giới số', note: 'Học sinh THPT & tân sinh viên', price: 1490000 },
     ] },
+    { group: 'Ôn thi THPT', items: [
+      { id: 'on-thi-thpt', name: 'Ôn thi THPT', note: 'Học sinh lớp 12 · thi thử, lọc điểm, chọn trường · bán riêng, không gồm Giáo trình lớp 12', price: 555000 },
+    ] },
     { group: 'AI cho người đi làm', ai: true, fee: 'Giá khóa học chưa bao gồm phí bản quyền AI (tài khoản ChatGPT, Gemini hoặc Claude do người học tự đăng ký và chi trả).', items: [
       { id: 'ai-nguoi-di-lam-chatgpt', name: 'AI cho người đi làm · ChatGPT', note: 'Lớp học trên ChatGPT', price: 1990000, ai: 'chatgpt' },
       { id: 'ai-nguoi-di-lam-gemini', name: 'AI cho người đi làm · Gemini', note: 'Lớp học trên Gemini', price: 1990000, ai: 'gemini' },
