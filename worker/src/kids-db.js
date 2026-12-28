@@ -5,6 +5,7 @@ const DDL = [
   'CREATE INDEX IF NOT EXISTS idx_parent_children_phone ON parent_children (phone)',
   'CREATE TABLE IF NOT EXISTS child_orders (code TEXT PRIMARY KEY, cid TEXT NOT NULL, assigned_at TEXT NOT NULL)',
   'CREATE INDEX IF NOT EXISTS idx_child_orders_cid ON child_orders (cid)',
+  'CREATE TABLE IF NOT EXISTS parent_phone_links (phone TEXT NOT NULL, other TEXT NOT NULL, linked_at TEXT NOT NULL, PRIMARY KEY (phone, other))',
   'CREATE TABLE IF NOT EXISTS slot_releases (code TEXT NOT NULL, platform TEXT NOT NULL, machine TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (code, platform, machine))',
 ];
 const ready = new WeakMap();
@@ -20,6 +21,13 @@ export async function releasedFrom(db, code, machine) {
   if (!r) return false;
   const holds = await db.prepare('SELECT 1 AS x FROM order_devices WHERE code = ?1 AND machine = ?2').bind(code, machine).first();
   return !holds;
+}
+
+// Các số điện thoại phụ huynh dùng chung: số chính trước, rồi các số đã gắn (đơn mua bằng số khác, phụ huynh đã chứng minh bằng mã đơn + số đó).
+export async function phonesOf(db, phone) {
+  await ensureKids(db);
+  const rows = (await db.prepare('SELECT other FROM parent_phone_links WHERE phone = ?1 ORDER BY linked_at').bind(phone).all()).results;
+  return [phone, ...rows.map((r) => r.other).filter((x) => x !== phone)];
 }
 
 // Con được gán cho đơn (nếu có).
