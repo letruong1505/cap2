@@ -1283,6 +1283,10 @@ button.tt-chip { cursor: pointer; }
 .sch-main { display: flex; flex-direction: column; min-width: 220px; flex: 1 1 260px; }
 .sch-nums { font-size: 14px; white-space: nowrap; align-self: center; }
 @media (max-width: 560px) { .sch-nums { white-space: normal; } }
+/* Bảng trong Ôn thi THPT: chữ dài (cấu trúc đề, cách làm) xuống dòng dưới tên, không tràn ra ngoài khung. */
+.thpt-table .sch-row { flex-direction: column; flex-wrap: nowrap; gap: 2px; }
+.thpt-table .sch-main { flex: 0 0 auto; min-width: 0; }
+.thpt-table .sch-nums { white-space: normal; align-self: stretch; min-width: 0; overflow-wrap: anywhere; line-height: 1.5; }
 
 .trial-offer { margin: 10px 0; padding: 12px 16px; border: 1px solid #f0c36d; border-radius: 12px; background: #fff7e0; color: var(--ink, #1e293b); font-size: 14.5px; display: grid; gap: 4px; }
 .trial-offer.trial-last, .trial-offer.trial-ended { border-color: #ee9b5b; background: #ffeedd; }

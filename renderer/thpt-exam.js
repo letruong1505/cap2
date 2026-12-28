@@ -133,7 +133,7 @@
     if (n3) out.push(`${n3} câu trả lời ngắn (${fmt(e3)} điểm/câu)`);
     return out.join('; ') + '.';
   }
-  const table = (rows) => h('div', { class: 'sch-table', role: 'table' }, rows.map(([a, b, sub]) => h('div', { class: 'sch-row', role: 'row' },
+  const table = (rows) => h('div', { class: 'sch-table thpt-table', role: 'table' }, rows.map(([a, b, sub]) => h('div', { class: 'sch-row', role: 'row' },
     h('div', { class: 'sch-main' }, h('b', {}, a), sub ? h('span', { class: 'muted' }, sub) : null), h('div', { class: 'sch-nums' }, b))));
 
   // ---- Mục Kỳ thi 2027 ----
