@@ -75,3 +75,11 @@ test('màn hình chào: nạp splash3d.js rồi splash-start.js trước app.js;
   assert.match(src, /text-wrap:balance/);
   assert.match(src, /const tail = words\.length > 4 \? 3 : 1;/);
 });
+
+test('địa chỉ website namlinh.com.vn hiện trên cảnh chào, thanh trên cùng và cuối trang chính', () => {
+  const html = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
+  assert.equal((html.match(/href="https:\/\/namlinh\.com\.vn" target="_blank" rel="noopener"/g) || []).length, 2);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'tools', 'splash3d', 'splash3d.src.js'), 'utf8');
+  assert.match(src, /site: 'https:\/\/namlinh\.com\.vn'/);
+  assert.match(fs.readFileSync(path.join(R, 'splash3d.js'), 'utf8'), /namlinh\.com\.vn/);
+});
