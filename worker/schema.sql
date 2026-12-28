@@ -237,6 +237,15 @@ CREATE TABLE IF NOT EXISTS seller_payouts (
   PRIMARY KEY (code, month)
 );
 
+-- Đơn mua trên trang namlinh.com.vn/mua: chưa gắn với thiết bị nào (orders.machine = 'WEB').
+-- Sau khi thanh toán, khách mở phần mềm, vào "Đã mua ở thiết bị khác?" nhập mã đơn + số điện thoại để nhận khóa cho máy tính và điện thoại.
+CREATE TABLE IF NOT EXISTS web_orders (
+  code TEXT PRIMARY KEY,
+  ip_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_web_orders_ip ON web_orders (ip_hash, created_at);
+
 -- Phụ huynh nhiều con, nhiều máy: hồ sơ từng con (theo số điện thoại đã mua) với mã riêng của con, đơn gán cho con,
 -- và các lần phụ huynh gỡ máy khỏi một chỗ của đơn (máy đã gỡ coi như bị thu hồi đơn đó). Worker cũng tự tạo khi dùng lần đầu.
 CREATE TABLE IF NOT EXISTS parent_children (
