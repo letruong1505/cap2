@@ -150,7 +150,7 @@ const REAL = path.join(__dirname, '..', 'renderer');
 const evalFile = (f) => { const w = {}; vm.runInNewContext(fs.readFileSync(f, 'utf8'), { window: w }); return JSON.parse(JSON.stringify(w)); };
 function rendererCopy() {
   const d = tmp();
-  for (const f of new Set([...COURSES.map((c) => c.file), 'tu-duy.js', 'gia-su-ai.js', 'he-mien-dich-so.js', 'lam-chu-the-gioi-so.js', 'ranh-gioi-so.js', 'cong-dan-so.js'])) fs.copyFileSync(path.join(REAL, f), path.join(d, f));
+  for (const f of new Set([...COURSES.map((c) => c.file), 'tu-duy.js', 'gia-su-ai.js', 'he-mien-dich-so.js', 'lam-chu-the-gioi-so.js', 'ranh-gioi-so.js', 'cong-dan-so.js', 'thpt-exam.js'])) fs.copyFileSync(path.join(REAL, f), path.join(d, f));
   return d;
 }
 
@@ -163,6 +163,7 @@ test('khóa Kỹ năng: danh sách bài xem thử khớp module giao diện (kh�
   assert.deepEqual(free['lam-chu-the-gioi-so'], ['tongquan', 'bai1', 'phuhuynh']);
   assert.deepEqual(free['ranh-gioi-so'], ['tongquan', 'bai1', 'phuhuynh']);
   assert.deepEqual(free['cong-dan-so'], ['tongquan', 'bai1', 'phuhuynh']);
+  assert.deepEqual(free['on-thi-thpt'], ['toan-1', 'van-1']);
   assert.deepEqual(free['ai-nguoi-di-lam-claude'], []);
 });
 
@@ -284,4 +285,20 @@ test('xóa nội dung: khóa Kỹ năng không còn quyền cũng bị xóa; kho
   assert.deepEqual(mk(['gia-su-ai']).prune(), []);
   assert.deepEqual(mk([]).prune(), ['khoa:gia-su-ai']);
   assert.ok(!fs.existsSync(path.join(dir, 'packs', 'course-gia-su-ai-0123456789.nlp')));
+});
+
+test('khóa Ôn thi THPT: đề làm thử còn nguyên, đề trả phí chỉ còn tiêu đề và môn; nạp gói ra đúng bộ đề đầy đủ', () => {
+  const rd = rendererCopy(); const out = tmp(); const mode = path.join(tmp(), 'm.json');
+  const before = evalFile(path.join(rd, 'thpt-de-bank.js')).THPT_DE_BANK;
+  const r = build({ contentDir: fakeContent(), outDir: out, master: MASTER, prune: true, modeFile: mode, rendererDir: rd });
+  const after = evalFile(path.join(rd, 'thpt-de-bank.js'));
+  const DE = require('../renderer/thpt-de.js');
+  assert.ok(DE.ready(after.THPT_DE_BANK['toan-1']) && DE.ready(after.THPT_DE_BANK['van-1']));
+  assert.deepEqual(after.THPT_DE_BANK['ly-2'], { title: before['ly-2'].title, sub: 'PH' });
+  assert.ok(!DE.ready(after.THPT_DE_BANK['anh-1']));
+  assert.equal(r.index.courses['on-thi-thpt'].lessons, Object.keys(before).length - 2);
+  const win = { ...after, JSON };
+  vm.runInNewContext(fs.readFileSync(path.join(REAL, 'course-loader.js'), 'utf8'), { window: win });
+  win.NLCourse.merge(decryptPack(fs.readFileSync(path.join(out, r.index.courses['on-thi-thpt'].file)), deriveCourseKey(MASTER, 'on-thi-thpt')));
+  assert.deepEqual(JSON.parse(JSON.stringify(win.THPT_DE_BANK)), before);
 });

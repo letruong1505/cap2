@@ -1,95 +1,116 @@
-// Kiểm thử đề thi thử Ôn thi THPT: dựng đề tự động từ ngân hàng câu hỏi, chấm theo cấu trúc từng môn, đề Ngữ văn.
+// Kiểm thử bộ đề thi thử riêng của khóa Ôn thi THPT (renderer/thpt-de-bank.js) và phần logic đề (renderer/thpt-de.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
 const DE = require('../renderer/thpt-de.js');
 const D = require('../renderer/thpt-exam-data.js');
 const { scoreExam } = require('../renderer/exam.js');
 
-// Ngân hàng giả: 6 chương, mỗi chương 12 câu nhiều lựa chọn và 4 câu điền số.
-function lessons() {
-  const out = [];
-  for (let c = 1; c <= 6; c += 1) {
-    const items = [];
-    for (let i = 1; i <= 12; i += 1) items.push({ id: `m${i}`, type: 'mcq', level: 'Hiểu', stem: `C${c} câu ${i}?`, choices: ['1', '2', '3', '4'], answer: i % 4, explain: 'Vì vậy.', wrong_explain: { 0: 'Sai 0', 1: 'Sai 1', 2: 'Sai 2', 3: 'Sai 3' } });
-    for (let i = 1; i <= 4; i += 1) items.push({ id: `f${i}`, type: 'fill', level: 'Vận dụng', stem: `Tính ${i}`, answer: String(i * 1.5), explain: '' });
-    items.push({ id: 'fig', type: 'mcq', stem: 'Có hình', choices: ['a', 'b'], answer: 0, figure: 'x.svg' });
-    items.push({ id: 'chu', type: 'fill', stem: 'Điền chữ', answer: 'abc' });
-    out.push({ chapter: `Chương ${c}`, file: `ly12/c${c}.json`, items });
+const R = path.join(__dirname, '..', 'renderer');
+const win = {};
+vm.runInNewContext(fs.readFileSync(path.join(R, 'thpt-de-bank.js'), 'utf8'), { window: win });
+const BANK = win.THPT_DE_BANK;
+const MC = Object.entries(BANK).filter(([, e]) => e.kind === 'mc');
+const num = (v) => Number(String(v).replace(',', '.'));
+
+test('bộ đề: mỗi môn thi có đề (trừ Tin học, Công nghệ), mã đề khớp môn, đề Toán số 1 và Ngữ văn số 1 làm thử', () => {
+  for (const sub of ['TO', 'VA', 'EN', 'PH', 'CH', 'BI', 'LI', 'DI', 'GDKT']) assert.ok(DE.examsOf(BANK, sub).length >= 2, sub);
+  for (const [k, e] of Object.entries(BANK)) {
+    assert.ok(D.SUBJECTS[e.sub], k);
+    assert.match(e.title, new RegExp(`^${D.SUBJECTS[e.sub].name} · Đề số ${DE.noOf(k)}$`), k);
   }
-  return out;
-}
-
-test('collect bỏ câu có hình chưa nạp và câu điền chữ', () => {
-  const p = DE.collect(lessons());
-  assert.equal(p.mcq.length, 72);
-  assert.equal(p.fill.length, 24);
-  assert.ok(p.mcq.every((x) => x.key && x.chapter));
+  assert.deepEqual(DE.examsOf(BANK, 'TO').map((x) => x[0]), ['toan-1', 'toan-2']);
+  const src = fs.readFileSync(path.join(R, 'thpt-exam.js'), 'utf8');
+  assert.match(src, /const FREE = \['toan-1', 'van-1'\];/);
+  assert.ok(src.includes("const COURSE_ID = 'on-thi-thpt';"));
 });
 
-test('đề Vật lý đúng 18 + 4 + 6 câu, không trùng câu, câu đúng–sai 4 ý cùng chương', () => {
-  const pool = DE.collect(lessons());
-  const b = DE.build(D.SUBJECTS.PH.parts, pool, { seed: 7 });
-  const n = (p) => b.items.filter((i) => i.part === p).length;
-  assert.deepEqual([n(1), n(2), n(3)], [18, 4, 6]);
-  assert.deepEqual(b.short, { p1: 0, p2: 0, p3: 0 });
-  const keys = b.items.flatMap((i) => (i.statements ? i.statements.map((s) => s.key) : [i.key]));
-  assert.equal(new Set(keys).size, keys.length);
-  for (const t of b.items.filter((i) => i.type === 'tf')) {
-    assert.equal(t.statements.length, 4);
-    assert.equal(new Set(t.statements.map((s) => s.key.split('#')[0])).size, 1);
-    for (const s of t.statements) assert.equal(typeof s.truth, 'boolean');
-  }
-  // Phần I rải đều: 18 câu từ 6 chương thì mỗi chương có câu.
-  assert.equal(new Set(b.items.filter((i) => i.part === 1).map((i) => i.topic)).size, 6);
-});
-
-test('cùng hạt giống ra cùng đề; ưu tiên câu chưa gặp', () => {
-  const pool = DE.collect(lessons());
-  const a = DE.build(D.SUBJECTS.LI.parts, pool, { seed: 3 });
-  const b = DE.build(D.SUBJECTS.LI.parts, pool, { seed: 3 });
-  assert.deepEqual(a.keys, b.keys);
-  const c = DE.build(D.SUBJECTS.LI.parts, pool, { seed: 4, seen: a.keys });
-  const overlap = c.keys.filter((k) => a.keys.includes(k)).length;
-  assert.ok(overlap <= 72 - a.keys.length, `trùng ${overlap} câu`);
-});
-
-test('ý đúng–sai: câu trả lời đúng thì ý đúng, câu trả lời sai có giải thích và đáp án đúng', () => {
-  const pool = DE.collect(lessons());
-  const b = DE.build([[0, 0.25], [4, 1], [0, 0]], pool, { seed: 11 });
-  const sts = b.items.flatMap((i) => i.statements);
-  assert.equal(sts.length, 16);
-  assert.ok(sts.some((s) => s.truth) && sts.some((s) => !s.truth));
-  for (const s of sts) {
-    assert.match(s.text, / → /);
-    if (!s.truth) assert.match(s.explain, /Đáp án đúng: /);
+test('đề trắc nghiệm đúng số câu, thời gian và thang điểm của môn; làm đúng hết được 10 điểm', () => {
+  for (const [k, e] of MC) {
+    const s = D.SUBJECTS[e.sub];
+    assert.equal(e.minutes, s.minutes, k);
+    const n = [1, 2, 3].map((p) => e.items.filter((it) => it.part === p).length);
+    assert.deepEqual(n, s.parts.map((p) => p[0]), k);
+    assert.equal(e.structure.p1.each, s.parts[0][1], k);
+    if (s.parts[2][0]) assert.equal(e.structure.p3.each, s.parts[2][1], k);
+    assert.equal(new Set(e.items.map((it) => it.id)).size, e.items.length, k);
+    const answers = {};
+    for (const it of e.items) {
+      if (it.type === 'mcq') answers[it.id] = it.choices[it.answer];
+      else if (it.type === 'fill') answers[it.id] = it.answer;
+      else answers[it.id] = Object.fromEntries(it.statements.map((st, i) => [i, st.truth]));
+    }
+    const eq = (it, v) => (it.type === 'fill' ? num(v) === num(it.answer) : v === it.choices[it.answer]);
+    assert.equal(scoreExam(e.items, answers, eq, e.structure).total, 10, k);
   }
 });
 
-test('thiếu câu thì báo short; Phần III lấy thêm câu nhiều lựa chọn có đáp án số', () => {
-  const few = DE.collect([{ chapter: 'C', file: 'a.json', items: [{ id: 'm', type: 'mcq', stem: '?', choices: ['5', '6'], answer: 1 }] }]);
-  const b = DE.build(D.SUBJECTS.PH.parts, few, { seed: 1 });
-  assert.equal(b.short.p1, 18);
-  assert.equal(b.short.p2, 4);
-  assert.equal(b.short.p3, 5);
-  const p3 = b.items.find((i) => i.part === 3);
-  assert.equal(p3.type, 'fill');
-  assert.equal(p3.answer, '6');
+test('câu hỏi hợp lệ: 4 phương án khác nhau, câu đúng–sai 4 ý có cả đúng lẫn sai trong đề, câu trả lời ngắn là số', () => {
+  for (const [k, e] of MC) {
+    for (const it of e.items) {
+      assert.ok(it.stem && it.stem.trim(), `${k} ${it.id}`);
+      if (it.type === 'mcq') {
+        assert.equal(it.choices.length, 4, `${k} ${it.id}`);
+        assert.equal(new Set(it.choices).size, 4, `${k} ${it.id}`);
+        assert.ok(it.answer >= 0 && it.answer < 4);
+      } else if (it.type === 'tf') {
+        assert.equal(it.statements.length, 4, `${k} ${it.id}`);
+        it.statements.forEach((st) => assert.equal(typeof st.truth, 'boolean'));
+      } else {
+        assert.match(String(it.answer), /^-?\d+(\.\d+)?$/, `${k} ${it.id}`);
+        assert.ok(String(it.answer).length <= 4, `${k} ${it.id}: đáp án trả lời ngắn tối đa 4 kí tự`);
+      }
+    }
+    const truths = e.items.filter((it) => it.type === 'tf').flatMap((it) => it.statements.map((st) => st.truth));
+    if (truths.length) assert.ok(truths.includes(true) && truths.includes(false), k);
+  }
 });
 
-test('chấm theo cấu trúc môn: Lý Phần III 0,25 điểm/câu, Tiếng Anh 40 câu x 0,25', () => {
-  const eq = (it, v) => v === 'ok';
-  const items = [{ id: 'a', part: 1, type: 'mcq' }, { id: 'b', part: 3, type: 'fill' }];
-  assert.equal(scoreExam(items, { a: 'ok', b: 'ok' }, eq, { p1: { each: 0.25 }, p3: { each: 0.25 } }).total, 0.5);
-  assert.equal(scoreExam(items, { a: 'ok', b: 'ok' }, eq).total, 0.75); // mặc định đề Toán
-  const en = Array.from({ length: 40 }, (_, i) => ({ id: `e${i}`, part: 1, type: 'mcq' }));
-  const all = Object.fromEntries(en.map((x) => [x.id, 'ok']));
-  assert.equal(scoreExam(en, all, eq, { p1: { each: 0.25 } }).total, 10);
+test('Tiếng Anh: mỗi bài đọc gắn ở câu đầu nhóm, mọi câu đều nằm sau một bài đọc', () => {
+  for (const k of ['anh-1', 'anh-2']) {
+    const items = BANK[k].items;
+    assert.ok(items[0].lead, k);
+    assert.equal(items.filter((it) => it.lead).length, 6, k);
+  }
 });
 
-test('đề Ngữ văn: 2 đề, mỗi đề 10 điểm, điểm tiêu chí khớp điểm câu', () => {
-  assert.equal(DE.VAN.length, 2);
-  for (const e of DE.VAN) {
-    assert.equal(DE.maxPoints(e), 10, e.id);
+test('đề không lấy câu từ các bài Lớp 12 trong app', () => {
+  const stems = new Set();
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith('.json') && e.name !== 'manifest.json') {
+        const j = JSON.parse(fs.readFileSync(p, 'utf8'));
+        (j.items || []).forEach((it) => { if (it.stem) stems.add(it.stem.trim()); });
+      }
+    }
+  };
+  const C = path.join(__dirname, '..', 'content');
+  for (const d of fs.readdirSync(C)) if (/12$/.test(d)) walk(path.join(C, d));
+  assert.ok(stems.size > 500);
+  for (const [k, e] of MC) for (const it of e.items) assert.ok(!stems.has(it.stem.trim()), `${k} ${it.id}: ${it.stem}`);
+});
+
+test('chuyển đề thành bài thi: đúng thời gian, cấu trúc; đề đã tách gói (chỉ còn tiêu đề) thì chưa sẵn sàng', () => {
+  const l = DE.toLesson('ly-1', BANK['ly-1']);
+  assert.equal(l.durationMin, 50);
+  assert.equal(l.items.length, 28);
+  assert.deepEqual(l.structure, BANK['ly-1'].structure);
+  assert.equal(l.kind, 'exam');
+  assert.ok(DE.ready(BANK['ly-1']) && DE.ready(BANK['van-2']));
+  assert.ok(!DE.ready({ title: 'Vật lý · Đề số 2', sub: 'PH' }));
+  assert.ok(!DE.ready(undefined));
+});
+
+test('đề Ngữ văn: 2 đề, 120 phút, mỗi đề 10 điểm, điểm tiêu chí khớp điểm câu', () => {
+  const van = DE.examsOf(BANK, 'VA').map((x) => x[1]);
+  assert.equal(van.length, 2);
+  for (const e of van) {
+    assert.equal(e.kind, 'essay');
+    assert.equal(DE.maxPoints(e), 10, e.title);
     assert.equal(e.minutes, 120);
     for (const q of e.questions) for (const p of q.parts) {
       const sum = Math.round(p.criteria.reduce((a, c) => a + c[1], 0) * 100) / 100;

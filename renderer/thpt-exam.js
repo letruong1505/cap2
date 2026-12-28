@@ -1,14 +1,18 @@
 // Ôn thi THPT (lớp 12), dùng chung cả nước: kỳ thi 2027, tổ hợp và khối, lộ trình, cách ôn từng môn, thi thử tính giờ,
 // kết quả thi thử và lọc điểm, chọn trường.
-// Thi thử các môn trắc nghiệm dựng tự động từ câu hỏi lớp 12 trong app (renderer/thpt-de.js), chạy bằng VungExam (renderer/exam.js);
-// Toán có thêm 3 đề soạn sẵn; Ngữ văn có 2 đề tự luận, tự chấm theo ý. Chạy offline, mọi chữ gán bằng textContent.
+// Khóa Ôn thi THPT bán riêng (không mở bài Lớp 12): thi thử dùng bộ đề riêng của khóa (renderer/thpt-de-bank.js), đề trắc nghiệm
+// chạy bằng VungExam (renderer/exam.js), Ngữ văn tự luận tự chấm theo ý. Kỳ thi, tổ hợp, lộ trình, ôn từng môn, kết quả dùng miễn phí;
+// thi thử (trừ đề làm thử) và lọc điểm, chọn trường cần khóa. Chạy offline, mọi chữ gán bằng textContent.
 (function () {
   const D = window.THPT_EXAM_DATA;
   const C = window.THPT_CONTENT;
   const DE = window.THPT_DE;
+  const BANK = () => window.THPT_DE_BANK || {};
+  const COURSE_ID = 'on-thi-thpt';
+  // Đề làm thử miễn phí; các đề khác cần khóa Ôn thi THPT. Khớp tools/build-packs.js (đọc danh sách này để tách gói).
+  const FREE = ['toan-1', 'van-1'];
   const KEY = 'nl-thpt-chon';
   const SCORE_KEY = 'nl-thpt-thi-thu';
-  const SEEN_KEY = 'nl-thpt-da-gap';
   const SKILL_KEY = 'nl-thpt-ky-nang';
   const DRAFT_KEY = 'nl-thpt-bai';
   const GPA_KEY = 'nl-thpt-hoc-ba';
@@ -241,6 +245,19 @@
     return wrap;
   }
 
+  // ---- Khóa Ôn thi THPT (bán riêng, 555.000 đ): mở toàn bộ đề thi thử và mục Lọc điểm & chọn trường ----
+  const owned = () => {
+    const l = hooks.license ? hooks.license() : null;
+    return !!(l && l.status === 'ok' && Array.isArray(l.courses) && l.courses.includes(COURSE_ID));
+  };
+  const priceText = () => {
+    const c = window.NL_CATALOG && window.NL_CATALOG.byId[COURSE_ID];
+    return c ? `${c.price.toLocaleString('vi-VN')} đ` : '';
+  };
+  const buy = () => { if (hooks.purchase) hooks.purchase(COURSE_ID); };
+  const buyButton = () => h('button', { type: 'button', class: 'vao10-go', onclick: buy }, `Mua khóa Ôn thi THPT${priceText() ? ` · ${priceText()}` : ''}`);
+  const examCount = () => Object.keys(BANK()).length;
+
   // ---- Mục Thi thử ----
   function panelThiThu() {
     const ids = allSubjects();
@@ -248,24 +265,26 @@
     const s = D.SUBJECTS[id];
     const hist = scoresOf(id);
     const last = hist[hist.length - 1];
-    const rows = [];
+    const mine = owned();
     const row = (text, label, onclick, disabled) => h('div', { class: 'vao10-exam-row' }, h('span', {}, text),
       h('button', { type: 'button', class: 'vao10-go', disabled: disabled ? true : undefined, onclick }, label));
-    if (id === 'VA') {
-      DE.VAN.forEach((e) => rows.push(row(`${e.title} (${e.minutes} phút, tự chấm theo ý)`, 'Làm đề', () => openVan(e))));
-    } else if (s.app) {
-      const n = s.parts.reduce((a, p) => a + p[0], 0);
-      rows.push(row(`Đề mới: ${s.minutes} phút, ${n} câu, lấy câu từ các bài Lớp 12, ưu tiên câu em chưa gặp`,
-        state.busy === id ? 'Đang dựng đề…' : 'Làm đề mới', () => startGenerated(id), !!state.busy));
-      if (id === 'TO') [1, 2, 3].forEach((k) => rows.push(row(`Đề thi thử tốt nghiệp số ${k} (90 phút, soạn sẵn)`, 'Làm đề', () => startFixedToan(k))));
-    }
+    const rows = DE.examsOf(BANK(), id).map(([key, e]) => {
+      const free = FREE.includes(key);
+      const open = mine || free;
+      const info = `${e.title} (${s.minutes} phút${id === 'VA' ? ', tự chấm theo ý' : ''})`;
+      if (!open) return row(`${info} · cần khóa Ôn thi THPT`, 'Mở khóa', buy);
+      return row(free && !mine ? `${info} · làm thử miễn phí` : info, state.busy === key ? 'Đang mở…' : 'Làm đề', () => openExam(key), !!state.busy);
+    });
     return h('div', {},
       h('p', { class: 'muted' }, 'Chọn môn rồi làm đề tính giờ như thi thật. Điểm thi thử được lưu để xem tiến bộ và để lọc trường.'),
+      mine ? null : card(null,
+        h('p', {}, `Khóa Ôn thi THPT mở toàn bộ ${examCount()} đề thi thử của khóa và mục Lọc điểm & chọn trường. Đề Toán số 1 và Ngữ văn số 1 được làm thử miễn phí.`),
+        h('p', { class: 'muted' }, 'Khóa bán riêng, không cần mua Giáo trình Văn hóa lớp 12.'),
+        buyButton()),
       subjectChips(ids, id, (x) => { state.subject = x; render(); }),
       card(`${nameOf(id)} · ${s.minutes} phút`,
         h('p', { class: 'muted' }, structureText(id)),
-        rows.length ? rows : h('p', { class: 'muted' }, 'App chưa có bài Lớp 12 của môn này nên chưa có đề thi thử. Em xem mục Ôn từng môn để ôn theo sách.'),
-        s.app ? h('p', { class: 'muted' }, s.parts[1][0] ? 'Câu đúng–sai trong đề mới: mỗi ý là một câu hỏi kèm một câu trả lời, em xét câu trả lời đó đúng hay sai. Đề thi thật có thêm một phần kiến thức lớp 10, 11.' : 'Đề thi thật có thêm một phần kiến thức lớp 10, 11.') : null,
+        rows.length ? rows : h('p', { class: 'muted' }, 'Môn này chưa có đề thi thử. Em xem mục Ôn từng môn để ôn theo sách.'),
         last ? h('p', { class: 'meta' }, `Lần thi gần nhất: ${fmt(last.score)}/10 (${last.title}).`) : null));
   }
 
@@ -276,76 +295,30 @@
     window.scrollTo(0, 0);
   }
 
-  // Đề dựng tự động từ các bài Lớp 12 của môn.
-  async function startGenerated(id) {
-    const s = D.SUBJECTS[id];
-    if (!hooks.manifest || !hooks.loadLesson || !window.VungExam || state.busy) return;
-    state.busy = id; render();
-    try {
-      const m = await hooks.manifest(`${s.app}12`);
-      const files = [];
-      let locked = 0;
-      for (const b of (m && m.books) || []) {
-        if (b.id === 'de-thi') continue;
-        for (const c of b.chapters || []) {
-          for (const l of c.lessons || []) {
-            if (!l || !l.file || (l.mode && l.mode !== 'practice')) continue;
-            if (l.locked) { locked += 1; continue; }
-            files.push({ chapter: c.title, file: `${s.app}12/${l.file}` });
-          }
-        }
-      }
-      const lessons = [];
-      for (const f of files) {
-        try {
-          const les = await hooks.loadLesson(f.file);
-          if (les && Array.isArray(les.items) && les.kind !== 'exam') lessons.push({ chapter: f.chapter, file: f.file, items: les.items });
-        } catch (_) { locked += 1; }
-      }
-      const seenAll = readJson(SEEN_KEY);
-      const seen = Array.isArray(seenAll[id]) ? seenAll[id] : [];
-      const no = scoresOf(id).length + 1;
-      const built = DE.build(s.parts, DE.collect(lessons), { seed: Date.now() % 2147483647, seen });
-      state.busy = null;
-      if (built.short.p1 + built.short.p2 + built.short.p3 > 0) {
-        render();
-        const msg = locked > 0
-          ? 'Máy chưa mở khóa đủ bài Lớp 12 của môn này nên chưa dựng được đề đủ câu. Đề thi thử dùng câu hỏi của Giáo trình Văn hóa lớp 12.'
-          : 'Ngân hàng câu hỏi môn này chưa đủ để dựng một đề đầy đủ.';
-        if (window.VungDialog) {
-          if (locked > 0 && hooks.purchase) {
-            if (await window.VungDialog.confirm(msg, { title: 'Chưa dựng được đề', ok: 'Mua Giáo trình lớp 12', cancel: 'Để sau' })) hooks.purchase('van-hoa-12');
-          } else await window.VungDialog.alert(msg, { title: 'Chưa dựng được đề' });
-        }
+  // Mở một đề của bộ đề khóa. Bản build tách gói: đề trả phí chỉ có tiêu đề, nội dung nạp từ gói của khóa (renderer/course-loader.js).
+  async function openExam(key) {
+    if (state.busy) return;
+    let e = BANK()[key];
+    if (!e) return;
+    if (!FREE.includes(key) && !owned()) { buy(); return; }
+    if (!DE.ready(e)) {
+      state.busy = key; render();
+      const ok = window.NLCourse ? await window.NLCourse.load(COURSE_ID) : false;
+      state.busy = null; render();
+      e = BANK()[key];
+      if (!ok || !DE.ready(e)) {
+        if (window.vungBai && window.vungBai.packsSync) window.vungBai.packsSync().catch(() => {});
+        const msg = window.NLCourse ? window.NLCourse.MSG_MISSING : 'Chưa có nội dung đề này.';
+        if (window.VungDialog) window.VungDialog.alert(msg, { title: 'Chưa mở được đề' });
         return;
       }
-      seenAll[id] = seen.concat(built.keys).slice(-600);
-      writeJson(SEEN_KEY, seenAll);
-      const title = `${nameOf(id)} · Đề thi thử số ${no}`;
-      const lesson = {
-        id: `thpt-${id}`, kind: 'exam', grade: 12, subject: s.app, chapter: 'Ôn thi THPT', lesson: title, title,
-        durationMin: s.minutes, structure: { p1: { each: s.parts[0][1] }, p3: { each: s.parts[2][1] } }, items: built.items,
-        note: 'Đề dựng từ câu hỏi các bài Lớp 12 trong app.',
-      };
-      window.VungExam.open(lesson, `thpt/${id}`, backToThpt, {
-        backLabel: '← Ôn thi THPT', kicker: 'Ôn thi THPT · Thi thử', record: false,
-        onFinish: (res) => saveScore(id, `Đề số ${no}`, res.total),
-      });
-    } catch (e) {
-      state.busy = null; render();
-      if (window.VungDialog) window.VungDialog.alert('Chưa dựng được đề, em thử lại sau.', { title: 'Có lỗi' });
     }
-  }
-
-  async function startFixedToan(k) {
-    if (!hooks.loadLesson || !window.VungExam) return;
-    const rel = `toan12/de-thi/de-0${k}.json`;
-    try {
-      const lesson = await hooks.loadLesson(rel);
-      window.VungExam.open(lesson, rel, backToThpt, { backLabel: '← Ôn thi THPT', onFinish: (res) => saveScore('TO', `Đề soạn sẵn số ${k}`, res.total) });
-    } catch (e) {
-      if (/LOCKED/.test(String(e && e.message)) && hooks.locked) hooks.locked();
-    }
+    if (e.sub === 'VA') { openVan(e); return; }
+    if (!window.VungExam) return;
+    window.VungExam.open(DE.toLesson(key, e), `thpt/${key}`, backToThpt, {
+      backLabel: '← Ôn thi THPT', kicker: 'Ôn thi THPT · Thi thử', record: false,
+      onFinish: (res) => saveScore(e.sub, e.title.split(' · ').pop(), res.total),
+    });
   }
 
   // ---- Đề Ngữ văn: làm bài, xem gợi ý, tự chấm ----
@@ -501,6 +474,12 @@
 
   // ---- Mục Lọc điểm & chọn trường ----
   function panelTruong() {
+    if (!owned()) {
+      return card('Lọc điểm & chọn trường',
+        h('p', {}, 'Nhập điểm hoặc dùng điểm thi thử, app lọc trường, ngành theo khối, khu vực, nhóm ngành và mức điểm chuẩn các năm gần đây.'),
+        h('p', { class: 'muted' }, 'Mục này thuộc khóa Ôn thi THPT, mua riêng, không cần mua Giáo trình Văn hóa lớp 12.'),
+        buyButton());
+    }
     if (state.picked.length < 2 || !window.ThptSchool) {
       return card(null, h('p', { class: 'muted' }, 'Hãy chọn 2 môn tự chọn ở mục Tổ hợp & khối để lọc trường, ngành theo điểm.'),
         h('button', { type: 'button', class: 'vao10-go', onclick: () => go('chon') }, 'Chọn tổ hợp'));
@@ -531,7 +510,7 @@
   }
 
   window.ThptExam = {
-    // opts: { manifest(subjectKey), loadLesson(relPath), openLesson(relPath), purchase(courseId), locked(), show() }
+    // opts: { manifest(subjectKey), openLesson(relPath), purchase(courseId), license(), show() }
     open(opts) {
       stopTimer();
       hooks = opts || {};

@@ -640,7 +640,7 @@ function showResult(item, feedback, value) {
     feedback.className = 'feedback bad';
     setMath(feedback, item.type === 'order'
       ? `Chưa sắp xếp, tính là sai. Thứ tự đúng: ${correctText(item)}. ${explain}`
-      : `Chưa trả lời, tính là sai. Đáp án đúng: ${correctText(item)}. Lời giải: ${explain}`);
+      : `Chưa trả lời, tính là sai. Đáp án đúng: ${correctText(item)}.${explain ? ` Lời giải: ${explain}` : ''}`);
     return;
   }
   if (item.type === 'fill') {
@@ -662,7 +662,7 @@ function showResult(item, feedback, value) {
   const idx = item.type === 'mcq' ? item.choices.indexOf(value) : -1;
   const note = idx >= 0 && item.wrong_explain ? item.wrong_explain[String(idx)] : null;
   setMath(feedback, (note ? note + ' ' : '') +
-    `Đáp án đúng: ${correctText(item)}. Lời giải: ${explain}`);
+    `Đáp án đúng: ${correctText(item)}.${explain ? ` Lời giải: ${explain}` : ''}`);
 }
 
 // Khóa một câu và tô phương án đúng (cùng phương án đã chọn sai nếu có).
@@ -2177,7 +2177,7 @@ function renderGrades() {
     el('span', { class: 'grade-word' }, 'Ôn thi'),
     el('span', { class: 'grade-num long' }, 'THPT'),
     el('span', { class: 'grade-note' }, 'Thi thử, lọc điểm, chọn trường'),
-    el('span', { class: 'grade-price' }, '555.000 đ'),
+    el('span', { class: 'grade-price' }, `${(window.NL_CATALOG ? window.NL_CATALOG.byId['on-thi-thpt'].price : 555000).toLocaleString('vi-VN')} đ`),
   );
   const tb = window.NL_ICONS && window.NL_ICONS.badge('other', 'thpt');
   if (tb) { tb.classList.add('grade-ico'); thpt.append(tb); }
@@ -2194,10 +2194,9 @@ function showThpt() {
   const back = () => { document.getElementById('breadcrumb').textContent = ''; showOnly('thpt'); if (window.ThptExam.refresh) window.ThptExam.refresh(); window.scrollTo(0, 0); };
   window.ThptExam.open({
     manifest: async (subject) => manifestCache[subject] || (manifestCache[subject] = await window.vungBai.loadManifest(subject)),
-    loadLesson: (relPath) => window.vungBai.loadLesson(relPath),
     openLesson: (relPath) => openLesson(relPath, 'practice', back),
     purchase: (id) => showPurchase(id),
-    locked: () => showLockedNotice(),
+    license: () => lastLicense,
     show: back,
   });
   showOnly('thpt');
