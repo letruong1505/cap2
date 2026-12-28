@@ -1,0 +1,98 @@
+/* Lớp hoàn thiện giao diện theo nguyên tắc TASTE (taste-skill) + Impeccable (impeccable.style).
+   Chỉ đổi hình thức, không đổi chức năng. Nạp sau styles.css và motion.css.
+   - Màu trung tính pha sắc xanh của thương hiệu, không dùng xám/đen thuần.
+   - Bỏ vạch màu dày ở mép thẻ (side-stripe), bỏ nền chuyển màu không cần thiết.
+   - Nút phụ dùng chung một kiểu, cao tối thiểu 40px, có vòng focus rõ cho bàn phím.
+   - Chuyển động ngắn, kiểu ease-out, không nảy; tôn trọng "giảm chuyển động". */
+
+:root {
+  --pl-ease: cubic-bezier(.25, 1, .5, 1);
+  --pl-line: #d3deea;
+  --pl-line-strong: #b4c6d9;
+  --pl-surface: #f5f8fc;
+  --pl-shadow: 0 1px 2px rgba(21, 50, 78, .06), 0 4px 16px rgba(21, 50, 78, .05);
+}
+
+/* Chữ: tiêu đề cân dòng, số tiền và số liệu thẳng cột. */
+h1, h2, h3, .greeting, .book-title { text-wrap: balance; }
+h1 { letter-spacing: -0.015em; }
+.age-card-price, .grade-price, .price, .lr-score, .today-progress, .goal-box b { font-variant-numeric: tabular-nums; }
+p, li { text-wrap: pretty; }
+
+/* Khung trang: bóng nhẹ pha sắc thương hiệu thay cho bóng xám. */
+.panel { box-shadow: var(--pl-shadow); }
+
+/* Câu trích dẫn: bỏ vạch đỏ bên trái, dùng dấu ngoặc kép lớn làm điểm nhấn. */
+.quote {
+  position: relative;
+  border-left: 0;
+  border-radius: 14px;
+  padding: 16px 22px 14px 56px;
+  background: #fdf6ef;
+}
+.quote::before {
+  content: "\201C";
+  position: absolute; left: 16px; top: 2px;
+  font: 800 52px/1 "Be Vietnam Pro", Georgia, serif;
+  color: #c8102e;
+}
+.quote footer { color: #7a2a1d; }
+.launch-head .hello { margin-top: 18px; }
+
+/* Thẻ "Hôm nay học gì": nền phẳng, viền mảnh. */
+.today-card { border-width: 1px; border-color: var(--pl-line); background: var(--pl-surface); }
+
+/* Ô môn học: bỏ vạch màu dày 5px phía trên, giữ màu nền của môn, viền mảnh cùng tông. */
+.subject-btn[data-subj] {
+  border: 1px solid color-mix(in srgb, var(--subj) 28%, transparent);
+  transition: border-color .16s var(--pl-ease), transform .16s var(--pl-ease), box-shadow .16s var(--pl-ease);
+}
+.subject-btn[data-subj]:hover { border-color: var(--subj); transform: translateY(-2px); box-shadow: 0 6px 18px color-mix(in srgb, var(--subj) 18%, transparent); }
+
+/* Cột Kỹ năng theo độ tuổi: viền 1px nhạt thay cho viền màu dày 2px, đầu cột giữ màu nhận diện. */
+.age-col { border: 1px solid color-mix(in srgb, var(--c) 32%, transparent); box-shadow: var(--pl-shadow); }
+.age-card { transition: border-color .16s var(--pl-ease), transform .16s var(--pl-ease); }
+
+/* Nút phụ: một kiểu chung cho các nút trước đây còn dáng mặc định của trình duyệt. */
+.launch-tools button,
+.parent-zone-tools button,
+.trial-offer button:not(.primary),
+.tt-later,
+.nl-dlg-actions button:not(.primary),
+:where(.panel) button:not([class]) {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid var(--pl-line-strong);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .16s var(--pl-ease), border-color .16s var(--pl-ease);
+}
+.launch-tools button:hover,
+.parent-zone-tools button:hover,
+.trial-offer button:not(.primary):hover,
+.tt-later:hover,
+.nl-dlg-actions button:not(.primary):hover,
+:where(.panel) button:not([class]):hover:not(:disabled) { background: #eef4fa; border-color: #8fa9c3; }
+button.primary { min-height: 40px; transition: background-color .16s var(--pl-ease); }
+
+/* Vòng focus thống nhất khi dùng bàn phím. */
+:where(button, a, select, input, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: var(--sky); }
+
+/* Ô nhập: viền cùng tông, focus đổi màu viền thay cho viền đen mặc định. */
+:where(.panel) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  border-color: var(--pl-line-strong);
+}
+:where(.panel) :where(input, select, textarea):focus { border-color: var(--sky); }
+
+@media (prefers-reduced-motion: reduce) {
+  .subject-btn[data-subj], .subject-btn[data-subj]:hover { transition: none; transform: none; }
+}
