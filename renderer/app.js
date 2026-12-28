@@ -2171,12 +2171,12 @@ function renderGrades() {
     el('div', { class: 'grade-tiles' }, ...tiles));
   const thcs = GRADES.filter((g) => g.grade <= 9).map(gradeTile);
   const thptTiles = GRADES.filter((g) => g.grade >= 10).map(gradeTile);
-  // Ôn thi THPT: màn hình khung (chọn tổ hợp, khối thi); bài học và đề đang được biên soạn.
+  // Ôn thi THPT: kỳ thi 2027, tổ hợp và khối, lộ trình, ôn từng môn, thi thử, lọc điểm và chọn trường.
   const thpt = el('button', { class: 'grade-tile grade-exam', type: 'button', 'aria-label': 'Ôn thi THPT' });
   thpt.append(
     el('span', { class: 'grade-word' }, 'Ôn thi'),
     el('span', { class: 'grade-num long' }, 'THPT'),
-    el('span', { class: 'grade-note soon' }, 'Sắp có bài học và đề'),
+    el('span', { class: 'grade-note' }, 'Thi thử, lọc điểm, chọn trường'),
     el('span', { class: 'grade-price' }, '555.000 đ'),
   );
   const tb = window.NL_ICONS && window.NL_ICONS.badge('other', 'thpt');
@@ -2188,9 +2188,18 @@ function renderGrades() {
     band('band-thpt', 'Văn hóa THPT', '15–18 tuổi', thptTiles));
 }
 
+// Ôn thi THPT (lớp 12): kỳ thi, tổ hợp và khối, lộ trình, ôn từng môn, thi thử, kết quả, lọc điểm và chọn trường (renderer/thpt-*.js).
 function showThpt() {
   document.getElementById('breadcrumb').textContent = '';
-  window.ThptExam.open();
+  const back = () => { document.getElementById('breadcrumb').textContent = ''; showOnly('thpt'); if (window.ThptExam.refresh) window.ThptExam.refresh(); window.scrollTo(0, 0); };
+  window.ThptExam.open({
+    manifest: async (subject) => manifestCache[subject] || (manifestCache[subject] = await window.vungBai.loadManifest(subject)),
+    loadLesson: (relPath) => window.vungBai.loadLesson(relPath),
+    openLesson: (relPath) => openLesson(relPath, 'practice', back),
+    purchase: (id) => showPurchase(id),
+    locked: () => showLockedNotice(),
+    show: back,
+  });
   showOnly('thpt');
   window.scrollTo(0, 0);
 }

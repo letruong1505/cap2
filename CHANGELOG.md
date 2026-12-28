@@ -1,8 +1,10 @@
 ## Bản mới
-- Ôn thi vào lớp 10 dùng chung cả nước; thêm luyện theo dạng và thi thử tính giờ Toán, Ngữ văn, Tiếng Anh (mỗi môn 2 đề): Tiếng Anh tự chấm, Toán và Ngữ văn có đáp án và tự chấm theo từng ý
+- Ôn thi THPT lớp 12: tổ hợp và khối xét tuyển, lộ trình và cách ôn từng môn, thi thử tính giờ các môn, kết quả thi thử, lọc điểm và chọn trường
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Ôn thi vào lớp 10 dùng chung cả nước; thêm luyện theo dạng và thi thử tính giờ Toán, Ngữ văn, Tiếng Anh (mỗi môn 2 đề): Tiếng Anh tự chấm, Toán và Ngữ văn có đáp án và tự chấm theo từng ý
+- Android: bản này yêu cầu cài apk mới
 - Hiện địa chỉ website namlinh.com.vn trên màn hình chào 3D, thanh trên cùng và cuối trang chính; bấm vào để mở website
 - Android: bản này yêu cầu cài apk mới
 - Màn hình chào 3D: câu nói của Bác chia dòng đều, chữ "em." cuối câu không còn xuống hàng một mình

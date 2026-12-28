@@ -130,10 +130,10 @@ test('tệp dữ liệu sinh ra khớp nguồn tools/thpt-data (chạy node tool
   }
 });
 
-test('giao diện: tab Chọn trường được nối và các tệp nạp đúng thứ tự', () => {
+test('giao diện: mục Lọc điểm & chọn trường được nối và các tệp nạp đúng thứ tự', () => {
   const html = fs.readFileSync(path.join(root, 'renderer/index.html'), 'utf8');
   assert.match(html, /thpt-school-logic\.js[\s\S]*thpt-school-bac\.js[\s\S]*thpt-school-trung\.js[\s\S]*thpt-school-nam\.js[\s\S]*thpt-school\.js[\s\S]*thpt-exam\.js/);
   const ex = fs.readFileSync(path.join(root, 'renderer/thpt-exam.js'), 'utf8');
-  assert.match(ex, /\['truong', 'Chọn trường'\]/);
+  assert.match(ex, /\['truong', 'Lọc điểm & chọn trường'\]/);
   assert.match(ex, /window\.ThptSchool\.panel/);
 });

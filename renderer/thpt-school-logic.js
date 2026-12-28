@@ -1,22 +1,12 @@
 // Tính điểm xét tuyển và chia nhóm "an toàn / cân nhắc / thử sức" cho khối Chọn trường của Ôn thi THPT.
 // Thuần tính toán, không đụng giao diện. Quy tắc theo Thông tư 06/2026/TT-BGDĐT (điểm ưu tiên) và bảng tổ hợp công bố 2026.
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.THPT_SCHOOL_LOGIC = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
-  // Mã môn khớp renderer/thpt-exam-data.js (ELECTIVES), thêm TO = Toán, VA = Ngữ văn (hai môn bắt buộc).
-  // TECH hiểu là Công nghệ công nghiệp (X03, X07, X27); tổ hợp dùng Công nghệ nông nghiệp (X08) chưa hỗ trợ.
-  const KHOI = {
-    A00: ['TO', 'PH', 'CH'], A01: ['TO', 'PH', 'EN'], A02: ['TO', 'PH', 'BI'],
-    B00: ['TO', 'CH', 'BI'], B03: ['TO', 'VA', 'BI'], B08: ['TO', 'BI', 'EN'],
-    C00: ['VA', 'LI', 'DI'], C01: ['TO', 'VA', 'PH'], C02: ['TO', 'VA', 'CH'], C03: ['TO', 'VA', 'LI'], C04: ['TO', 'VA', 'DI'],
-    D01: ['TO', 'VA', 'EN'], D07: ['TO', 'CH', 'EN'], D08: ['TO', 'BI', 'EN'], D09: ['TO', 'LI', 'EN'], D10: ['TO', 'DI', 'EN'],
-    D14: ['VA', 'LI', 'EN'], D15: ['VA', 'DI', 'EN'],
-    X01: ['TO', 'VA', 'GDKT'], X02: ['TO', 'VA', 'IT'], X03: ['TO', 'VA', 'TECH'], X05: ['TO', 'PH', 'GDKT'],
-    X06: ['TO', 'PH', 'IT'], X07: ['TO', 'PH', 'TECH'], X09: ['TO', 'CH', 'GDKT'],
-    X25: ['TO', 'EN', 'GDKT'], X26: ['TO', 'EN', 'IT'], X27: ['TO', 'EN', 'TECH'],
-    X70: ['VA', 'LI', 'GDKT'], X74: ['VA', 'DI', 'GDKT'], X78: ['VA', 'GDKT', 'EN'],
-  };
+  if (typeof module === 'object' && module.exports) module.exports = factory(root);
+  else root.THPT_SCHOOL_LOGIC = factory(root);
+})(typeof self !== 'undefined' ? self : this, function (root) {
+  // Bảng khối (tổ hợp xét tuyển) dùng chung với renderer/thpt-exam-data.js. TO = Toán, VA = Ngữ văn.
+  const D = (typeof module === 'object' && module.exports) ? require('./thpt-exam-data.js') : root.THPT_EXAM_DATA;
+  const KHOI = D.KHOI;
 
   const KV = { KV1: 0.75, 'KV2-NT': 0.5, KV2: 0.25, KV3: 0 };
   const DT = { none: 0, UT1: 2, UT2: 1 };
@@ -101,6 +91,8 @@
   function suggest(data, ks, opts) {
     const regions = (opts && opts.regions && opts.regions.length) ? opts.regions : Object.keys(data || {});
     const q = norm((opts && opts.query) || '');
+    const words = ((opts && opts.keywords) || []).map(norm).filter(Boolean);
+    const onlyKhoi = (opts && opts.khoi) || '';
     const best = new Map();
     for (const rg of regions) {
       const reg = data && data[rg];
@@ -108,8 +100,10 @@
       for (const sc of reg.schools) {
         for (const [name, khoiList, cut] of sc.rows) {
           if (q && !norm(name).includes(q) && !norm(sc.short || sc.name).includes(q)) continue;
+          if (words.length && !words.some((w) => norm(name).includes(w))) continue;
           let pick = null;
           for (const k of khoiList) {
+            if (onlyKhoi && k !== onlyKhoi) continue;
             if (!ks[k]) continue;
             if (!pick || ks[k].score > ks[pick].score) pick = k;
           }
@@ -130,10 +124,22 @@
     return groups;
   }
 
+  // Nhóm ngành để lọc nhanh: mỗi nhóm là các từ khóa trong tên ngành (so khớp không dấu).
+  const FIELDS = [
+    { id: 'cntt', name: 'Công nghệ thông tin', words: ['công nghệ thông tin', 'khoa học máy tính', 'kỹ thuật máy tính', 'phần mềm', 'dữ liệu', 'trí tuệ nhân tạo', 'an toàn thông tin', 'an ninh mạng', 'hệ thống thông tin', 'tin học', 'mạng máy tính'] },
+    { id: 'ky-thuat', name: 'Kỹ thuật, công nghệ', words: ['kỹ thuật', 'kĩ thuật', 'công nghệ', 'điện', 'cơ khí', 'cơ điện tử', 'tự động', 'xây dựng', 'ô tô', 'vật liệu', 'năng lượng'] },
+    { id: 'kinh-te', name: 'Kinh tế, kinh doanh', words: ['kinh tế', 'kinh doanh', 'quản trị', 'tài chính', 'ngân hàng', 'kế toán', 'kiểm toán', 'marketing', 'thương mại', 'logistics', 'bảo hiểm', 'bất động sản'] },
+    { id: 'y-duoc', name: 'Y dược, sức khỏe', words: ['y khoa', 'y học', 'y đa khoa', 'dược', 'điều dưỡng', 'răng', 'xét nghiệm', 'y tế', 'hộ sinh', 'dinh dưỡng', 'phục hồi chức năng'] },
+    { id: 'su-pham', name: 'Sư phạm, giáo dục', words: ['sư phạm', 'giáo dục'] },
+    { id: 'luat-xh', name: 'Luật, xã hội, báo chí', words: ['luật', 'xã hội', 'báo chí', 'truyền thông', 'tâm lý', 'công tác', 'chính trị', 'quan hệ công chúng'] },
+    { id: 'ngon-ngu', name: 'Ngôn ngữ, du lịch', words: ['ngôn ngữ', 'tiếng', 'du lịch', 'khách sạn', 'nhà hàng', 'quốc tế', 'đông phương'] },
+    { id: 'nong-lam', name: 'Nông lâm, môi trường', words: ['nông', 'lâm', 'thủy sản', 'môi trường', 'thú y', 'thực phẩm', 'sinh học', 'chăn nuôi'] },
+  ];
+
   // Bỏ dấu, hạ chữ thường để tìm ngành không cần gõ đúng dấu.
   function norm(s) {
     return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
   }
 
-  return { KHOI, KV, DT, KV_LABEL, DT_LABEL, BANDS, parseScore, availableKhoi, priorityBonus, khoiScores, bandOf, suggest, norm, estimateScores, SUBJECT_MAP };
+  return { KHOI, KV, DT, KV_LABEL, DT_LABEL, BANDS, FIELDS, parseScore, availableKhoi, priorityBonus, khoiScores, bandOf, suggest, norm, estimateScores, SUBJECT_MAP };
 });
