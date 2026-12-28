@@ -2,11 +2,12 @@
 // để máy của con nhận đúng khóa của mình, và gỡ máy cũ khi con đổi máy.
 // Phụ huynh xác minh bằng mã đơn + số điện thoại đã mua (giống màn hình "Xem con học").
 import { HttpError, MACHINE_RE, PLATFORM_NAME, getOrder, getSlots, ensureSlotRows } from './orders.js';
-import { ensureKids } from './kids-db.js';
+import { ensureKids, phonesOf } from './kids-db.js';
 
 const PHONE_RE = /^(0|\+84)\d{9}$/;
 const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const MAX_CHILDREN = 10;
+const MAX_LINKED = 5; // số điện thoại khác gắn thêm tối đa
 export const RELEASE_DAYS = 30; // mỗi chỗ (máy tính / điện thoại) của một đơn: gỡ máy tối đa 1 lần trong 30 ngày
 const DAY_MS = 86400000;
 const nowIso = (now) => now.toISOString();
@@ -14,6 +15,7 @@ const cleanCode = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
 const cleanName = (v) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 const cleanCid = (v) => String(v || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 16);
 const isTrial = (o) => /^TRIAL /.test(String(o.note || ''));
+const tail = (p) => '…' + String(p).slice(-3); // chỉ hiện 3 số cuối của số điện thoại gắn thêm
 const randStr = (n, abc, rand) => Array.from(rand(n), (x) => abc[x % abc.length]).join('');
 const defRand = (n) => crypto.getRandomValues(new Uint8Array(n));
 
@@ -51,7 +53,7 @@ async function ownChild(db, phone, cid) {
 }
 async function ownOrder(db, phone, code) {
   const o = await getOrder(db, cleanCode(code));
-  if (!o || o.status !== 'paid' || o.phone !== phone || isTrial(o)) throw new HttpError(404, 'Không tìm thấy đơn này trong các đơn đã mua.');
+  if (!o || o.status !== 'paid' || !(await phonesOf(db, phone)).includes(o.phone) || isTrial(o)) throw new HttpError(404, 'Không tìm thấy đơn này trong các đơn đã mua.');
   return o;
 }
 // Lần gỡ máy gần nhất của một chỗ; còn trong 30 ngày thì trả về ngày được gỡ tiếp.
@@ -65,7 +67,9 @@ async function nextRelease(db, code, platform, now) {
 // Danh sách con và các đơn của phụ huynh, kèm máy đang giữ từng chỗ và lần cuối máy đó mở app có mạng.
 export async function listChildren(db, catalog, phone, now) {
   const kids = await childrenOf(db, phone);
-  const rows = (await db.prepare("SELECT * FROM orders WHERE phone = ?1 AND status = 'paid' ORDER BY created_at").bind(phone).all()).results.filter((o) => !isTrial(o));
+  const phones = await phonesOf(db, phone);
+  const ph = phones.map((_, i) => `?${i + 1}`).join(',');
+  const rows = (await db.prepare(`SELECT * FROM orders WHERE phone IN (${ph}) AND status = 'paid' ORDER BY created_at`).bind(...phones).all()).results.filter((o) => !isTrial(o));
   const orders = [];
   for (const o of rows) {
     if (await revoked(db, o.code)) continue;
@@ -79,9 +83,9 @@ export async function listChildren(db, catalog, phone, now) {
     }
     const link = await db.prepare('SELECT cid FROM child_orders WHERE code = ?1').bind(o.code).first();
     const family = !!(await db.prepare('SELECT 1 AS x FROM family_orders WHERE code = ?1').bind(o.code).first());
-    orders.push({ code: o.code, createdAt: o.created_at, items: items.map((id) => (catalog.byId[id] && catalog.byId[id].name) || id), cid: link ? link.cid : null, family, slots: out });
+    orders.push({ code: o.code, createdAt: o.created_at, other: o.phone !== phone ? tail(o.phone) : null, items: items.map((id) => (catalog.byId[id] && catalog.byId[id].name) || id), cid: link ? link.cid : null, family, slots: out });
   }
-  return { children: kids.map((k) => ({ cid: k.cid, name: k.name, ccode: k.ccode })), orders, releaseDays: RELEASE_DAYS };
+  return { children: kids.map((k) => ({ cid: k.cid, name: k.name, ccode: k.ccode })), orders, linked: phones.slice(1).map((p) => ({ id: p, tail: tail(p) })), releaseDays: RELEASE_DAYS };
 }
 
 async function newChildCode(db, rand) {
@@ -95,7 +99,7 @@ async function newChildCode(db, rand) {
 
 // Một điểm vào cho mọi thao tác của phụ huynh: list | add | rename | remove | assign | release.
 export async function childrenAction(db, catalog, input, now = new Date(), rand = defRand) {
-  const { phone } = await parentAuth(db, input, now);
+  const { phone, machine } = await parentAuth(db, input, now);
   const action = String(input.action || 'list');
   if (action === 'add') {
     const name = cleanName(input.name);
@@ -137,6 +141,29 @@ export async function childrenAction(db, catalog, input, now = new Date(), rand 
       db.prepare('INSERT INTO order_devices (code, platform, machine, key, issued_at) VALUES (?1,?2,\'\',NULL,NULL) ON CONFLICT(code, platform) DO UPDATE SET machine = \'\', key = NULL, issued_at = NULL').bind(o.code, platform),
       db.prepare('INSERT INTO slot_releases (code, platform, machine, at) VALUES (?1,?2,?3,?4) ON CONFLICT(code, platform, machine) DO UPDATE SET at = ?4').bind(o.code, platform, cur.machine, nowIso(now)),
     ]);
+  } else if (action === 'link') {
+    // Gắn đơn mua bằng số điện thoại khác (ví dụ số của bố hoặc mẹ): phải nhập đúng mã một đơn đã thanh toán và số điện thoại của đơn đó.
+    // Gắn theo số điện thoại: mọi đơn của số đó hiện chung danh sách để gán cho con.
+    const other = String(input.linkPhone || '').replace(/[\s.\-]/g, '');
+    const code = cleanCode(input.linkCode);
+    const o = /^[A-Z0-9]{6}$/.test(code) && PHONE_RE.test(other) ? await getOrder(db, code) : null;
+    if (!o || o.status !== 'paid' || o.phone !== other || isTrial(o)) {
+      await db.prepare('INSERT INTO pin_attempts (machine, at, ok) VALUES (?1, ?2, 0)').bind(machine, nowIso(now)).run();
+      throw new HttpError(404, 'Mã đơn và số điện thoại không khớp với đơn đã thanh toán.');
+    }
+    if (await revoked(db, o.code)) throw new HttpError(403, 'Đơn này đã bị thu hồi bản quyền.');
+    if (other === phone) throw new HttpError(409, 'Đơn này đã ở trong danh sách.');
+    const linked = await phonesOf(db, phone);
+    if (!linked.includes(other)) {
+      if (linked.length - 1 >= MAX_LINKED) throw new HttpError(400, 'Gắn thêm được tối đa ' + MAX_LINKED + ' số điện thoại khác.');
+      await db.prepare('INSERT INTO parent_phone_links (phone, other, linked_at) VALUES (?1,?2,?3)').bind(phone, other, nowIso(now)).run();
+    }
+  } else if (action === 'unlink') {
+    // Bỏ gắn: đơn của số đó rời danh sách và không còn gán cho con nào ở đây.
+    const other = String(input.other || '').replace(/[\s.\-]/g, '');
+    if (!(await db.prepare('SELECT 1 AS x FROM parent_phone_links WHERE phone = ?1 AND other = ?2').bind(phone, other).first())) throw new HttpError(404, 'Không tìm thấy số điện thoại đã gắn.');
+    await db.prepare("DELETE FROM child_orders WHERE code IN (SELECT code FROM orders WHERE phone = ?1) AND cid IN (SELECT cid FROM parent_children WHERE phone = ?2)").bind(other, phone).run();
+    await db.prepare('DELETE FROM parent_phone_links WHERE phone = ?1 AND other = ?2').bind(phone, other).run();
   } else if (action !== 'list') throw new HttpError(400, 'Thao tác không hợp lệ.');
   return listChildren(db, catalog, phone, now);
 }

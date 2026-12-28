@@ -112,7 +112,7 @@
       const pick = h('select', { 'aria-label': 'Gán đơn cho con' }, h('option', { value: '' }, 'Chưa gán'), ...kids.map((k) => h('option', { value: k.cid, selected: k.cid === o.cid }, k.name)));
       pick.addEventListener('change', () => act({ action: 'assign', order: o.code, cid: pick.value }, 'Đã gán đơn NL-' + o.code + '.'));
       return h('div', { class: 'kid-order' },
-        h('p', {}, h('b', {}, 'Đơn NL-' + o.code), ' · ' + o.items.join(', ')),
+        h('p', {}, h('b', {}, 'Đơn NL-' + o.code), ' · ' + o.items.join(', '), o.other ? h('span', { class: 'meta' }, ' (mua bằng số ' + o.other + ')') : null),
         h('ul', { class: 'report-list' }, slotLine(o, 'win'), slotLine(o, 'android')),
         kids.length ? h('label', { class: 'meta' }, 'Của con: ', pick) : null);
     };
@@ -137,6 +137,21 @@
         ...loose.map((o) => orderBox(o, data.children))));
     }
     if (!data.orders.length) body.append(h('p', { class: 'meta' }, 'Chưa thấy đơn đã thanh toán nào với số điện thoại này.'));
+
+    // Đơn mua bằng số điện thoại khác (ví dụ số của bố hoặc mẹ): nhập mã một đơn và số điện thoại của đơn đó để gắn vào danh sách này.
+    const lCode = h('input', { type: 'text', maxlength: '14', placeholder: 'Mã đơn, ví dụ 3KAHFK', autocomplete: 'off', 'aria-label': 'Mã đơn mua bằng số khác' });
+    const lPhone = h('input', { type: 'tel', maxlength: '14', placeholder: 'Số điện thoại của đơn đó', autocomplete: 'off', 'aria-label': 'Số điện thoại của đơn đó' });
+    const linkBox = h('div', { class: 'goal-box' }, h('h2', {}, 'Thêm đơn khác'),
+      h('p', { class: 'meta' }, 'Đơn mua bằng số điện thoại khác (ví dụ số của bố hoặc mẹ): nhập mã một đơn và số điện thoại đã dùng khi mua đơn đó. Mọi đơn của số đó sẽ hiện chung danh sách này để gán cho con.'),
+      h('div', { class: 'license-form' }, lCode, lPhone, h('button', { type: 'button', class: 'primary', onclick: () => {
+        const c = lCode.value.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^NL(?=[A-Z0-9]{6}$)/, '');
+        const p = lPhone.value.replace(/[\s.\-]/g, '');
+        if (!/^[A-Z0-9]{6}$/.test(c) || !/^(0|\+84)\d{9}$/.test(p)) { msg.textContent = 'Kiểm tra lại mã đơn (6 ký tự) và số điện thoại.'; return; }
+        act({ action: 'link', linkCode: c, linkPhone: p }, 'Đã thêm các đơn của số ' + '…' + p.slice(-3) + '. Chọn con cho từng đơn.');
+      } }, 'Thêm đơn')));
+    (data.linked || []).forEach((l) => linkBox.append(h('p', {}, 'Đã gắn số ' + l.tail + ' ',
+      confirmBtn('Bỏ gắn', 'Các đơn của số ' + l.tail + ' sẽ rời danh sách này và không còn gán cho con ở đây.', () => act({ action: 'unlink', other: l.id }, 'Đã bỏ gắn số ' + l.tail + '.')))));
+    body.append(linkBox);
 
     const newName = h('input', { type: 'text', maxlength: '40', placeholder: 'Tên hoặc tên ở nhà, ví dụ Bé An', 'aria-label': 'Tên của con' });
     body.append(h('div', { class: 'goal-box' }, h('h2', {}, 'Thêm con'),

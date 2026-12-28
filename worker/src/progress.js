@@ -1,7 +1,7 @@
 // Phụ huynh xem kết quả học trên điện thoại. Chỉ lưu tóm tắt theo ngày (ngày × môn × lớp × chương), chỉ khi phụ huynh bật trên máy của học sinh.
 // Ba việc: máy học sinh bật/tắt/xóa (settings), máy học sinh gửi tóm tắt (push), điện thoại phụ huynh xem (view, bằng mã đơn + số điện thoại).
 import { HttpError, MACHINE_RE, getOrder, getSlots } from './orders.js';
-import { ensureKids } from './kids-db.js';
+import { ensureKids, phonesOf } from './kids-db.js';
 
 const PHONE_RE = /^(0|\+84)\d{9}$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -249,7 +249,9 @@ export async function progressView(db, catalog, input, now = new Date()) {
   if (await revoked(db, o.code)) throw new HttpError(403, 'Đơn này đã bị thu hồi bản quyền.');
 
   // Phụ huynh có thể có nhiều đơn (cùng số điện thoại, mỗi đơn một mã khóa): gom tất cả đơn đã thanh toán và chưa bị thu hồi.
-  const mine = (await db.prepare("SELECT code, items FROM orders WHERE phone = ?1 AND status = 'paid' ORDER BY created_at").bind(o.phone).all()).results;
+  // Cùng các số điện thoại phụ huynh đã gắn thêm ở "Các con và máy".
+  const phones = await phonesOf(db, o.phone);
+  const mine = (await db.prepare(`SELECT code, items FROM orders WHERE phone IN (${phones.map((_, i) => `?${i + 1}`).join(',')}) AND status = 'paid' ORDER BY created_at`).bind(...phones).all()).results;
   const all = [];
   for (const r of mine) if (r.code === o.code || !(await revoked(db, r.code))) all.push(r);
   // Phụ huynh nhiều con: hồ sơ con theo số điện thoại; chọn một con thì chỉ lấy các đơn đã gán cho con đó.

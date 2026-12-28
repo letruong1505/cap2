@@ -85,3 +85,16 @@ test('chọn con: ô chọn có "Tất cả các con", đổi con thì lưu lự
   assert.strictEqual(K.chooser([], null), null);
   assert.ok(window);
 });
+
+test('Thêm đơn khác: nhập mã đơn + số điện thoại khác thì gửi lệnh gắn; số đã gắn có nút bỏ gắn', async () => {
+  const data = Object.assign({}, DATA, { linked: [{ id: '0987654321', tail: '…321' }] });
+  const { K, document, calls, window } = load(async () => ({ ok: true, data }));
+  window.localStorage.setItem('vungbai.parentview.v1', JSON.stringify({ code: 'AAA111', phone: '0912345678' }));
+  const body = document.createElement('div');
+  await K.open(body);
+  assert.match(body.textContent, /Đã gắn số …321/);
+  const ins = body.all().filter((n) => n.tagName === 'INPUT' && /Mã đơn mua bằng số khác|Số điện thoại của đơn đó/.test(n.attrs['aria-label'] || ''));
+  ins[0].value = 'nl-ccc333'; ins[1].value = '0987.654.321';
+  await body.all().find((n) => n.tagName === 'BUTTON' && n.textContent === 'Thêm đơn').fire('click'); await tick();
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(calls[1])), { code: 'AAA111', phone: '0912345678', action: 'link', linkCode: 'CCC333', linkPhone: '0987654321' });
+});

@@ -149,3 +149,28 @@ test('xóa hồ sơ con: đơn trở về chưa gán, tên trùng bị từ ch�
   const after = await childrenAction(db, catalog, { ...auth(c1), action: 'remove', cid: r.children[0].cid }, NOW);
   assert.equal(after.children.length, 0); assert.equal(after.orders[0].cid, null);
 });
+
+test('thêm đơn khác: gắn đơn mua bằng số điện thoại khác vào cùng danh sách, gán cho con, xem báo cáo; bỏ gắn thì đơn rời đi', async () => {
+  const { db, env, fcode } = await setup();
+  const c1 = await buy(db, env, fcode, ['van-hoa-6']);
+  const mom = await pay(db, env, await createOrder(db, catalog, { name: 'Mẹ', phone: '0987654321', ids: ['van-hoa-9'], terms: T, machineId: PC_B, platform: 'win' }, NOW, rand));
+  // Sai số điện thoại: từ chối, tính một lần thử sai.
+  await assert.rejects(childrenAction(db, catalog, { ...auth(c1), action: 'link', linkCode: mom, linkPhone: '0911111111' }, NOW), (e) => e.status === 404);
+  await assert.rejects(childrenAction(db, catalog, { ...auth(c1), action: 'link', linkCode: c1, linkPhone: '0912345678' }, NOW), (e) => e.status === 409);
+  let r = await childrenAction(db, catalog, { ...auth(c1), action: 'link', linkCode: 'NL-' + mom, linkPhone: '0987 654 321' }, NOW);
+  assert.deepEqual(r.linked.map((x) => x.tail), ['…321']);
+  assert.deepEqual(r.orders.map((o) => [o.code, o.other]), [[c1, null], [mom, '…321']]);
+  r = await childrenAction(db, catalog, { ...auth(c1), action: 'add', name: 'Bình' }, NOW, rand);
+  const binh = r.children[0];
+  await childrenAction(db, catalog, { ...auth(c1), action: 'assign', order: mom, cid: binh.cid }, NOW);
+  // Máy của Bình đang giữ chỗ máy tính của đơn mẹ mua; điện thoại của Bình nhận chỗ điện thoại qua mã của Bình.
+  const ph = await syncFamily(db, env, catalog, { fcode: binh.ccode, machineId: PHONE_B, platform: 'android' }, NOW);
+  assert.deepEqual(ph.keys.map((k) => k.code), [mom]);
+  await progressSettings(db, { code: mom, machineId: PC_B, enabled: true }, NOW);
+  await progressPush(db, { code: mom, machineId: PC_B, days: [{ day: '2026-12-26', subject: 'toan', grade: 9, chapter: 'C1', correct: 5, total: 7, lessons: 1, seconds: 60 }] }, NOW);
+  const v = await progressView(db, catalog, { ...auth(c1), child: binh.cid, from: '2026-12-20', to: '2026-12-27' }, NOW);
+  assert.equal(v.rows.reduce((s, x) => s + x.total, 0), 7);
+  r = await childrenAction(db, catalog, { ...auth(c1), action: 'unlink', other: '0987654321' }, NOW);
+  assert.deepEqual(r.orders.map((o) => o.code), [c1]); assert.deepEqual(r.linked, []);
+  await assert.rejects(childrenAction(db, catalog, { ...auth(c1), action: 'assign', order: mom, cid: binh.cid }, NOW), (e) => e.status === 404);
+});

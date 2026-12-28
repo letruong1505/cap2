@@ -253,6 +253,12 @@ CREATE TABLE IF NOT EXISTS child_orders (
   assigned_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_child_orders_cid ON child_orders (cid);
+CREATE TABLE IF NOT EXISTS parent_phone_links (
+  phone TEXT NOT NULL,
+  other TEXT NOT NULL,
+  linked_at TEXT NOT NULL,
+  PRIMARY KEY (phone, other)
+);
 CREATE TABLE IF NOT EXISTS slot_releases (
   code TEXT NOT NULL,
   platform TEXT NOT NULL,
