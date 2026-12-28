@@ -2195,7 +2195,7 @@ function showThpt() {
   window.scrollTo(0, 0);
 }
 
-// Ôn thi vào lớp 10 (tặng kèm Lớp 9): kỳ thi 2027, lộ trình và cách ôn Toán, Ngữ văn, Tiếng Anh (renderer/vao10.js). Đề luyện đang biên soạn.
+// Ôn thi vào lớp 10 (tặng kèm Lớp 9), dùng chung cả nước: kỳ thi 2027, lộ trình, cách ôn, luyện theo dạng và thi thử Toán, Ngữ văn, Tiếng Anh (renderer/vao10*.js).
 const EXAM_PREP_GRADE = 9;
 function showExamPrep() {
   window.Vao10.open({ onBack: () => showSubjects(EXAM_PREP_GRADE) });
@@ -2478,7 +2478,7 @@ function showSubjects(grade) {
   if (grade === EXAM_PREP_GRADE) {
     const ex = el('button', { class: 'exam-entry', type: 'button' },
       el('span', { class: 'exam-title' }, 'Ôn thi vào lớp 10'),
-      el('span', { class: 'exam-sub' }, 'Toán, Ngữ văn, Tiếng Anh: lộ trình và cách ôn từng dạng câu · ', el('span', { class: 'soon-tag' }, 'Đề luyện sắp có')),
+      el('span', { class: 'exam-sub' }, 'Toán, Ngữ văn, Tiếng Anh: lộ trình, cách ôn từng dạng câu, luyện theo dạng và thi thử tính giờ'),
       giftBadge());
     ex.addEventListener('click', () => showExamPrep());
     box.append(ex);
