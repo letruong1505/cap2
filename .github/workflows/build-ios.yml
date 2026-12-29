@@ -27,7 +27,8 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    # Máy Mac Intel của GitHub thường có chỗ sớm hơn máy Mac arm64 (lần đầu chạy, máy arm64 chờ 15 phút không có).
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 
