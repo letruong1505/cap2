@@ -19,7 +19,7 @@ function rawPublicKey(pemPath) {
   return Buffer.from(der.subarray(-32)).toString('base64');
 }
 
-const SCRIPTS = ['mobile/native.js', 'mobile/ota-store.js', 'mobile/vendor/nacl-fast.min.js', 'mobile/mobile-config.js', 'mobile/license.js', 'mobile/api.js', 'mobile/content.js', 'mobile/packs.js', 'mobile/heartbeat.js', 'mobile/machine.js', 'mobile/updater.js', 'mobile/bridge.js', 'mobile/boot.js'];
+const SCRIPTS = ['mobile/native.js', 'mobile/ota-store.js', 'mobile/vendor/nacl-fast.min.js', 'mobile/mobile-config.js', 'mobile/license.js', 'mobile/api.js', 'mobile/content.js', 'mobile/packs.js', 'mobile/heartbeat.js', 'mobile/machine.js', 'mobile/updater.js', 'mobile/iap.js', 'mobile/bridge.js', 'mobile/boot.js'];
 
 // Chỉnh index.html cho điện thoại: nạp cầu nối trước persist-shim.js, cho phép gọi máy chủ đơn hàng, thêm viewport, sửa đường dẫn core/.
 function rewriteIndex(html, apiOrigin) {

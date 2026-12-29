@@ -1788,6 +1788,10 @@ button.link-btn:hover { text-decoration: underline; }
   .ai-card { flex-direction: column; }
 }
 
-/* Bản iPhone/iPad (App Store): ẩn nút mua, giá, bán hàng và đường dẫn ra website (Apple quy định 3.1.1). Lớp do mobile/bridge/boot.js gắn. */
-.app-store .buy-open, .app-store .grade-price, .app-store .age-card-price, .app-store .pricing-terms, .app-store #open-seller,
+/* Bản iPhone/iPad (App Store): ẩn giá niêm yết (giá Apple có thể khác), bán hàng, ưu đãi và đường dẫn ra website (Apple quy định 3.1.1).
+   Nút Mua khóa học chỉ ẩn khi app chưa có mua qua Apple (lớp iap). Lớp do mobile/bridge/boot.js gắn. */
+.app-store:not(.iap) .buy-open, .app-store .grade-price, .app-store .age-card-price, .app-store .pricing-terms, .app-store #open-seller,
 .app-store .trial-deal, .app-store .site-link, .app-store a[href^="https://namlinh.com.vn"] { display: none !important; }
+.buy-iap-row { display: flex; align-items: center; gap: 10px; }
+.buy-iap-row .buy-iname { flex: 1; }
+.buy-iap-row .buy-iap { padding: 8px 18px; white-space: nowrap; }

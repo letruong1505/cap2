@@ -1845,8 +1845,8 @@ function showLockedNotice() {
 
 // Hộp báo bài bị khóa: nút "Học bài thử" đóng hộp, nút "Nhờ bố mẹ mua" mở màn hình Mua khóa học.
 function askParentToBuy(text, title) {
-  // Bản App Store: không mời mua trong app (Apple quy định 3.1.1), chỉ báo bài chưa mở.
-  if (isAppStore()) { window.VungDialog.alert('Bài này chưa mở trên thiết bị này. Em học các bài mở sẵn trước nhé.', { title }); return; }
+  // Bản App Store chưa có mua qua Apple: không mời mua (Apple quy định 3.1.1), chỉ báo bài chưa mở.
+  if (isAppStore() && !iapReady()) { window.VungDialog.alert('Bài này chưa mở trên thiết bị này. Em học các bài mở sẵn trước nhé.', { title }); return; }
   window.VungDialog.choose(text, {
     title,
     buttons: [{ label: 'Học bài thử', value: 'try' }, { label: 'Nhờ bố mẹ mua', value: 'buy', primary: true }],
@@ -2214,11 +2214,13 @@ function showExamPrep() {
   window.scrollTo(0, 0);
 }
 
-// Bản iPhone/iPad (App Store): mobile/bridge/boot.js gắn lớp app-store. Ở bản này không có màn hình mua bằng chuyển khoản.
+// Bản iPhone/iPad (App Store): mobile/bridge/boot.js gắn lớp app-store. Bản này không có chuyển khoản/QR;
+// mua qua Apple (iapBuy) thì màn hình Mua khóa học là danh sách khóa với giá App Store (purchase.js).
 function isAppStore() { return !!(window.vungBai && window.vungBai.appStore) || document.documentElement.classList.contains('app-store'); }
+function iapReady() { return !!(window.vungBai && window.vungBai.iapBuy); }
 
 function showPurchase(preselect) {
-  if (isAppStore()) { window.VungDialog.alert('Nội dung này chưa mở trên thiết bị này.', { title: 'Chưa mở' }); return; }
+  if (isAppStore() && !iapReady()) { window.VungDialog.alert('Nội dung này chưa mở trên thiết bị này.', { title: 'Chưa mở' }); return; }
   document.getElementById('breadcrumb').textContent = '';
   window.Purchase.open({ machineId: (lastLicense && lastLicense.machineId) || '', onActivated: () => refreshLicense(), preselect });
   showOnly('purchase');

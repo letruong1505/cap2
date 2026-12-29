@@ -11,6 +11,7 @@ import { registerSeller, sellerSummary, sellerPage, adminSellers, markPayout } f
 import { partnerLinks, partnerByToken, partnerSummary, partnerPage } from './partner-portal.js';
 import { packKeys, packIndex, packFile } from './pack.js';
 import { createWebOrder, webOrderStatus, webCatalog, ipHash } from './web.js';
+import { appStorePurchase, appStoreNotify } from './appstore.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
@@ -110,6 +111,9 @@ async function route(req, env, now) {
     m = /^\/api\/app\/android\/ota\/(\d{1,9})$/.exec(path);
     if (req.method === 'GET' && m) return await androidOta(env, m[1]);
 
+    // Bản iPhone/iPad: nhận khóa từ giao dịch App Store; Apple gửi thông báo hoàn tiền về /api/appstore/notify.
+    if (req.method === 'POST' && path === '/api/appstore/purchase') return json(await appStorePurchase(db, env, catalog, await body(req), now));
+    if (req.method === 'POST' && path === '/api/appstore/notify') return json(await appStoreNotify(db, env, await body(req), now));
     if (req.method === 'POST' && path === '/api/claim-device') {
       return json(await claimDevice(db, env, catalog, await body(req), now));
     }
@@ -206,7 +210,7 @@ async function route(req, env, now) {
 // Ứng dụng Android chạy trong WebView ở địa chỉ https://localhost nên trình duyệt đòi CORS khi gọi sang máy chủ này.
 // Chỉ mở cho các địa chỉ của chính ứng dụng và chỉ cho các đường dẫn của phần mềm khách; trang quản trị và SePay không mở.
 export const APP_ORIGINS = ['https://localhost', 'http://localhost', 'capacitor://localhost'];
-const CLIENT_PATH = /^\/api\/(orders(\/[A-Za-z0-9]{6}\/status)?|trial(-offer)?|seller\/(register|summary)|pin-reset|claim-device|family\/(create|sync)|children|register-legacy|ping|pack\/(keys|index|file\/(lop\d{1,2}|course-[a-z0-9-]{1,60})-[0-9a-f]{10}\.nlp)|progress\/(settings|push|view)|app\/(android\/(latest|ota\/\d{1,9})|parent\/latest))$/;
+const CLIENT_PATH = /^\/api\/(orders(\/[A-Za-z0-9]{6}\/status)?|trial(-offer)?|seller\/(register|summary)|pin-reset|claim-device|appstore\/purchase|family\/(create|sync)|children|register-legacy|ping|pack\/(keys|index|file\/(lop\d{1,2}|course-[a-z0-9-]{1,60})-[0-9a-f]{10}\.nlp)|progress\/(settings|push|view)|app\/(android\/(latest|ota\/\d{1,9})|parent\/latest))$/;
 
 // Trang mua trên website công ty chỉ gọi được 3 đường dẫn /api/web/... (danh mục, tạo đơn, xem trạng thái đơn bằng mã đơn + số điện thoại).
 // http://localhost:8000 để anh xem thử trang trên máy trước khi tải lên hosting.

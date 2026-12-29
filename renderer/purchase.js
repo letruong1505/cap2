@@ -339,11 +339,96 @@
     } else savePending(null);
   }
 
+  // Bản iPhone/iPad (App Store): mua từng khóa qua Apple (In-App Purchase), không có QR chuyển khoản, mã đối tác hay ưu đãi.
+  // Giá lấy từ App Store (có thể khác giá niêm yết). Máy chủ cấp khóa cho điện thoại này; có số điện thoại thì nhận thêm khóa máy tính.
+  function buildAppStore() {
+    const T = window.NL_TERMS;
+    const name = h('input', { type: 'text', id: 'buy-name', autocomplete: 'off', placeholder: 'Nguyễn Văn A', maxlength: '60' });
+    const phone = h('input', { type: 'tel', id: 'buy-phone', autocomplete: 'off', placeholder: '09xx xxx xxx', maxlength: '15', inputmode: 'tel' });
+    name.value = st.name; phone.value = st.phone;
+    name.addEventListener('input', () => { st.name = name.value; });
+    phone.addEventListener('input', () => { st.phone = phone.value; });
+    const status = h('p', { class: 'buy-status', 'aria-live': 'polite' });
+    const agree = h('input', { type: 'checkbox', id: 'buy-agree', checked: st.agreed });
+    agree.addEventListener('change', () => { st.agreed = agree.checked; status.textContent = ''; });
+    const info = () => ({ name: st.name.trim(), phone: normPhone(st.phone) });
+    const ready = () => {
+      if (!st.agreed) { status.textContent = 'Anh/Chị đánh dấu đồng ý Điều khoản trước khi mua.'; agree.focus(); return false; }
+      if (st.phone.trim() && !phoneOk(st.phone)) { status.textContent = 'Số điện thoại chưa đúng. Có thể bỏ trống nếu chỉ dùng trên điện thoại này.'; phone.focus(); return false; }
+      return true;
+    };
+    const buttons = [];
+    const busy = (on) => buttons.forEach((b) => { b.disabled = on || b.dataset.na === '1'; });
+    const prices = {};
+    const rows = CATALOG.map((c) => h('fieldset', { class: 'buy-group' }, h('legend', {}, c.group),
+      c.fee ? h('p', { class: 'buy-fee' }, c.fee) : null,
+      c.items.map((x) => {
+        const cv = window.NL_COVERS ? window.NL_COVERS.coverFor(x.id) : '';
+        const price = h('span', { class: 'buy-iprice' }, '...');
+        prices[x.id] = price;
+        const btn = h('button', { type: 'button', class: 'primary buy-iap', 'data-na': '1', disabled: true, onclick: async () => {
+          if (!ready()) return;
+          busy(true); status.textContent = 'Đang mở thanh toán của Apple...';
+          try {
+            const r = await window.vungBai.iapBuy(x.id, info());
+            if (r && r.ok) {
+              status.textContent = 'Đã mở khóa ' + x.name + '.' + (r.code ? ' Mã đơn NL-' + r.code + (info().phone ? ' (dùng cùng số điện thoại để nhận khóa trên máy tính).' : '.') : '');
+              if (ctx.onActivated) ctx.onActivated();
+            } else if (r && r.cancelled) status.textContent = '';
+            else status.textContent = (r && r.error) || 'Chưa mua được, vui lòng thử lại.';
+          } catch (e) { status.textContent = 'Chưa mua được: ' + (e && e.message ? e.message : e); }
+          busy(false);
+        } }, 'Mua');
+        buttons.push(btn);
+        return h('div', { class: 'buy-item buy-iap-row' + (cv ? ' has-cover' : '') },
+          cv ? h('img', { class: 'buy-cover', src: cv, alt: '', loading: 'lazy' }) : null,
+          h('span', { class: 'buy-iname' }, x.name, h('small', {}, x.note)), price, btn);
+      })));
+    const restore = h('button', { type: 'button', onclick: async () => {
+      busy(true); restore.disabled = true; status.textContent = 'Đang khôi phục các khóa đã mua bằng Apple ID này...';
+      try {
+        const r = await window.vungBai.iapRestore(info());
+        status.textContent = !r || !r.total ? 'Apple ID này chưa mua khóa học nào.' : 'Đã khôi phục ' + r.restored + '/' + r.total + ' khóa học.' + (r.errors && r.errors.length ? ' ' + r.errors[0] : '');
+        if (r && r.restored && ctx.onActivated) ctx.onActivated();
+      } catch (e) { status.textContent = 'Chưa khôi phục được: ' + (e && e.message ? e.message : e); }
+      restore.disabled = false; busy(false);
+    } }, 'Khôi phục giao dịch đã mua');
+    const terms = h('div', { class: 'buy-terms', tabindex: '0', role: 'region', 'aria-label': 'Điều khoản mua và sử dụng' },
+      h('p', { class: 'muted' }, 'Điều khoản mua và sử dụng của Nam Linh Technology, phiên bản ' + T.version),
+      T.sections.map(([t, ps]) => h('section', {}, h('h4', {}, t), ps.map((p) => h('p', {}, p)))));
+    root.replaceChildren(
+      h('h1', {}, 'Mua khóa học'),
+      h('p', { class: 'screen-sub' }, 'Thanh toán qua Apple. Mỗi khóa dùng vĩnh viễn trên điện thoại này và 1 máy tính.'),
+      h('div', { class: 'buy-main' },
+        h('section', { class: 'buy-card' }, h('h2', {}, h('span', { class: 'buy-n' }, '1'), 'Thông tin phụ huynh (không bắt buộc)'),
+          h('div', { class: 'buy-fields' },
+            h('label', { for: 'buy-name' }, 'Họ và tên', name),
+            h('label', { for: 'buy-phone' }, 'Số điện thoại', phone)),
+          h('p', { class: 'muted' }, 'Nhập số điện thoại nếu muốn học thêm trên máy tính: trên máy tính, vào mục "Đã mua ở thiết bị khác?" và nhập mã đơn cùng số điện thoại này.')),
+        h('section', { class: 'buy-card' }, h('h2', {}, h('span', { class: 'buy-n' }, '2'), 'Điều khoản'), terms,
+          h('label', { class: 'buy-agree', for: 'buy-agree' }, agree,
+            h('span', {}, 'Tôi là phụ huynh, người giám hộ hoặc người từ đủ 18 tuổi, đã đọc và đồng ý Điều khoản mua và sử dụng của Nam Linh Technology.')),
+          h('p', { class: 'muted' }, 'Hoàn tiền cho giao dịch qua Apple theo chính sách của Apple.')),
+        h('section', { class: 'buy-card' }, h('h2', {}, h('span', { class: 'buy-n' }, '3'), 'Chọn khóa học'), status, rows, restore)));
+    window.vungBai.iapProducts(ALL.map((x) => x.id)).then((list) => {
+      const got = {}; (list || []).forEach((p) => { got[p.id] = p; });
+      buttons.forEach((b, i) => {
+        const x = ALL[i]; const p = got[x.id];
+        prices[x.id].textContent = p ? p.price : 'Chưa bán trên App Store';
+        b.dataset.na = p ? '0' : '1'; b.disabled = !p;
+      });
+    }).catch(() => {
+      Object.values(prices).forEach((e) => { e.textContent = ''; });
+      status.textContent = 'Chưa kết nối được App Store. Kiểm tra mạng rồi mở lại màn hình này.';
+    });
+  }
+
   window.Purchase = {
     open(c) {
       ctx = c || ctx;
-      if (ctx.preselect && window.NL_CATALOG.byId[ctx.preselect]) st.picks.add(ctx.preselect);
       root = document.getElementById('purchase-body');
+      if (window.vungBai && window.vungBai.appStore && window.vungBai.iapBuy) { buildAppStore(); return; }
+      if (ctx.preselect && window.NL_CATALOG.byId[ctx.preselect]) st.picks.add(ctx.preselect);
       stopPoll();
       build();
       const pending = !st.order && loadPending();

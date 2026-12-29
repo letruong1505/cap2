@@ -28,10 +28,62 @@ test('boot.js: iOS tắt cập nhật trong app, gắn lớp app-store, vẫn d�
   assert.match(src, /platform: 'android', os: IOS \? 'ios' : 'android', appStore: IOS/);
 });
 
-test('giao diện: bản app-store ẩn nút mua, giá, bán hàng và không mở màn hình Mua khóa học', () => {
+test('giao diện: bản app-store ẩn giá niêm yết, bán hàng; chỉ mở màn hình Mua khi có mua qua Apple', () => {
   const css = fs.readFileSync(path.join(ROOT, 'renderer', 'styles.css'), 'utf8');
-  for (const sel of ['.app-store .buy-open', '.app-store .grade-price', '.app-store #open-seller', '.app-store .site-link']) assert.ok(css.includes(sel), sel);
+  for (const sel of ['.app-store:not(.iap) .buy-open', '.app-store .grade-price', '.app-store #open-seller', '.app-store .site-link']) assert.ok(css.includes(sel), sel);
   const app = fs.readFileSync(path.join(ROOT, 'renderer', 'app.js'), 'utf8');
-  assert.match(app, /function showPurchase\(preselect\) \{\n  if \(isAppStore\(\)\)/);
+  assert.match(app, /function showPurchase\(preselect\) \{\n  if \(isAppStore\(\) && !iapReady\(\)\)/);
   assert.match(app, /VungSeller && !isAppStore\(\)/);
+});
+
+// Mua qua Apple: chỉ báo Apple "finish" sau khi máy chủ đã cấp khóa và app đã kích hoạt.
+const Iap = require('../mobile/bridge/iap.js');
+const nacl = require('../mobile/vendor/nacl-fast.min.js');
+function fakeStore(over = {}) {
+  const log = { finished: [], purchased: [], listeners: {} };
+  const plugin = {
+    products: async ({ ids }) => ({ products: ids.filter((i) => !i.endsWith('van_hoa_12')).map((id) => ({ id, title: id, price: '399.000 ₫' })) }),
+    purchase: async ({ productId, token }) => { log.purchased.push({ productId, token }); return over.purchase || { status: 'purchased', transactionId: '55', originalTransactionId: '55', productId }; },
+    sync: async () => {}, owned: async () => ({ transactions: [{ transactionId: '1', productId: 'vn.namlinh.educenter.van_hoa_6' }, { transactionId: '2', productId: 'vn.namlinh.educenter.gia_su_ai', revoked: true }] }),
+    unfinished: async () => ({ transactions: [{ transactionId: '9', productId: 'vn.namlinh.educenter.van_hoa_7' }] }),
+    finish: async ({ transactionId }) => { log.finished.push(transactionId); return { finished: true }; },
+    addListener: (ev, cb) => { log.listeners[ev] = cb; },
+  };
+  return { plugin, log };
+}
+const makeIap = (plugin, client, activated) => Iap.create({ plugin, client, machineId: 'ABCD-1234-5678', nacl, activate: (k) => { activated.push(k); return { status: 'ok' }; } });
+
+test('iap: mua → gửi mã giao dịch lên máy chủ → kích hoạt khóa → finish; giá theo App Store', async () => {
+  const { plugin, log } = fakeStore(); const sent = []; const activated = [];
+  const client = { appStorePurchase: async (x) => { sent.push(x); return { ok: true, data: { key: 'NL1-x', code: 'ABCDEF' } }; } };
+  const iap = makeIap(plugin, client, activated);
+  const list = await iap.products(['van-hoa-6', 'van-hoa-12']);
+  assert.deepStrictEqual(list.map((p) => p.id), ['van-hoa-6']);
+  const r = await iap.buy('van-hoa-9', { name: 'A', phone: '0912345678' });
+  assert.strictEqual(r.ok, true); assert.strictEqual(r.code, 'ABCDEF'); assert.strictEqual(r.item, 'van-hoa-9');
+  assert.strictEqual(log.purchased[0].productId, 'vn.namlinh.educenter.van_hoa_9');
+  assert.match(log.purchased[0].token, /^[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/);
+  assert.deepStrictEqual(sent[0], { transactionId: '55', name: 'A', phone: '0912345678' });
+  assert.deepStrictEqual(activated, ['NL1-x']); assert.deepStrictEqual(log.finished, ['55']);
+});
+
+test('iap: mất mạng thì không finish (lần sau gửi lại); hủy hoặc chờ duyệt thì không gửi gì', async () => {
+  const off = fakeStore(); const activated = [];
+  const r = await makeIap(off.plugin, { appStorePurchase: async () => ({ ok: false, offline: true }) }, activated).buy('van-hoa-9');
+  assert.strictEqual(r.ok, false); assert.strictEqual(r.offline, true); assert.deepStrictEqual(off.log.finished, []);
+  for (const status of ['cancelled', 'pending']) {
+    const s = fakeStore({ purchase: { status } }); let called = 0;
+    const x = await makeIap(s.plugin, { appStorePurchase: async () => { called++; return { ok: true, data: { key: 'k' } }; } }, []).buy('van-hoa-9');
+    assert.strictEqual(x.ok, false); assert.strictEqual(called, 0);
+  }
+});
+
+test('iap: khôi phục bỏ giao dịch đã hoàn tiền; mở app gửi lại giao dịch chưa xong', async () => {
+  const { plugin, log } = fakeStore(); const sent = [];
+  const iap = makeIap(plugin, { appStorePurchase: async (x) => { sent.push(x.transactionId); return { ok: true, data: { key: 'k' + x.transactionId, code: 'C' } }; } }, []);
+  const r = await iap.restore({});
+  assert.deepStrictEqual([r.total, r.restored], [1, 1]);
+  assert.strictEqual(await iap.resume(), 1);
+  assert.deepStrictEqual(sent, ['1', '9']); assert.deepStrictEqual(log.finished, ['1', '9']);
+  assert.strictEqual(typeof log.listeners.transaction, 'function');
 });

@@ -1,9 +1,9 @@
 // Dựng đối tượng window.vungBai cho điện thoại, cùng các hàm với main/preload.js (Windows).
 // Mọi phụ thuộc (lưu trữ, mạng, thư viện chữ ký, mã thiết bị) được truyền vào để kiểm thử bằng Node.
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./license.js'), require('./api.js'), require('./content.js'), require('./heartbeat.js'), require('./machine.js'), require('./packs.js'));
-  else root.NLMobileBridge = factory(root.NLMobileLicense, root.NLMobileApi, root.NLMobileContent, root.NLMobileHeartbeat, root.NLMobileMachine, root.NLMobilePacks);
-})(typeof self !== 'undefined' ? self : this, function (License, Api, Content, Heartbeat, Machine, Packs) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./license.js'), require('./api.js'), require('./content.js'), require('./heartbeat.js'), require('./machine.js'), require('./packs.js'), require('./iap.js'));
+  else root.NLMobileBridge = factory(root.NLMobileLicense, root.NLMobileApi, root.NLMobileContent, root.NLMobileHeartbeat, root.NLMobileMachine, root.NLMobilePacks, root.NLMobileIap);
+})(typeof self !== 'undefined' ? self : this, function (License, Api, Content, Heartbeat, Machine, Packs, Iap) {
   'use strict';
   var USER_PREFIX = 'nl-userstore:';
 
@@ -113,7 +113,15 @@
       storeAll: function () { try { return userStore.all() || {}; } catch (e) { return {}; } },
       storeSet: function (k, v) { try { userStore.set(String(k), v); } catch (e) { /* bỏ qua */ } },
     };
-    return { api: api, heartbeat: heartbeat, license: lic, client: client, updater: up, packs: packs };
+    // Bản iPhone/iPad: mua khóa học qua Apple (o.iapPlugin là plugin NLStore). Không có plugin thì không có các hàm iap*.
+    var iap = o.iapPlugin && Iap ? Iap.create({ plugin: o.iapPlugin, client: client, machineId: machineId, nacl: o.nacl, activate: function (k) { return afterActivate(lic.activate(k)); } }) : null;
+    if (iap) {
+      api.iapProducts = function (ids) { return iap.products(ids); };
+      api.iapBuy = function (id, info) { return iap.buy(id, info); };
+      api.iapRestore = function (info) { return iap.restore(info); };
+      api.iapResume = function () { return iap.resume(); };
+    }
+    return { api: api, heartbeat: heartbeat, license: lic, client: client, updater: up, packs: packs, iap: iap };
   }
 
   // Bản sao dữ liệu người dùng (PIN, tiến độ...) lưu song song với localStorage, để khôi phục khi localStorage bị xóa.

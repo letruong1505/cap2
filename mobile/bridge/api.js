@@ -56,6 +56,8 @@
       // Xin khoá giải mã gói nội dung các lớp đang có bản quyền (khớp main/orders.js).
       packKeys: function (x) { x = x || {}; return call('POST', '/api/pack/keys', { machineId: machineId(), keys: Array.isArray(x.keys) ? x.keys.slice(0, 10).map(String) : [] }); },
       ping: function (x) { x = x || {}; return call('POST', '/api/ping', { machineId: machineId(), ids: Array.isArray(x.ids) ? x.ids.map(String) : [], version: s(x.version) }); },
+      // Bản iPhone/iPad: gửi mã giao dịch App Store, máy chủ hỏi Apple rồi cấp khóa cho chỗ điện thoại của đơn (tên, số điện thoại không bắt buộc).
+      appStorePurchase: function (x) { x = x || {}; return call('POST', '/api/appstore/purchase', { transactionId: s(x.transactionId).slice(0, 30), machineId: machineId(), name: s(x.name).slice(0, 80), phone: s(x.phone).slice(0, 15) }); },
       orderStatus: function (code) { return call('GET', '/api/orders/' + encodeURIComponent(s(code).slice(0, 6)) + '/status?machine=' + encodeURIComponent(machineId())); },
     };
   }
