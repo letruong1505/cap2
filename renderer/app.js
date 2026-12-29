@@ -1845,6 +1845,8 @@ function showLockedNotice() {
 
 // Hộp báo bài bị khóa: nút "Học bài thử" đóng hộp, nút "Nhờ bố mẹ mua" mở màn hình Mua khóa học.
 function askParentToBuy(text, title) {
+  // Bản App Store: không mời mua trong app (Apple quy định 3.1.1), chỉ báo bài chưa mở.
+  if (isAppStore()) { window.VungDialog.alert('Bài này chưa mở trên thiết bị này. Em học các bài mở sẵn trước nhé.', { title }); return; }
   window.VungDialog.choose(text, {
     title,
     buttons: [{ label: 'Học bài thử', value: 'try' }, { label: 'Nhờ bố mẹ mua', value: 'buy', primary: true }],
@@ -1925,7 +1927,8 @@ function renderTrialOffer(license) {
   const dkey = m ? 'nl-trial-offer-dismiss' : '';
   let dismissed = '';
   try { dismissed = window.localStorage.getItem('nl-trial-offer-dismiss') || ''; } catch { dismissed = ''; }
-  if (!m || dismissed === window.TrialOffer.dismissKey(m.stage)) { box.hidden = true; box.replaceChildren(); return; }
+  // Bản App Store chỉ giữ lời mời dùng thử, không có banner mời mua và ưu đãi giảm giá.
+  if (!m || dismissed === window.TrialOffer.dismissKey(m.stage) || (isAppStore() && m.stage !== 'start')) { box.hidden = true; box.replaceChildren(); return; }
   const buy = el('button', { type: 'button', class: 'primary' }, m.buy);
   buy.addEventListener('click', () => { if (m.stage === 'start') openTrialForm(); else showPurchase(); });
   const later = el('button', { type: 'button' }, 'Để sau');
@@ -2211,7 +2214,11 @@ function showExamPrep() {
   window.scrollTo(0, 0);
 }
 
+// Bản iPhone/iPad (App Store): mobile/bridge/boot.js gắn lớp app-store. Ở bản này không có màn hình mua bằng chuyển khoản.
+function isAppStore() { return !!(window.vungBai && window.vungBai.appStore) || document.documentElement.classList.contains('app-store'); }
+
 function showPurchase(preselect) {
+  if (isAppStore()) { window.VungDialog.alert('Nội dung này chưa mở trên thiết bị này.', { title: 'Chưa mở' }); return; }
   document.getElementById('breadcrumb').textContent = '';
   window.Purchase.open({ machineId: (lastLicense && lastLicense.machineId) || '', onActivated: () => refreshLicense(), preselect });
   showOnly('purchase');
@@ -2613,7 +2620,7 @@ async function init() {
     }
     // Bán hàng: đăng ký cần phụ huynh xác nhận bằng mã PIN phụ huynh (bắt buộc đã đặt PIN).
     const openSeller = document.getElementById('open-seller');
-    if (window.vungBai.sellerRegister && window.VungSeller) {
+    if (window.vungBai.sellerRegister && window.VungSeller && !isAppStore()) {
       const guardian = async () => {
         const ls = window.localStorage;
         if (!window.VungPin || !window.VungPin.isSet(ls)) { await window.VungDialog.alert('Hãy nhờ phụ huynh đặt mã PIN ở mục "Báo cáo cho phụ huynh" trước, rồi quay lại đăng ký bán hàng.', { title: 'Cần mã PIN phụ huynh' }); return false; }

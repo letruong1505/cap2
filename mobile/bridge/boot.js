@@ -5,6 +5,10 @@
   if (window.vungBai) return; // đang chạy trong Electron (Windows): đã có cầu nối riêng
   var cfg = window.NL_MOBILE_CONFIG;
   if (!cfg || !window.nacl) return;
+  // Bản iPhone/iPad (App Store): Apple không cho tự cài bản mới ngoài App Store và không cho mua nội dung số bằng chuyển khoản
+  // trong app (quy định 3.1.1), nên tắt cập nhật trong app và gắn lớp app-store để giao diện ẩn phần mua, giá, bán hàng.
+  var IOS = !!(window.NL_NATIVE && window.NL_NATIVE.os === 'ios');
+  if (IOS) document.documentElement.classList.add('app-store');
 
   var ls = window.localStorage;
   // Mã thiết bị: ưu tiên mã do Android cấp (qua plugin Device của Capacitor); không có thì dùng mã ngẫu nhiên lưu cục bộ (chạy thử trên trình duyệt).
@@ -54,7 +58,7 @@
   var rawSet = Storage.prototype.setItem; var rawGet = Storage.prototype.getItem; var rawRemove = Storage.prototype.removeItem;
   // Cập nhật ứng dụng: chỉ bật khi chạy trong apk có trang khởi động OTA (NL_NATIVE) và kho gói (NLOtaStore).
   var updater = null;
-  if (window.NL_NATIVE && window.NLOtaStore && window.NLMobileUpdater && window.NL_NATIVE.otaPublicKey) {
+  if (!IOS && window.NL_NATIVE && window.NLOtaStore && window.NLMobileUpdater && window.NL_NATIVE.otaPublicKey) {
     updater = window.NLMobileUpdater.create({
       fetchFn: function (u, i) { return fetch(u, i); }, baseUrl: function () { return cfg.ordersBaseUrl; }, nacl: window.nacl,
       b64uToBytes: window.NLMobileLicense.b64uToBytes, otaPublicKey: window.NLMobileLicense.b64uToBytes(window.NL_NATIVE.otaPublicKey.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')),
@@ -91,7 +95,8 @@
   // nên dùng bản sao lưu trực tiếp trên localStorage ngay từ đầu.
   var mirror = window.NLMobileBridge.mirrorUserStore(ls, rawGet, rawSet, rawRemove);
   var names = ['loadManifest', 'loadLesson', 'appInfo', 'productInfo', 'loadLicense', 'activateLicense', 'removeLicense', 'createOrder', 'trialOffer', 'startTrial', 'sellerRegister', 'sellerSummary', 'pinReset', 'orderStatus', 'claimDevice', 'familySync', 'progressSettings', 'progressPush', 'progressView', 'updateStatus', 'checkUpdate', 'downloadUpdate', 'installUpdate', 'packsStatus', 'packsSync', 'courseContent'];
-  var proxy = { version: cfg.version || 'android', platform: 'android',
+  // platform 'android' nghĩa là "điện thoại" (máy chủ chỉ chia chỗ máy tính / điện thoại), iPhone dùng chung chỗ điện thoại.
+  var proxy = { version: cfg.version || 'android', platform: 'android', os: IOS ? 'ios' : 'android', appStore: IOS,
     storeAll: function () { return mirror.all(); }, storeSet: function (k, v) { mirror.set(String(k), v); },
     onUpdate: function (cb) { ready.then(function (b) { b.api.onUpdate(cb); }); },
     onLicenseChanged: function (cb) { ready.then(function (b) { b.api.onLicenseChanged(cb); }); },
@@ -103,7 +108,7 @@
   if (tts && tts.speak) {
     proxy.speak = function (text) {
       return Promise.resolve(tts.stop ? tts.stop() : null).catch(function () {}).then(function () {
-        return tts.speak({ text: String(text).slice(0, 200), lang: 'en-US', rate: 0.85, pitch: 1, volume: 1, category: 'ambient' });
+        return tts.speak({ text: String(text).slice(0, 200), lang: 'en-US', rate: 0.85, pitch: 1, volume: 1, category: IOS ? 'playback' : 'ambient' });
       }).then(function () { return { ok: true }; }, function (e) { return { ok: false, error: String(e && e.message || e) }; });
     };
   }

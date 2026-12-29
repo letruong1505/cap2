@@ -1787,3 +1787,7 @@ button.link-btn:hover { text-decoration: underline; }
   .ord-btn { width: 40px; height: 40px; }
   .ai-card { flex-direction: column; }
 }
+
+/* Bản iPhone/iPad (App Store): ẩn nút mua, giá, bán hàng và đường dẫn ra website (Apple quy định 3.1.1). Lớp do mobile/bridge/boot.js gắn. */
+.app-store .buy-open, .app-store .grade-price, .app-store .age-card-price, .app-store .pricing-terms, .app-store #open-seller,
+.app-store .trial-deal, .app-store .site-link, .app-store a[href^="https://namlinh.com.vn"] { display: none !important; }

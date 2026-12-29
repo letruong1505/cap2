@@ -2,15 +2,17 @@
   "name": "nam-linh-educenter-mobile",
   "version": "1.0.0",
   "private": true,
-  "description": "Vỏ Capacitor cho bản Android của Nam Linh Educenter. Giao diện và cầu nối nằm ngoài thư mục này (xem tools/build-mobile-www.js).",
+  "description": "Vỏ Capacitor cho bản Android và iOS của Nam Linh Educenter. Giao diện và cầu nối nằm ngoài thư mục này (xem tools/build-mobile-www.js).",
   "scripts": {
-    "sync": "cap sync android"
+    "sync": "cap sync android",
+    "sync:ios": "cap sync ios"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^8.0.2",
     "@capacitor/android": "^8.6.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/device": "^8.0.3",
+    "@capacitor/ios": "^8.6.2",
     "@capacitor/local-notifications": "^8.3.1"
   },
   "devDependencies": {

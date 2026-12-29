@@ -1,0 +1,128 @@
+name: Build iOS (iPhone, iPad)
+
+# Bản iPhone/iPad của Nam Linh Educenter (vỏ Capacitor, dùng chung giao diện với Windows và Android).
+#  - Đẩy code lên nhánh ios/** hoặc feature/ios-**: chỉ build thử cho Simulator, không ký, không gửi đi đâu.
+#  - Chạy tay (workflow_dispatch):
+#      upload = false: build thử như trên, tải bản Simulator ở mục Artifacts.
+#      upload = true : ký bằng tài khoản Apple Developer và gửi lên App Store Connect (TestFlight).
+#                      Cần đủ secrets IOS_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64 (xem mobile/ios/HUONG-DAN-IOS.md).
+#    Gửi lên TestFlight chưa phải phát hành: bản chỉ lên App Store khi anh tự bấm gửi duyệt trong App Store Connect.
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'Ký và gửi lên App Store Connect (TestFlight)'
+        type: boolean
+        default: false
+  push:
+    branches: ['ios/**', 'feature/ios-**']
+    paths:
+      - 'mobile/**'
+      - 'renderer/**'
+      - 'core/**'
+      - 'product/**'
+      - 'tools/build-mobile-www.js'
+      - '.github/workflows/build-ios.yml'
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Chọn Xcode mới nhất trên máy build
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          echo "Dùng $XC"
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+
+      - name: Kiểm tra cầu nối điện thoại và bản quyền
+        run: node --test tests/mobile-bridge.test.js tests/mobile-ios.test.js tests/license.test.js tests/pack-mobile.test.js
+
+      - name: Đặt số bản
+        run: |
+          echo "NL_VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "NL_VERSION_NAME=1.0.${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "NL_UPLOAD=${{ github.event_name == 'workflow_dispatch' && inputs.upload && 'true' || 'false' }}" >> "$GITHUB_ENV"
+
+      # Giống bản Android: khi gửi lên TestFlight và đã có PACK_MASTER thì app chỉ giữ mục lục và bài học thử,
+      # nội dung khóa đã mua tải từ R2 (gói đã được bản Android/Windows đẩy lên). Build thử thì giữ đủ nội dung.
+      - name: Tách nội dung khóa học (chỉ khi gửi TestFlight)
+        if: env.NL_UPLOAD == 'true'
+        env:
+          PACK_MASTER: ${{ secrets.PACK_MASTER }}
+        run: |
+          if [ -z "$PACK_MASTER" ]; then echo "Chưa đặt PACK_MASTER: app giữ đủ nội dung."; exit 0; fi
+          node tools/build-packs.js --out packs-out --prune
+
+      - name: Gói giao diện và nội dung (www) cho iOS
+        run: node tools/build-mobile-www.js --os ios --version "$NL_VERSION_NAME" --version-code "$NL_VERSION_CODE" --commit "${GITHUB_SHA::7}"
+
+      - name: Cài Capacitor và đồng bộ vào dự án iOS
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npx cap sync ios
+
+      - name: Build thử cho Simulator (không ký)
+        if: env.NL_UPLOAD != 'true'
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            MARKETING_VERSION="$NL_VERSION_NAME" CURRENT_PROJECT_VERSION="$NL_VERSION_CODE" \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app | head -1)
+          cd "$(dirname "$APP")" && ditto -c -k --keepParent "$(basename "$APP")" "$RUNNER_TEMP/NamLinhEducenter-Simulator.zip"
+          ls -la "$RUNNER_TEMP/NamLinhEducenter-Simulator.zip"
+
+      - name: Upload bản Simulator
+        if: env.NL_UPLOAD != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nam-linh-educenter-ios-simulator
+          path: ${{ runner.temp }}/NamLinhEducenter-Simulator.zip
+
+      # Ký tự động bằng khóa API App Store Connect (quyền Admin): Xcode tự tạo chứng chỉ phân phối và hồ sơ cấp phép.
+      - name: Ký và gửi lên App Store Connect (TestFlight)
+        if: env.NL_UPLOAD == 'true'
+        working-directory: mobile/ios/App
+        env:
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          if [ -z "$TEAM_ID" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8_BASE64" ]; then
+            echo "Thiếu secrets IOS_TEAM_ID / ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_P8_BASE64: không ký được, dừng."; exit 1
+          fi
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          echo "$ASC_KEY_P8_BASE64" | base64 -d > "$KEY"
+          AUTH="-allowProvisioningUpdates -authenticationKeyPath $KEY -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="$NL_VERSION_NAME" CURRENT_PROJECT_VERSION="$NL_VERSION_CODE" \
+            $AUTH archive | tail -40
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" $AUTH | tail -40
+          rm -f "$KEY"
+          echo "Đã gửi bản $NL_VERSION_NAME ($NL_VERSION_CODE) lên App Store Connect. Vào TestFlight để cài thử."
