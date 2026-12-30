@@ -146,19 +146,62 @@
         h('button', { type: 'button', class: 'vao10-go', onclick: () => go('thi-thu') }, 'Mở mục Thi thử')));
   }
 
+  // Điểm thi thử của một môn (mọi đề, kể cả đề trộn), theo thời gian.
+  function subjectRows(sid) {
+    const all = readJson(SCORE_KEY);
+    return Object.entries(all).filter(([id]) => id.split('-')[0] === sid).flatMap(([, a]) => (Array.isArray(a) ? a : [])).sort((x, y) => x.t - y.t);
+  }
+  const trendBars = (series) => h('span', { class: 'thi-trend', 'aria-hidden': 'true' }, series.map((v) => {
+    const i = h('i', {}); i.style.height = `${Math.max(3, Math.round((v / 10) * 28))}px`; return i;
+  }));
+  function resultsCard() {
+    const TT = window.ThiThu;
+    if (!TT) return null;
+    const st = C.SUBJECTS.map((s) => [s, TT.stats(subjectRows(s.id))]);
+    if (!st.some(([, x]) => x)) return card('Kết quả thi thử', h('p', { class: 'muted' }, 'Chưa có điểm. Làm một đề bên dưới, điểm từng lần sẽ hiện ở đây để em theo dõi tiến bộ.'));
+    const rows = st.map(([s, x]) => h('div', { class: 'vao10-exam-row' },
+      h('div', {}, h('b', {}, s.name), h('div', { class: 'muted' }, x
+        ? `Gần nhất ${fmt(x.last)} · cao nhất ${fmt(x.best)} · trung bình 3 lần gần nhất ${fmt(x.avg3)} · ${x.n} lần${x.n >= 2 ? (x.trend > 0 ? ` · tăng ${fmt(x.trend)}` : x.trend < 0 ? ` · giảm ${fmt(-x.trend)}` : ' · giữ nguyên') : ''}`
+        : 'Chưa thi thử')),
+      x && x.series.length >= 2 ? trendBars(x.series) : null));
+    const full = st.every(([, x]) => x);
+    const sum = full ? st.reduce((a, [, x]) => a + x.avg3, 0) : null;
+    return card('Kết quả thi thử', rows,
+      h('p', { class: 'vao10-goal' }, full
+        ? `Tổng 3 môn ước tính: ${fmt(sum)}/30 (mỗi môn lấy trung bình 3 lần gần nhất, thang 10).`
+        : 'Thi thử đủ 3 môn để xem tổng điểm ước tính.'),
+      h('p', { class: 'muted' }, 'Điểm xét tuyển thật tùy tỉnh: có nơi nhân hệ số Toán, Ngữ văn, và còn cộng điểm ưu tiên, khuyến khích.'));
+  }
+
   function panelThiThu() {
+    const TT = window.ThiThu;
+    const runs = TT ? TT.readRuns() : {};
+    const doing = (id) => (runs[`vao10-${id}`] ? ' · đang làm dở' : '');
     return h('div', {},
       card('Thi thử như thi thật', list([
-        'Mỗi đề tính giờ như thi thật; hết giờ bài tự nộp.',
-        'Tiếng Anh: phần mềm tự chấm và giải thích từng câu.',
+        'Mỗi đề tính giờ như thi thật; hết giờ bài tự nộp. Đồng hồ chạy theo giờ thật, kể cả khi em tạm thoát app.',
+        'Tắt app giữa chừng thì mở lại đề để làm tiếp; bài đã chọn và bài đã gõ được giữ.',
+        'Tiếng Anh: phần mềm tự chấm và giải thích từng câu. Có bảng câu để xem câu nào chưa làm, câu nào cần xem lại.',
         'Toán và Ngữ văn: em làm ra giấy (Ngữ văn có thể gõ bài vào ô), nộp bài rồi xem đáp án và tự chấm theo từng ý. Nên nhờ thầy cô hoặc bố mẹ chấm cùng.',
+        'Đề trộn ngẫu nhiên (Toán, Tiếng Anh): mỗi lần là một đề mới ghép từ các đề, giữ đúng cấu trúc và thang điểm.',
       ])),
-      ...C.SUBJECTS.map((s) => card(s.name, (D.EXAMS[s.id] || []).map((e) => {
-        const last = lastScore(e.id);
-        return h('div', { class: 'vao10-exam-row' },
-          h('div', {}, h('b', {}, e.title), h('div', { class: 'muted' }, `${e.minutes} phút · ${last ? `lần gần nhất ${fmt(last.score)}/${fmt(last.max)} điểm` : 'chưa làm'}`)),
-          h('button', { type: 'button', class: 'vao10-go', onclick: () => openExam(s, e) }, 'Làm đề'));
-      }))));
+      resultsCard(),
+      ...C.SUBJECTS.map((s) => {
+        const rows = (D.EXAMS[s.id] || []).map((e) => {
+          const last = lastScore(e.id);
+          return h('div', { class: 'vao10-exam-row' },
+            h('div', {}, h('b', {}, e.title), h('div', { class: 'muted' }, `${e.minutes} phút · ${last ? `lần gần nhất ${fmt(last.score)}/${fmt(last.max)} điểm` : 'chưa làm'}${doing(e.id)}`)),
+            h('button', { type: 'button', class: 'vao10-go', onclick: () => openExam(s, e) }, 'Làm đề'));
+        });
+        if (D.MIXABLE.includes(s.id) && (D.EXAMS[s.id] || []).length >= 2) {
+          const mid = `${s.id}-tron`;
+          const last = lastScore(mid);
+          rows.push(h('div', { class: 'vao10-exam-row' },
+            h('div', {}, h('b', {}, 'Đề trộn ngẫu nhiên'), h('div', { class: 'muted' }, `Ghép từ ${(D.EXAMS[s.id] || []).length} đề, mỗi lần một đề mới · ${last ? `lần gần nhất ${fmt(last.score)}/${fmt(last.max)} điểm` : 'chưa làm'}${doing(mid)}`)),
+            h('button', { type: 'button', class: 'vao10-go', onclick: () => openMixed(s) }, 'Trộn đề')));
+        }
+        return card(s.name, rows);
+      }));
   }
 
   function panelNgayThi() {
@@ -244,15 +287,28 @@
   }
 
   // ---------- Thi thử ----------
+  // Bài dở lưu bằng ThiThu (mã vao10-<mã đề>): hạn nộp, câu đã chọn; đề trộn lưu cả đề.
+  const runKey = (e) => `vao10-${e.id}`;
   function openExam(s, e) {
     stopTimer();
     state.view = { mode: 'exam', subject: s, exam: e, phase: 'intro' };
     render();
     window.scrollTo(0, 0);
   }
+  function openMixed(s) {
+    const TT = window.ThiThu;
+    const saved = TT ? TT.loadRun(`vao10-${s.id}-tron`) : null;
+    const e = saved && saved.exam ? saved.exam : D.mixed(s.id, TT, Math.random);
+    if (e) openExam(s, e);
+  }
+  function persistRun(v) {
+    const TT = window.ThiThu;
+    if (!TT || v.phase !== 'run') return;
+    TT.saveRun(runKey(v.exam), Object.assign({ started: v.started, deadline: v.deadline, answers: v.answers || {}, flags: v.flags || {} }, v.exam.mixed ? { exam: v.exam } : {}));
+  }
 
   async function leaveExam(target) {
-    if (examRunning && window.VungDialog && !(await window.VungDialog.confirm('Thoát bây giờ sẽ mất bài đang làm (bài gõ ở ô Ngữ văn vẫn được giữ).', { title: 'Thoát đề thi thử?', ok: 'Thoát', cancel: 'Làm tiếp', danger: true }))) return;
+    if (examRunning && window.VungDialog && !(await window.VungDialog.confirm('Bài đang làm được giữ, em mở lại đề này để làm tiếp. Đồng hồ vẫn chạy như thi thật.', { title: 'Thoát đề thi thử?', ok: 'Thoát', cancel: 'Làm tiếp', danger: true }))) return;
     go(target);
   }
 
@@ -269,18 +325,48 @@
           h('h1', {}, e.title),
           h('p', { class: 'screen-sub' }, `${e.minutes} phút, thang điểm ${fmt(max)}. ${s.id === 'anh' ? 'Phần mềm tự chấm sau khi nộp bài.' : 'Chuẩn bị giấy nháp; nộp bài xong em xem đáp án và tự chấm theo từng ý.'}`)),
         last ? h('p', { class: 'meta' }, `Lần làm gần nhất: ${fmt(last.score)}/${fmt(last.max)} điểm.`) : null,
-        h('p', { class: 'meta' }, 'Hết giờ bài tự nộp. Trong lúc làm không hiện đáp án.'),
-        h('button', { type: 'button', class: 'exam-go', onclick: () => { v.phase = 'run'; v.answers = {}; v.started = Date.now(); render(); window.scrollTo(0, 0); } }, 'Bắt đầu làm bài')];
+        e.mixed ? h('p', { class: 'meta' }, 'Đề này ghép ngẫu nhiên từ các đề của môn, giữ đúng cấu trúc và thang điểm.') : null,
+        h('p', { class: 'meta' }, 'Hết giờ bài tự nộp. Trong lúc làm không hiện đáp án. Tắt app giữa chừng thì mở lại đề để làm tiếp, đồng hồ vẫn chạy.'),
+        startOrResume(v)];
     }
     if (v.phase === 'run') return runExam(v, back);
     return resultExam(v, back, max);
+  }
+
+  function startOrResume(v) {
+    const TT = window.ThiThu;
+    const saved = TT ? TT.loadRun(runKey(v.exam)) : null;
+    const begin = (prev) => {
+      v.phase = 'run';
+      v.answers = prev ? Object.assign({}, prev.answers) : {};
+      v.flags = prev ? Object.assign({}, prev.flags) : {};
+      v.started = prev ? prev.started : Date.now();
+      v.deadline = prev ? prev.deadline : v.started + v.exam.minutes * 60000;
+      persistRun(v);
+      render(); window.scrollTo(0, 0);
+    };
+    if (!saved) return h('button', { type: 'button', class: 'exam-go', onclick: () => begin(null) }, 'Bắt đầu làm bài');
+    const left = TT.leftSec(saved.deadline);
+    const n = Object.keys(saved.answers || {}).length;
+    return h('div', { class: 'exam-resume' },
+      h('p', {}, left > 0
+        ? `Em đang làm dở đề này${n ? `, đã chọn ${n} câu` : ''}. Đồng hồ vẫn chạy như thi thật.`
+        : 'Đề này đã hết giờ khi em đang làm dở. Bài được nộp với phần đã làm.'),
+      h('button', { type: 'button', class: 'exam-go', onclick: () => begin(saved) }, left > 0 ? `Làm tiếp (còn ${TT.clockText(left)})` : 'Nộp bài đã làm'),
+      h('button', { type: 'button', class: 'vao10-go', onclick: () => {
+        TT.clearRun(runKey(v.exam));
+        if (v.exam.mixed) { const e2 = D.mixed(v.subject.id, TT, Math.random); if (e2) v.exam = e2; }
+        begin(null);
+      } }, 'Làm lại từ đầu'));
   }
 
   function runExam(v, back) {
     const { subject: s, exam: e } = v;
     stopTimer();
     examRunning = true;
-    let left = e.minutes * 60;
+    const deadline = v.deadline || Date.now() + e.minutes * 60000;
+    const leftNow = () => Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    let left = leftNow();
     const clock = h('span', { class: 'exam-clock', role: 'timer' });
     const submit = h('button', { type: 'button' }, 'Nộp bài');
     const bar = h('div', { class: 'exam-bar' }, clock, submit);
@@ -291,6 +377,7 @@
     };
     const finish = (auto) => {
       if (state.view !== v || v.phase !== 'run') return;
+      if (window.ThiThu) window.ThiThu.clearRun(runKey(e));
       stopTimer(); v.auto = auto; v.phase = 'result'; v.ticks = {}; render(); window.scrollTo(0, 0);
     };
     submit.addEventListener('click', async () => {
@@ -303,13 +390,44 @@
     });
     const body = h('div', { class: 'exam-body' });
     if (s.id === 'anh') {
+      // Bảng câu: câu đã làm tô đậm, câu đánh dấu xem lại có viền vàng; bấm số để đến câu đó.
+      const count = h('span', { class: 'exam-count' });
+      const navBtn = h('button', { type: 'button', class: 'exam-nav-btn', 'aria-expanded': 'false' }, 'Bảng câu');
+      const nav = h('div', { class: 'exam-nav', hidden: 'hidden' });
+      const grid = h('div', { class: 'exam-nav-row' });
+      nav.append(grid);
+      bar.insertBefore(count, submit); bar.insertBefore(navBtn, submit); bar.append(nav);
+      navBtn.addEventListener('click', () => { nav.hidden = !nav.hidden; navBtn.setAttribute('aria-expanded', String(!nav.hidden)); });
+      const items = D.mcqItems(e);
+      const cells = {};
+      const refresh = () => {
+        items.forEach((it) => { cells[it.id].classList.toggle('is-done', v.answers[it.id] !== undefined); cells[it.id].classList.toggle('is-flag', !!v.flags[it.id]); });
+        count.textContent = `Đã làm ${items.filter((it) => v.answers[it.id] !== undefined).length}/${items.length}`;
+      };
       let num = 0;
       e.sections.forEach((sec) => {
         body.append(h('h2', { class: 'exam-part' }, sec.title));
         if (sec.note) body.append(h('p', { class: 'muted' }, sec.note));
         if (sec.passage) body.append(passageNode(sec.passage));
-        sec.items.forEach((it) => { num += 1; body.append(mcqNode(it, num, (i) => { v.answers[it.id] = i; }, 'tt')); });
+        sec.items.forEach((it) => {
+          num += 1;
+          const q = mcqNode(it, num, (i) => { v.answers[it.id] = i; refresh(); persistRun(v); }, 'tt');
+          if (v.answers[it.id] !== undefined) { const r = q.querySelectorAll('input')[v.answers[it.id]]; if (r) r.checked = true; }
+          const flag = h('button', { type: 'button', class: 'exam-flag', 'aria-pressed': v.flags[it.id] ? 'true' : 'false' }, v.flags[it.id] ? 'Bỏ đánh dấu' : 'Đánh dấu xem lại');
+          flag.addEventListener('click', () => {
+            if (v.flags[it.id]) delete v.flags[it.id]; else v.flags[it.id] = true;
+            flag.textContent = v.flags[it.id] ? 'Bỏ đánh dấu' : 'Đánh dấu xem lại';
+            flag.setAttribute('aria-pressed', v.flags[it.id] ? 'true' : 'false');
+            refresh(); persistRun(v);
+          });
+          q.insertBefore(flag, q.children[1] || null);
+          const cell = h('button', { type: 'button', class: 'exam-cell', 'aria-label': `Câu ${num}` }, String(num));
+          cell.addEventListener('click', () => { nav.hidden = true; navBtn.setAttribute('aria-expanded', 'false'); if (q.scrollIntoView) q.scrollIntoView({ block: 'center' }); });
+          cells[it.id] = cell; grid.append(cell);
+          body.append(q);
+        });
       });
+      refresh();
     } else {
       const drafts = readJson(DRAFT_KEY);
       e.questions.forEach((q) => {
@@ -335,13 +453,14 @@
       });
     }
     tick();
-    timer = setInterval(() => { left -= 1; tick(); if (left <= 0) finish(true); }, 1000);
+    if (left <= 0) { setTimeout(() => finish(true), 0); return [back, bar, body]; }
+    timer = setInterval(() => { left = leftNow(); tick(); if (left <= 0) finish(true); }, 1000);
     return [back, bar, body];
   }
 
   function resultExam(v, back, max) {
     const { subject: s, exam: e } = v;
-    const minutes = Math.max(1, Math.round((Date.now() - v.started) / 60000));
+    const minutes = Math.max(1, Math.round((Math.min(Date.now(), v.deadline || Date.now()) - v.started) / 60000));
     const intro = v.auto ? 'Hết giờ, bài đã tự nộp.' : `Thời gian làm bài: ${minutes} phút.`;
     if (s.id === 'anh') {
       const res = D.scoreMcq(e, v.answers);
@@ -362,7 +481,7 @@
       });
       return [back,
         h('div', { class: 'exam-result' }, h('h2', {}, `Điểm: ${fmt(res.score)}/${fmt(max)}`), h('p', {}, `${intro} Đúng ${res.right}/${res.total} câu.`)),
-        h('button', { type: 'button', class: 'vao10-go', onclick: () => openExam(s, e) }, 'Làm lại đề này'),
+        h('button', { type: 'button', class: 'vao10-go', onclick: () => (e.mixed ? openMixed(s) : openExam(s, e)) }, e.mixed ? 'Trộn đề mới' : 'Làm lại đề này'),
         body];
     }
     // Toán, Ngữ văn: tự chấm theo từng ý.

@@ -43,7 +43,7 @@
   ];
 
   // view: null (các mục) hoặc { mode: 'van', exam, phase }.
-  const state = { tab: 'ky-thi', picked: [], subject: 'TO', view: null, busy: null };
+  const state = { tab: 'ky-thi', picked: [], subject: 'TO', view: null, busy: null, track: 'ICT' };
   let root = null;
   let hooks = {};
   let timer = null;
@@ -268,13 +268,28 @@
     const mine = owned();
     const row = (text, label, onclick, disabled) => h('div', { class: 'vao10-exam-row' }, h('span', {}, text),
       h('button', { type: 'button', class: 'vao10-go', disabled: disabled ? true : undefined, onclick }, label));
-    const rows = DE.examsOf(BANK(), id).map(([key, e]) => {
+    const TT = window.ThiThu;
+    const runs = TT ? TT.readRuns() : {};
+    const doing = (lid) => (runs[lid] ? ' · đang làm dở' : '');
+    const exams = DE.examsOf(BANK(), id);
+    const tracked = exams.some(([, e]) => DE.hasTracks(e)) || id === 'IT';
+    const trackOf = (e) => (DE.hasTracks(e) ? `-${state.track.toLowerCase()}` : '');
+    const rows = exams.map(([key, e]) => {
       const free = FREE.includes(key);
       const open = mine || free;
-      const info = `${e.title} (${s.minutes} phút${id === 'VA' ? ', tự chấm theo ý' : ''})`;
+      const info = `${e.title} (${s.minutes} phút${id === 'VA' ? ', tự chấm theo ý' : ''})${doing(`thpt-${key}${trackOf(e)}`)}`;
       if (!open) return row(`${info} · cần khóa Ôn thi THPT`, 'Mở khóa', buy);
       return row(free && !mine ? `${info} · làm thử miễn phí` : info, state.busy === key ? 'Đang mở…' : 'Làm đề', () => openExam(key), !!state.busy);
     });
+    const mcCount = exams.filter(([, e]) => e.kind === 'mc').length;
+    if (mcCount >= 2) {
+      const lid = `thpt-tron-${id.toLowerCase()}${tracked ? `-${state.track.toLowerCase()}` : ''}`;
+      const info = `Đề trộn ngẫu nhiên: mỗi lần là một đề mới từ ${mcCount} đề của môn${doing(lid)}`;
+      rows.push(mine ? row(info, state.busy === 'tron' ? 'Đang mở…' : 'Trộn đề', () => openMixed(id), !!state.busy) : row(`${info} · cần khóa Ôn thi THPT`, 'Mở khóa', buy));
+    }
+    const trackChips = tracked ? h('div', { class: 'thi-track' }, h('span', { class: 'muted' }, 'Phần II em làm theo định hướng:'),
+      Object.entries(DE.TRACKS).map(([k, label]) => h('button', { type: 'button', class: state.track === k ? 'thpt-tab active' : 'thpt-tab', 'aria-pressed': state.track === k ? 'true' : 'false',
+        onclick: () => { state.track = k; render(); } }, label))) : null;
     return h('div', {},
       h('p', { class: 'muted' }, 'Chọn môn rồi làm đề tính giờ như thi thật. Điểm thi thử được lưu để xem tiến bộ và để lọc trường.'),
       mine ? null : card(null,
@@ -284,6 +299,7 @@
       subjectChips(ids, id, (x) => { state.subject = x; render(); }),
       card(`${nameOf(id)} · ${s.minutes} phút`,
         h('p', { class: 'muted' }, structureText(id)),
+        trackChips,
         rows.length ? rows : h('p', { class: 'muted' }, 'Môn này chưa có đề thi thử. Em xem mục Ôn từng môn để ôn theo sách.'),
         last ? h('p', { class: 'meta' }, `Lần thi gần nhất: ${fmt(last.score)}/10 (${last.title}).`) : null));
   }
@@ -315,9 +331,27 @@
     }
     if (e.sub === 'VA') { openVan(e); return; }
     if (!window.VungExam) return;
-    window.VungExam.open(DE.toLesson(key, e), `thpt/${key}`, backToThpt, {
-      backLabel: '← Ôn thi THPT', kicker: 'Ôn thi THPT · Thi thử', record: false,
+    window.VungExam.open(DE.toLesson(key, e, state.track), `thpt/${key}`, backToThpt, {
+      backLabel: '← Ôn thi THPT', kicker: 'Ôn thi THPT · Thi thử', record: false, resume: true,
       onFinish: (res) => saveScore(e.sub, e.title.split(' · ').pop(), res.total),
+    });
+  }
+
+  // Đề trộn ngẫu nhiên của một môn (cần khóa: đề trả phí nạp từ gói của khóa).
+  async function openMixed(sub) {
+    if (state.busy) return;
+    if (!owned()) { buy(); return; }
+    const need = DE.examsOf(BANK(), sub).some(([, e]) => !DE.ready(e));
+    if (need && window.NLCourse) { state.busy = 'tron'; render(); await window.NLCourse.load(COURSE_ID); state.busy = null; render(); }
+    const lesson = DE.mixedLesson(BANK(), sub, window.ThiThu, Math.random, state.track);
+    if (!lesson) {
+      if (window.VungDialog) window.VungDialog.alert(window.NLCourse ? window.NLCourse.MSG_MISSING : 'Chưa có nội dung đề.', { title: 'Chưa trộn được đề' });
+      return;
+    }
+    if (!window.VungExam) return;
+    window.VungExam.open(lesson, `thpt/tron-${sub}`, backToThpt, {
+      backLabel: '← Ôn thi THPT', kicker: 'Ôn thi THPT · Thi thử', record: false, resume: true,
+      onFinish: (res) => saveScore(sub, 'Đề trộn', res.total),
     });
   }
 
@@ -329,7 +363,7 @@
     window.scrollTo(0, 0);
   }
   async function leaveVan() {
-    if (examRunning && window.VungDialog && !(await window.VungDialog.confirm('Thoát bây giờ sẽ dừng giờ làm bài (bài đã gõ vẫn được giữ).', { title: 'Thoát đề thi thử?', ok: 'Thoát', cancel: 'Làm tiếp', danger: true }))) return;
+    if (examRunning && window.VungDialog && !(await window.VungDialog.confirm('Bài đã gõ được giữ, em mở lại đề này để làm tiếp. Đồng hồ vẫn chạy như thi thật.', { title: 'Thoát đề thi thử?', ok: 'Thoát', cancel: 'Làm tiếp', danger: true }))) return;
     state.subject = 'VA';
     go('thi-thu');
   }
@@ -342,17 +376,36 @@
       return [back,
         h('header', { class: 'screen-head' }, h('p', { class: 'screen-kicker' }, 'Ôn thi THPT · Thi thử'), h('h1', {}, e.title),
           h('p', { class: 'screen-sub' }, `${e.minutes} phút, thang điểm ${fmt(max)}. Gõ bài vào ô hoặc viết ra giấy; nộp bài xong em xem gợi ý và tự chấm theo từng ý.`)),
-        h('p', { class: 'meta' }, 'Hết giờ bài tự nộp. Bài gõ được lưu trên máy.'),
-        h('button', { type: 'button', class: 'exam-go', onclick: () => { v.phase = 'run'; v.started = Date.now(); render(); window.scrollTo(0, 0); } }, 'Bắt đầu làm bài')];
+        h('p', { class: 'meta' }, 'Hết giờ bài tự nộp. Bài gõ được lưu trên máy; tắt app giữa chừng thì mở lại làm tiếp, đồng hồ vẫn chạy như thi thật.'),
+        resumeOrStart(v, `thpt-van-${DE.noOf(e.title.replace(/\D+/g, '-'))}`, e.minutes)];
     }
     if (v.phase === 'run') return runVan(v, back);
     return resultVan(v, back, max);
+  }
+  // Nút bắt đầu, hoặc làm tiếp bài dở (ThiThu lưu hạn nộp bài trên máy).
+  function resumeOrStart(v, runKey, minutes) {
+    const TT = window.ThiThu;
+    const saved = TT ? TT.loadRun(runKey) : null;
+    const begin = (prev) => {
+      v.runKey = runKey; v.phase = 'run';
+      v.started = prev ? prev.started : Date.now();
+      v.deadline = prev ? prev.deadline : v.started + minutes * 60000;
+      if (TT) TT.saveRun(runKey, { started: v.started, deadline: v.deadline });
+      render(); window.scrollTo(0, 0);
+    };
+    if (!saved) return h('button', { type: 'button', class: 'exam-go', onclick: () => begin(null) }, 'Bắt đầu làm bài');
+    const left = TT.leftSec(saved.deadline);
+    return h('div', { class: 'exam-resume' },
+      h('p', {}, left > 0 ? 'Em đang làm dở đề này, đồng hồ vẫn chạy như thi thật.' : 'Đề này đã hết giờ khi em đang làm dở. Em nộp bài để xem gợi ý và tự chấm.'),
+      h('button', { type: 'button', class: 'exam-go', onclick: () => begin(saved) }, left > 0 ? `Làm tiếp (còn ${TT.clockText(left)})` : 'Nộp bài đã làm'),
+      h('button', { type: 'button', class: 'vao10-go', onclick: () => { TT.clearRun(runKey); begin(null); } }, 'Làm lại từ đầu'));
   }
   function runVan(v, back) {
     const e = v.exam;
     stopTimer();
     examRunning = true;
-    let left = e.minutes * 60;
+    const deadline = v.deadline || Date.now() + e.minutes * 60000;
+    let left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
     const clock = h('span', { class: 'exam-clock', role: 'timer' });
     const submit = h('button', { type: 'button' }, 'Nộp bài');
     const bar = h('div', { class: 'exam-bar' }, clock, submit);
@@ -363,6 +416,7 @@
     };
     const finish = (auto) => {
       if (state.view !== v || v.phase !== 'run') return;
+      if (window.ThiThu && v.runKey) window.ThiThu.clearRun(v.runKey);
       stopTimer(); v.auto = auto; v.phase = 'result'; v.ticks = {}; render(); window.scrollTo(0, 0);
     };
     submit.addEventListener('click', async () => {
@@ -391,12 +445,13 @@
       });
     });
     tick();
-    timer = setInterval(() => { left -= 1; tick(); if (left <= 0) finish(true); }, 1000);
+    if (left <= 0) { setTimeout(() => finish(true), 0); return [back, bar, body]; }
+    timer = setInterval(() => { left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); tick(); if (left <= 0) finish(true); }, 1000);
     return [back, bar, body];
   }
   function resultVan(v, back, max) {
     const e = v.exam;
-    const minutes = Math.max(1, Math.round((Date.now() - v.started) / 60000));
+    const minutes = Math.max(1, Math.round((Math.min(Date.now(), v.deadline || Date.now()) - v.started) / 60000));
     const intro = v.auto ? 'Hết giờ, bài đã tự nộp.' : `Thời gian làm bài: ${minutes} phút.`;
     const total = h('h2', {});
     const upd = () => { total.textContent = `Điểm tự chấm: ${fmt(DE.scoreSelf(e, v.ticks))}/${fmt(max)}`; };
