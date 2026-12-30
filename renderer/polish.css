@@ -1,0 +1,192 @@
+/* Lớp hoàn thiện giao diện theo nguyên tắc TASTE (taste-skill) + Impeccable (impeccable.style).
+   Chỉ đổi hình thức, không đổi chức năng. Nạp sau styles.css và motion.css.
+   - Màu trung tính pha sắc xanh của thương hiệu, không dùng xám/đen thuần.
+   - Bỏ vạch màu dày ở mép thẻ (side-stripe), bỏ nền chuyển màu không cần thiết.
+   - Nút phụ dùng chung một kiểu, cao tối thiểu 40px, có vòng focus rõ cho bàn phím.
+   - Chuyển động ngắn, kiểu ease-out, không nảy; tôn trọng "giảm chuyển động". */
+
+:root {
+  --pl-ease: cubic-bezier(.25, 1, .5, 1);
+  --pl-line: #d3deea;
+  --pl-line-strong: #b4c6d9;
+  --pl-surface: #f5f8fc;
+  --pl-shadow: 0 1px 2px rgba(21, 50, 78, .06), 0 4px 16px rgba(21, 50, 78, .05);
+}
+
+/* Chữ: tiêu đề cân dòng, số tiền và số liệu thẳng cột. */
+h1, h2, h3, .greeting, .book-title { text-wrap: balance; }
+h1 { letter-spacing: -0.015em; }
+.age-card-price, .grade-price, .price, .lr-score, .today-progress, .goal-box b { font-variant-numeric: tabular-nums; }
+p, li { text-wrap: pretty; }
+
+/* Khung trang: bóng nhẹ pha sắc thương hiệu thay cho bóng xám. */
+.panel { box-shadow: var(--pl-shadow); }
+
+/* Câu trích dẫn: bỏ vạch đỏ bên trái, dùng dấu ngoặc kép lớn làm điểm nhấn. */
+.quote {
+  position: relative;
+  border-left: 0;
+  border-radius: 14px;
+  padding: 16px 22px 14px 56px;
+  background: #fdf6ef;
+}
+.quote::before {
+  content: "\201C";
+  position: absolute; left: 16px; top: 2px;
+  font: 800 52px/1 "Be Vietnam Pro", Georgia, serif;
+  color: #c8102e;
+}
+.quote footer { color: #7a2a1d; }
+.launch-head .hello { margin-top: 18px; }
+
+/* Thẻ "Hôm nay học gì": nền phẳng, viền mảnh. */
+.today-card { border-width: 1px; border-color: var(--pl-line); background: var(--pl-surface); }
+
+/* Ô môn học: bỏ vạch màu dày 5px phía trên, giữ màu nền của môn, viền mảnh cùng tông. */
+.subject-btn[data-subj] {
+  border: 1px solid color-mix(in srgb, var(--subj) 28%, transparent);
+  transition: border-color .16s var(--pl-ease), transform .16s var(--pl-ease), box-shadow .16s var(--pl-ease);
+}
+.subject-btn[data-subj]:hover { border-color: var(--subj); transform: translateY(-2px); box-shadow: 0 6px 18px color-mix(in srgb, var(--subj) 18%, transparent); }
+
+/* Cột Kỹ năng theo độ tuổi: viền 1px nhạt thay cho viền màu dày 2px, đầu cột giữ màu nhận diện. */
+.age-col { border: 1px solid color-mix(in srgb, var(--c) 32%, transparent); box-shadow: var(--pl-shadow); }
+.age-card { transition: border-color .16s var(--pl-ease), transform .16s var(--pl-ease); }
+
+/* Nút phụ: một kiểu chung cho các nút trước đây còn dáng mặc định của trình duyệt. */
+.launch-tools button,
+.parent-zone-tools button,
+.trial-offer button:not(.primary),
+.tt-later,
+.nl-dlg-actions button:not(.primary),
+:where(.panel) button:not([class]) {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid var(--pl-line-strong);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .16s var(--pl-ease), border-color .16s var(--pl-ease);
+}
+.launch-tools button:hover,
+.parent-zone-tools button:hover,
+.trial-offer button:not(.primary):hover,
+.tt-later:hover,
+.nl-dlg-actions button:not(.primary):hover,
+:where(.panel) button:not([class]):hover:not(:disabled) { background: #eef4fa; border-color: #8fa9c3; }
+button.primary { min-height: 40px; transition: background-color .16s var(--pl-ease); }
+
+/* Vòng focus thống nhất khi dùng bàn phím. */
+:where(button, a, select, input, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: var(--sky); }
+
+/* Ô nhập: viền cùng tông, focus đổi màu viền thay cho viền đen mặc định. */
+:where(.panel) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  border-color: var(--pl-line-strong);
+}
+:where(.panel) :where(input, select, textarea):focus { border-color: var(--sky); }
+
+@media (prefers-reduced-motion: reduce) {
+  .subject-btn[data-subj], .subject-btn[data-subj]:hover { transition: none; transform: none; }
+}
+
+/* ================= LÀM MỚI GIAO DIỆN: "góc học tập" =================
+   Nền giấy ấm, chữ xanh mực, bút dạ quang vàng làm điểm nhấn duy nhất.
+   Màn hình chính không còn là một tấm thẻ trắng lớn chứa thẻ con: nội dung nằm thẳng trên nền giấy.
+   Chỉ đổi CSS, không đổi chức năng. */
+:root {
+  --lm-paper: #f5f0e6;
+  --lm-paper-2: #ece5d6;
+  --lm-line: #e2d9c7;
+  --lm-card: #fffdf8;
+  --lm-hi: #ffd24a;
+}
+body { background: var(--lm-paper); }
+
+/* Thanh trên cùng: cùng màu giấy, chữ mực, một đường kẻ mảnh như mép vở. */
+.topbar { background: var(--lm-paper); color: var(--ink); border-bottom: 1px solid var(--lm-line); padding: 14px 28px; }
+.brand { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+.site-link { color: var(--ink); border-color: var(--lm-line); background: var(--lm-card); }
+.site-link:hover, .site-link:focus-visible { background: #fff; color: var(--ink); border-color: var(--ink); }
+
+/* Khung các màn hình: giấy trắng ngà, viền mảnh, không đổ bóng. */
+.panel { background: var(--lm-card); box-shadow: none; border: 1px solid var(--lm-line); border-radius: 22px; }
+
+/* Màn hình chính nằm thẳng trên nền giấy. */
+#launch.panel { background: transparent; border: 0; padding: 8px 4px 24px; }
+
+/* Câu trích dẫn: không hộp, chữ lớn như trang đầu sách. */
+.quote { background: transparent; padding: 6px 0 6px 52px; max-width: 720px; margin: 8px 0 6px; }
+.quote::before { left: 0; top: -4px; font-size: 64px; }
+.quote p, #launch .launch-head .quote p { font-size: 16px; line-height: 1.6; color: #3d3428; }
+.quote footer { font-size: 14px; color: #8a2a1a; }
+#launch .launch-head .greeting, #launch h1 { font-size: 44px; line-height: 1.12; letter-spacing: -0.025em; }
+
+/* "Hôm nay học gì": khối mực đậm duy nhất, nút vào học màu dạ quang. */
+.today-card { background: var(--ink); border: 0; border-radius: 22px; padding: 24px 26px; color: #fff; }
+.today-title-row h2, .today-text { color: #fff; }
+.today-title-row h2 { font-size: 26px; }
+.today-name-btn { color: var(--lm-hi); }
+.today-bar { background: rgba(255, 255, 255, .16); height: 8px; }
+.today-bar span { background: var(--lm-hi); }
+.today-go { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .22); color: #fff; }
+.today-go:hover { border-color: #fff; }
+.today-go.primary { background: var(--lm-hi); border-color: var(--lm-hi); color: var(--ink); min-height: 64px; padding: 12px 22px; }
+.today-go.primary:hover { background: #ffdc6e; border-color: #ffdc6e; }
+.today-go.primary .today-go-title { font-size: 20px; font-weight: 800; }
+.today-card :focus-visible { outline-color: var(--lm-hi); }
+
+/* Lời mời dùng thử: phẳng, cùng tông giấy. */
+.trial-offer { background: #fff6d8; border-color: #ecd690; border-radius: 16px; }
+
+/* Chọn lớp: bỏ khối màu bao ngoài, chỉ còn tiêu đề có gạch dưới và các ô lớp. */
+.grade-band { background: transparent; padding: 0; border-radius: 0; }
+.grade-band-head { border-bottom: 2px solid currentColor; padding-bottom: 8px; margin-bottom: 14px; }
+.grade-band-head h2 { font-size: 22px; }
+.grade-band .grade-tile { background: var(--lm-card); border: 1px solid var(--lm-line); border-radius: 18px; }
+.grade-band .grade-num { font-size: 64px; }
+.grade-band .grade-tile:hover:not(:disabled), .grade-band .grade-tile:focus-visible { border-color: currentColor; background: #fff; }
+.grade-tile.grade-gift { background: #fff6d8; border: 1px solid #e3b93f; }
+.grade-band.band-thpt .grade-exam { background: #2a3a9c; border-color: #2a3a9c; }
+.grade-band.band-thpt .grade-exam:hover:not(:disabled), .grade-band.band-thpt .grade-exam:focus-visible { background: #22307f; }
+
+/* Lộ trình Kỹ năng: bỏ khung viền màu quanh cột, đầu cột thành nhãn có gạch màu. */
+.age-col { background: transparent; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+.age-col-head { background: transparent; color: var(--dark); padding: 0 2px 8px; border-bottom: 3px solid var(--c); margin-bottom: 4px; }
+.age-col-kicker { opacity: 1; color: var(--c); }
+.age-col-title { font-size: 21px; }
+.age-col-body { padding: 8px 0 0; gap: 10px; }
+.age-card { background: var(--lm-card); border: 1px solid var(--lm-line); border-radius: 16px; }
+.age-card:hover, .age-card:focus-visible { border-color: var(--c); background: #fff; }
+
+/* Nút phụ: nền giấy. */
+.launch-tools button, .parent-zone-tools button,
+:where(.panel) button:not([class]) { background: var(--lm-card); border-color: #cfc3aa; }
+.launch-tools button:hover, .parent-zone-tools button:hover,
+:where(.panel) button:not([class]):hover:not(:disabled) { background: #fff; border-color: var(--ink); }
+
+/* Ô môn học: tô đặc màu môn, chữ trắng, biểu tượng trong ô trắng. */
+.subject-btn[data-subj] { background: var(--subj); color: #fff; border: 0; min-height: 132px; border-radius: 20px; }
+.subject-btn[data-subj]:hover:not(:disabled), .subject-btn[data-subj]:focus-visible { background: var(--subj); color: #fff; border: 0; box-shadow: 0 10px 24px color-mix(in srgb, var(--subj) 30%, transparent); }
+.subject-btn[data-subj] .subj-ico { width: 52px; height: 52px; border-radius: 16px; }
+.subject-btn[data-subj] { font-size: 21px; font-weight: 800; }
+
+/* Danh mục bài: bài đang học nổi bằng vệt dạ quang. */
+.book-title { font-size: 26px; letter-spacing: -0.015em; }
+.lesson-row.is-next { background: #fff4c7; }
+.lesson-row.is-next:hover { background: #ffeeb0; }
+.lesson-list li + li { border-top-color: var(--lm-line); }
+.lesson-row:hover { background: var(--lm-paper); }
+
+@media (max-width: 860px) {
+  #launch .launch-head .greeting, #launch h1 { font-size: 32px; }
+  .topbar { padding: 12px 16px; }
+  .today-card { padding: 20px; }
+}
