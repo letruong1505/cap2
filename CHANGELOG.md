@@ -1,8 +1,10 @@
 ## Bản mới
-- Ôn thi THPT: bảng cấu trúc đề và các bảng khác xuống dòng gọn trong khung, không còn chữ tràn ra ngoài
+- Giao diện mới kiểu góc học tập: nền giấy ấm, nút Vào học nổi bật, ô chọn lớp và môn học to rõ, ô môn học tô màu theo môn
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Ôn thi THPT: bảng cấu trúc đề và các bảng khác xuống dòng gọn trong khung, không còn chữ tràn ra ngoài
+- Android: bản này yêu cầu cài apk mới
 - Khóa Ôn thi THPT bán riêng (555.000 đ), có trong Mua khóa học; bộ đề thi thử riêng của khóa cho 9 môn, làm thử miễn phí đề Toán số 1 và Ngữ văn số 1
 - Android: bản này yêu cầu cài apk mới
 - Ôn thi THPT lớp 12: tổ hợp và khối xét tuyển, lộ trình và cách ôn từng môn, thi thử tính giờ các môn, kết quả thi thử, lọc điểm và chọn trường
