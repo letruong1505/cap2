@@ -38,7 +38,9 @@ test('gói OTA: chỉ chứa mã giao diện (không có bài học, phông ch�
   assert.match(p.html, /<script src="app\.js">/);
   // Ngưỡng cảnh báo sớm (giới hạn cứng của tools/build-ota.js là 8 MB). Nội dung khóa Tư duy chiếm phần lớn gói.
   // Nâng từ 7 MB lên 7,5 MB khi thêm phần Ôn thi vào lớp 10 (gói khoảng 7,04 MB); gần 8 MB thì cần tách nội dung khóa học khỏi gói.
-  assert.ok(text.length < 7.5 * 1024 * 1024, 'gói quá lớn: ' + text.length);
+  // Nâng lên 7,75 MB khi bộ đề Ôn thi THPT có 33 đề (30/12/2026). Bộ đề (thpt-de-bank.js) cùng nội dung các khóa Kỹ năng bị cắt khỏi gói OTA
+  // của bản build tách gói (tools/build-ota.js PRUNED_FILES), nên gói phát hành thật nhỏ hơn con số đo ở đây.
+  assert.ok(text.length < 7.75 * 1024 * 1024, 'gói quá lớn: ' + text.length);
 });
 
 test('gói OTA: bị sửa, ký bằng khóa khác hoặc không đúng định dạng đều bị từ chối', () => {

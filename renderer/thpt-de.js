@@ -25,13 +25,37 @@
   // Đề đã có nội dung (bản đầy đủ, đề xem thử, hoặc đã nạp gói của khóa).
   const ready = (e) => !!e && ((Array.isArray(e.questions) && e.questions.length > 0) || (Array.isArray(e.items) && e.items.length > 0));
 
-  // Bài thi cho VungExam.
-  function toLesson(key, e) {
+  // Tin học: Phần II in 6 câu đúng–sai (2 chung, 2 Tin học ứng dụng ICT, 2 Khoa học máy tính CS), thí sinh làm 4 câu theo định hướng.
+  const TRACKS = { ICT: 'Tin học ứng dụng (ICT)', CS: 'Khoa học máy tính (CS)' };
+  const hasTracks = (e) => !!e && Array.isArray(e.items) && e.items.some((it) => it.track);
+  const forTrack = (items, track) => items.filter((it) => !it.track || it.track === track);
+
+  // Bài thi cho VungExam. track chỉ dùng cho đề có phần riêng (Tin học).
+  function toLesson(key, e, track) {
+    const tr = hasTracks(e) ? (TRACKS[track] ? track : 'ICT') : null;
     return {
-      id: `thpt-${key}`, kind: 'exam', grade: 12, chapter: 'Ôn thi THPT', lesson: e.title, title: e.title,
-      durationMin: e.minutes, structure: e.structure, items: e.items,
+      id: `thpt-${key}${tr ? `-${tr.toLowerCase()}` : ''}`, kind: 'exam', grade: 12, chapter: 'Ôn thi THPT',
+      lesson: e.title, title: tr ? `${e.title} · ${TRACKS[tr]}` : e.title,
+      durationMin: e.minutes, structure: e.structure, items: tr ? forTrack(e.items, tr) : e.items,
     };
   }
 
-  return { maxPoints, scoreSelf, examsOf, ready, toLesson, noOf };
+  // Đề trộn: câu thứ k lấy ngẫu nhiên từ câu thứ k của một đề cùng môn (ThiThu.mixItems). Cần ít nhất 2 đề đã có nội dung.
+  function mixedLesson(bank, sub, TT, rng, track) {
+    const list = examsOf(bank, sub).filter(([, e]) => ready(e) && e.kind === 'mc');
+    if (list.length < 2 || !TT) return null;
+    const e0 = list[0][1];
+    const tr = hasTracks(e0) ? (TRACKS[track] ? track : 'ICT') : null;
+    const lists = list.map(([, e]) => (tr ? forTrack(e.items, tr) : e.items));
+    const items = TT.mixItems(lists, rng, list.map(([, e]) => e.title.split(' · ').pop()));
+    const name = e0.title.split(' · ')[0];
+    return {
+      id: `thpt-tron-${sub.toLowerCase()}${tr ? `-${tr.toLowerCase()}` : ''}`, kind: 'exam', grade: 12, chapter: 'Ôn thi THPT', mixed: true,
+      lesson: `${name} · Đề trộn`, title: `${name} · Đề trộn ngẫu nhiên${tr ? ` · ${TRACKS[tr]}` : ''}`,
+      note: `Đề mới trộn từ ${list.length} đề của môn, giữ đúng số câu, thứ tự chủ đề và thang điểm. Mỗi lần bấm là một đề khác.`,
+      durationMin: e0.minutes, structure: e0.structure, items,
+    };
+  }
+
+  return { maxPoints, scoreSelf, examsOf, ready, toLesson, noOf, TRACKS, hasTracks, forTrack, mixedLesson };
 });

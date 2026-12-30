@@ -1067,6 +1067,24 @@ button.dc-col.sel { background: #dcebf3; }
 .exam-bar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; margin: 8px 0; background: var(--ink); color: #fff; border-radius: 10px; }
 .exam-clock { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
 .exam-clock.warn { color: #ffcf3f; }
+.exam-bar { flex-wrap: wrap; }
+.exam-count { font-size: 14px; opacity: .9; margin-right: auto; }
+.exam-bar button { padding: 6px 12px; }
+.exam-nav-btn { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); }
+.exam-nav { flex-basis: 100%; max-height: 46vh; overflow: auto; padding: 6px 0 2px; }
+.exam-nav-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.exam-nav-part { min-width: 64px; font-size: 13px; font-weight: 700; opacity: .85; }
+.exam-cell { min-width: 34px; padding: 4px 0 !important; border-radius: 8px; border: 1px solid rgba(255,255,255,.55); background: transparent; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.exam-cell.is-done { background: #fff; color: var(--ink); }
+.exam-cell.is-flag { box-shadow: 0 0 0 2px #ffcf3f; }
+.exam-flag { display: inline-block; margin: 2px 0 6px; padding: 3px 10px; font-size: 13px; border-radius: 999px; border: 1px solid var(--rule); background: transparent; color: var(--ink); cursor: pointer; }
+.exam-flag[aria-pressed="true"] { background: #fff4cf; border-color: #e0b100; font-weight: 700; }
+.exam-resume { margin: 14px 0; padding: 12px 16px; border: 2px solid #e0b100; border-radius: 12px; background: #fffbe8; }
+.exam-resume p { margin: 0 0 6px; }
+.exam-resume .vao10-go { margin-left: 10px; }
+.thi-trend { display: inline-flex; align-items: flex-end; gap: 3px; height: 28px; vertical-align: middle; margin-left: 8px; }
+.thi-trend i { display: block; width: 7px; border-radius: 2px 2px 0 0; background: var(--sky); }
+.thi-track { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .exam-part { margin: 26px 0 6px; font-size: 18px; color: var(--sky); }
 .tf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 10px; margin: 6px 0; }
 .tf-text { flex: 1 1 260px; }

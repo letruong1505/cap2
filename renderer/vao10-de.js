@@ -644,6 +644,262 @@
     },
   ];
 
+  // ---- Đề số 3 (bổ sung 30/12/2026), cùng cấu trúc đề số 1, 2 để trộn đề giữ đúng ma trận ----
+  TOAN.push({
+    id: 'toan-3', title: 'Toán · Đề số 3', minutes: 120,
+    questions: [
+      {
+        label: 'Bài 1 (1,5 điểm)',
+        parts: [
+          {
+            id: 't3-1a', topic: 'tk-xs', points: 0.5,
+            text: 'Điểm thi thử môn Toán của 40 học sinh lớp 9C được ghép nhóm: [4; 6): 5 bạn; [6; 8): 20 bạn; [8; 10]: 15 bạn. Tính tần số tương đối của nhóm [8; 10].',
+            answer: '37,5%',
+            steps: ['Tần số của nhóm [8; 10] là 15, tổng số học sinh là 40.', 'Tần số tương đối = 15 : 40 = 0,375 = 37,5%.'],
+            criteria: [['Lấy đúng tần số 15 và tổng 40', 0.25], ['Tính đúng 37,5%', 0.25]],
+          },
+          {
+            id: 't3-1b', topic: 'tk-xs', points: 1,
+            text: 'Một hộp có 3 viên bi đỏ và 2 viên bi xanh có cùng kích thước. Lấy ngẫu nhiên đồng thời 2 viên bi. Tính xác suất để lấy được 2 viên bi cùng màu.',
+            answer: '2/5',
+            steps: [
+              'Gọi các bi đỏ là Đ1, Đ2, Đ3; bi xanh là X1, X2. Số cách lấy 2 viên từ 5 viên: (Đ1Đ2), (Đ1Đ3), (Đ2Đ3), (Đ1X1), (Đ1X2), (Đ2X1), (Đ2X2), (Đ3X1), (Đ3X2), (X1X2): 10 kết quả.',
+              'Hai viên cùng màu: (Đ1Đ2), (Đ1Đ3), (Đ2Đ3), (X1X2): 4 kết quả.',
+              'Xác suất = 4/10 = 2/5.',
+            ],
+            criteria: [['Liệt kê hoặc đếm đúng 10 kết quả có thể', 0.25], ['Chỉ ra đúng 4 kết quả thuận lợi', 0.5], ['Tính đúng xác suất 2/5', 0.25]],
+          },
+        ],
+      },
+      {
+        label: 'Bài 2 (2,0 điểm)',
+        parts: [
+          {
+            id: 't3-2a', topic: 'can-thuc', points: 0.5,
+            text: 'Tính B = √12 + 3√3 − √27.',
+            answer: 'B = 2√3',
+            steps: ['√12 = 2√3; √27 = 3√3.', 'B = 2√3 + 3√3 − 3√3 = 2√3.'],
+            criteria: [['Đưa đúng √12, √27 về dạng a√3', 0.25], ['Ra kết quả 2√3', 0.25]],
+          },
+          {
+            id: 't3-2b', topic: 'can-thuc', points: 1,
+            text: 'Cho C = (√x + 2)/(√x − 2) − 4√x/(x − 4) với x ≥ 0, x ≠ 4. Rút gọn C, rồi tính giá trị của C khi x = 9.',
+            answer: 'C = (x + 4)/(x − 4); khi x = 9 thì C = 13/5',
+            steps: [
+              'Mẫu chung x − 4 = (√x − 2)(√x + 2).',
+              'Tử: (√x + 2)² − 4√x = x + 4√x + 4 − 4√x = x + 4.',
+              'Vậy C = (x + 4)/(x − 4).',
+              'x = 9 thỏa mãn điều kiện: C = 13/5.',
+            ],
+            criteria: [['Quy đồng đúng với mẫu x − 4', 0.25], ['Tính đúng tử bằng x + 4', 0.25], ['Kết luận C = (x + 4)/(x − 4)', 0.25], ['Tính đúng C = 13/5 khi x = 9', 0.25]],
+          },
+          {
+            id: 't3-2c', topic: 'parabol', points: 0.5,
+            text: 'Cho parabol (P): y = −x². Điểm A(3; −9) có thuộc (P) không? Vì sao?',
+            answer: 'Có, A thuộc (P)',
+            steps: ['Thay x = 3 vào y = −x²: y = −9.', 'Tung độ bằng tung độ của A nên A thuộc (P).'],
+            criteria: [['Thay x = 3 tính được y = −9', 0.25], ['Kết luận đúng A thuộc (P)', 0.25]],
+          },
+        ],
+      },
+      {
+        label: 'Bài 3 (2,5 điểm)',
+        parts: [
+          {
+            id: 't3-3a', topic: 'lap-he', points: 1,
+            text: 'Một người đi xe đạp từ A đến B dài 36 km. Lúc về, người đó tăng vận tốc thêm 3 km/h nên thời gian về ít hơn thời gian đi 36 phút. Tính vận tốc lúc đi.',
+            answer: '12 km/h',
+            steps: [
+              'Gọi vận tốc lúc đi là x (km/h, x > 0). Lúc về là x + 3. Đổi 36 phút = 0,6 giờ.',
+              'Lập phương trình: 36/x − 36/(x + 3) = 0,6.',
+              'Biến đổi: 108 = 0,6x(x + 3) ⇔ x² + 3x − 180 = 0 ⇔ x = 12 hoặc x = −15.',
+              'Đối chiếu điều kiện, vận tốc lúc đi là 12 km/h.',
+            ],
+            criteria: [['Đặt ẩn, điều kiện, đổi đơn vị', 0.25], ['Lập đúng phương trình', 0.25], ['Giải đúng phương trình', 0.25], ['Đối chiếu điều kiện và kết luận', 0.25]],
+          },
+          {
+            id: 't3-3b', topic: 'lap-he', points: 0.75,
+            text: 'Một tấm bìa hình chữ nhật có chu vi 34 cm và đường chéo dài 13 cm. Tính diện tích tấm bìa.',
+            answer: '60 cm²',
+            steps: [
+              'Gọi hai cạnh là a, b (cm). Ta có a + b = 17 và a² + b² = 13² = 169.',
+              '2ab = (a + b)² − (a² + b²) = 289 − 169 = 120, nên ab = 60.',
+              'Diện tích tấm bìa là 60 cm² (hai cạnh 5 cm và 12 cm).',
+            ],
+            criteria: [['Lập đúng a + b = 17 và a² + b² = 169', 0.25], ['Tính đúng ab = 60', 0.25], ['Kết luận diện tích có đơn vị', 0.25]],
+          },
+          {
+            id: 't3-3c', topic: 'vi-et', points: 0.75,
+            text: 'Cho phương trình x² − 4x + m − 1 = 0 (m là tham số). Tìm m để phương trình có hai nghiệm x₁, x₂ thỏa mãn x₁² + x₂² = 10.',
+            answer: 'm = 4',
+            steps: [
+              'Phương trình có nghiệm khi Δ′ = 4 − (m − 1) = 5 − m ≥ 0 ⇔ m ≤ 5.',
+              'Theo Vi-ét: x₁ + x₂ = 4, x₁x₂ = m − 1.',
+              'x₁² + x₂² = 16 − 2(m − 1) = 18 − 2m = 10 ⇔ m = 4 (thỏa mãn m ≤ 5).',
+            ],
+            criteria: [['Tìm đúng điều kiện m ≤ 5', 0.25], ['Áp dụng Vi-ét, biến đổi đúng', 0.25], ['Tìm m = 4 và đối chiếu điều kiện', 0.25]],
+          },
+        ],
+      },
+      {
+        label: 'Bài 4 (3,0 điểm)', intro: 'Cho đường tròn (O) và điểm A nằm ngoài đường tròn. Kẻ hai tiếp tuyến AB, AC với (O) (B, C là các tiếp điểm). Gọi H là giao điểm của OA và BC.',
+        parts: [
+          {
+            id: 't3-4a', topic: 'hinh-phang', points: 1,
+            text: 'Chứng minh tứ giác ABOC nội tiếp.',
+            answer: 'Góc ABO = góc ACO = 90° nên B, C thuộc đường tròn đường kính AO.',
+            steps: ['AB, AC là tiếp tuyến nên AB ⊥ OB, AC ⊥ OC.', 'Hai góc ABO, ACO cùng bằng 90°, cùng nhìn AO, nên A, B, O, C thuộc đường tròn đường kính AO.'],
+            criteria: [['Nêu được AB ⊥ OB, AC ⊥ OC', 0.5], ['Kết luận tứ giác nội tiếp có lí do', 0.5]],
+          },
+          {
+            id: 't3-4b', topic: 'hinh-phang', points: 1,
+            text: 'Chứng minh OA vuông góc với BC tại H và OH · OA = OB².',
+            answer: 'OA là đường trung trực của BC; hệ thức lượng trong tam giác OBA vuông tại B.',
+            steps: [
+              'AB = AC (tính chất hai tiếp tuyến cắt nhau), OB = OC (bán kính), nên OA là đường trung trực của BC: OA ⊥ BC tại H.',
+              'Tam giác OBA vuông tại B có đường cao BH, nên OB² = OH · OA.',
+            ],
+            criteria: [['Chỉ ra AB = AC, OB = OC', 0.25], ['Kết luận OA ⊥ BC tại H', 0.25], ['Áp dụng hệ thức lượng trong tam giác vuông OBA', 0.5]],
+          },
+          {
+            id: 't3-4c', topic: 'hinh-phang', points: 1,
+            text: 'Kẻ đường kính BD của (O). Chứng minh CD song song với OA.',
+            answer: 'Góc BCD = 90° nên CD ⊥ BC; mà OA ⊥ BC nên CD ∥ OA.',
+            steps: ['Góc BCD là góc nội tiếp chắn nửa đường tròn nên bằng 90°, tức CD ⊥ BC.', 'Theo câu b, OA ⊥ BC.', 'Hai đường thẳng cùng vuông góc với BC nên CD ∥ OA.'],
+            criteria: [['Chỉ ra góc BCD = 90°', 0.5], ['Dùng OA ⊥ BC để kết luận CD ∥ OA', 0.5]],
+          },
+        ],
+      },
+      {
+        label: 'Bài 5 (1,0 điểm)',
+        parts: [
+          {
+            id: 't3-5a', topic: 'hinh-khoi', points: 0.5,
+            text: 'Một quả bóng hình cầu có bán kính 10 cm. Tính diện tích mặt quả bóng (lấy π ≈ 3,14).',
+            answer: '1256 cm²',
+            steps: ['S = 4πR² = 4 · 3,14 · 10² = 1256 (cm²).'],
+            criteria: [['Viết đúng công thức S = 4πR²', 0.25], ['Tính đúng 1256 cm²', 0.25]],
+          },
+          {
+            id: 't3-5b', topic: 'hinh-khoi', points: 0.5,
+            text: 'Một chiếc phễu hình nón có bán kính đáy 3 cm, chiều cao 4 cm. Tính thể tích của phễu (lấy π ≈ 3,14).',
+            answer: '37,68 cm³',
+            steps: ['V = (1/3)πr²h = (1/3) · 3,14 · 9 · 4 = 37,68 (cm³).'],
+            criteria: [['Viết đúng công thức V = (1/3)πr²h', 0.25], ['Tính đúng 37,68 cm³', 0.25]],
+          },
+        ],
+      },
+    ],
+  });
+
+  VAN.push({
+    id: 'van-3', title: 'Ngữ văn · Đề số 3', minutes: 120,
+    questions: [
+      {
+        label: 'Phần I. Đọc hiểu (4,0 điểm)', intro: 'Đọc đoạn trích sau và trả lời các câu hỏi:',
+        passage: 'Sáng nào Hạ cũng dậy từ lúc trời còn tối. Em giúp mẹ xếp những ổ bánh mì vào chiếc thúng tre, phủ tấm khăn trắng lên cho bánh giữ ấm. Trên đường tới trường, em ghé đầu chợ, đặt thúng bánh ở sạp của bà Tư rồi mới chạy vội vào lớp.\n\nCó hôm trời mưa, bánh ế. Hạ ôm thúng bánh đứng nép dưới mái hiên, nhìn những giọt mưa rơi lộp độp như ai đang gõ nhịp chờ đợi. Một bác xe ôm dừng lại mua hai ổ, đưa tiền rồi bảo: "Cháu giữ lấy tiền thừa." Hạ lắc đầu, lục túi trả lại từng đồng: "Mẹ cháu dặn, bán đúng giá thì khách mới quay lại bác ạ."\n\nChiều về, mẹ đếm tiền, thấy thiếu tiền một ổ bánh. Hạ kể em đã cho một bạn nhỏ đứng co ro vì đói dưới mưa, rồi xin mẹ trừ vào tiền quà sáng của mình. Mẹ không nói gì, chỉ xoa đầu em, đôi mắt ánh lên như ngọn đèn nhỏ trong căn bếp tối.\n\n(Thúng bánh mì, Nam Linh Educenter biên soạn)',
+        parts: [
+          { id: 'v3-1', topic: 'doc-hieu', points: 0.5, text: 'Câu 1. Xác định ngôi kể của đoạn trích.', answer: 'Ngôi thứ ba.', criteria: [['Trả lời đúng ngôi thứ ba', 0.5]] },
+          { id: 'v3-2', topic: 'doc-hieu', points: 0.5, text: 'Câu 2. Tìm hai chi tiết cho thấy Hạ chăm chỉ giúp đỡ mẹ.', answer: 'Hai trong các chi tiết: dậy từ lúc trời còn tối; xếp bánh vào thúng, phủ khăn giữ ấm; ghé đầu chợ đặt thúng bánh rồi mới vào lớp.', criteria: [['Nêu đúng 1 chi tiết', 0.25], ['Nêu đúng chi tiết thứ hai', 0.25]] },
+          { id: 'v3-3', topic: 'doc-hieu', points: 1, text: 'Câu 3. Chỉ ra và nêu tác dụng của biện pháp so sánh trong câu: "nhìn những giọt mưa rơi lộp độp như ai đang gõ nhịp chờ đợi".', answer: 'So sánh tiếng mưa rơi với tiếng ai gõ nhịp chờ đợi. Tác dụng: câu văn giàu hình ảnh, âm thanh; gợi tâm trạng chờ đợi, sốt ruột của Hạ khi bánh ế; làm lời kể sinh động.', criteria: [['Chỉ ra đúng hai vế so sánh', 0.25], ['Nêu tác dụng gợi hình, gợi âm thanh', 0.25], ['Nêu được tâm trạng chờ đợi của Hạ', 0.25], ['Nêu tác dụng làm lời kể sinh động', 0.25]] },
+          { id: 'v3-4', topic: 'doc-hieu', points: 1, text: 'Câu 4. Câu nói "Mẹ cháu dặn, bán đúng giá thì khách mới quay lại bác ạ" cho thấy điều gì ở nhân vật Hạ?', answer: 'Hạ trung thực, không nhận tiền thừa; biết giữ chữ tín trong buôn bán; ngoan, nghe lời mẹ dạy.', criteria: [['Nêu được đức tính trung thực, giữ chữ tín', 0.5], ['Nêu được sự ngoan ngoãn, nghe lời mẹ', 0.5]] },
+          { id: 'v3-5', topic: 'doc-hieu', points: 1, text: 'Câu 5. Việc Hạ cho bạn nhỏ ổ bánh rồi xin mẹ trừ vào tiền quà sáng của mình nói lên điều gì? Em rút ra bài học gì cho bản thân? (Trả lời trong 3–5 câu.)', answer: 'Hạ nhân hậu, biết chia sẻ với người khó khăn và có trách nhiệm với việc mình làm. Bài học: biết yêu thương, giúp đỡ người khác bằng chính phần của mình; dám nhận trách nhiệm.', criteria: [['Nêu được phẩm chất nhân hậu, có trách nhiệm', 0.5], ['Rút ra bài học phù hợp, đúng độ dài', 0.5]] },
+        ],
+      },
+      {
+        label: 'Phần II. Viết (6,0 điểm)',
+        parts: [
+          { id: 'v3-6', topic: 'doan-200', points: 2, write: true, words: 200, text: 'Câu 1. Viết đoạn văn (khoảng 200 chữ) phân tích nhân vật Hạ trong đoạn trích.', answer: 'Gợi ý: Hạ chăm chỉ, đảm đang giúp mẹ; trung thực, giữ chữ tín; nhân hậu, biết chia sẻ và nhận trách nhiệm. Nghệ thuật: chi tiết đời thường, lời nói giản dị, so sánh gợi cảm.', criteria: [['Đúng hình thức đoạn văn, khoảng 200 chữ', 0.25], ['Phân tích được sự chăm chỉ của Hạ', 0.5], ['Phân tích được sự trung thực, giữ chữ tín', 0.5], ['Phân tích được lòng nhân hậu, trách nhiệm', 0.5], ['Nhận xét nghệ thuật, diễn đạt mạch lạc', 0.25]] },
+          { id: 'v3-7', topic: 'nlxh', points: 4, write: true, text: 'Câu 2. Viết bài văn nghị luận trình bày suy nghĩ của em về đức tính trung thực của học sinh trong học tập và cuộc sống.', answer: 'Gợi ý: giải thích trung thực; biểu hiện (không quay cóp, nhận lỗi, nói đúng sự thật); ý nghĩa (được tin yêu, tự tin, xã hội lành mạnh); phê phán gian dối, chạy theo điểm số; bài học hành động.', criteria: [['Đủ bố cục mở bài, thân bài, kết bài', 0.25], ['Xác định đúng vấn đề nghị luận', 0.25], ['Giải thích rõ trung thực là gì', 0.5], ['Nêu được biểu hiện trong học tập và cuộc sống', 0.75], ['Bàn luận ý nghĩa, có dẫn chứng thuyết phục', 0.75], ['Phê phán biểu hiện gian dối', 0.5], ['Rút ra bài học cho bản thân', 0.5], ['Diễn đạt mạch lạc, đúng chính tả, có sáng tạo', 0.5]] },
+        ],
+      },
+    ],
+  });
+
+  ANH.push({
+    id: 'anh-3', title: 'Tiếng Anh · Đề số 3', minutes: 60,
+    sections: [
+      {
+        title: 'Phát âm và trọng âm',
+        items: [
+          { id: 'a3-01', type: 'phat-am', stem: 'Chọn từ có phần đuôi "-ed" phát âm khác các từ còn lại.', choices: ['played', 'stopped', 'watched', 'washed'], answer: 0, explain: '"played" đọc /d/; "stopped", "watched", "washed" đọc /t/.' },
+          { id: 'a3-02', type: 'phat-am', stem: 'Chọn từ có phần đuôi "-es" phát âm khác các từ còn lại.', choices: ['goes', 'watches', 'boxes', 'buses'], answer: 0, explain: '"goes" đọc /z/; "watches", "boxes", "buses" đọc /ɪz/.' },
+          { id: 'a3-03', type: 'phat-am', stem: 'Chọn từ có trọng âm khác các từ còn lại.', choices: ['village', 'hotel', 'garden', 'farmer'], answer: 1, explain: '"hotel" nhấn âm 2; các từ còn lại nhấn âm 1.' },
+          { id: 'a3-04', type: 'phat-am', stem: 'Chọn từ có trọng âm khác các từ còn lại.', choices: ['protect', 'collect', 'visit', 'reduce'], answer: 2, explain: '"visit" nhấn âm 1; "protect", "collect", "reduce" nhấn âm 2.' },
+        ],
+      },
+      {
+        title: 'Từ vựng và ngữ pháp',
+        items: [
+          { id: 'a3-05', type: 'ngu-phap', stem: 'If you ___ harder, you will pass the exam.', choices: ['study', 'studied', 'will study', 'studying'], answer: 0, explain: 'Câu điều kiện loại 1: If + hiện tại đơn, will + V.' },
+          { id: 'a3-06', type: 'ngu-phap', stem: 'We ___ in this town since 2015.', choices: ['live', 'lived', 'have lived', 'are living'], answer: 2, explain: '"since 2015": hiện tại hoàn thành.' },
+          { id: 'a3-07', type: 'ngu-phap', stem: 'English ___ in many countries around the world.', choices: ['speaks', 'is spoken', 'spoke', 'is speaking'], answer: 1, explain: 'Tiếng Anh được nói: bị động thì hiện tại đơn.' },
+          { id: 'a3-08', type: 'ngu-phap', stem: 'I wish my house ___ closer to the school.', choices: ['is', 'will be', 'were', 'has been'], answer: 2, explain: 'Câu ước ở hiện tại: wish + quá khứ (were).' },
+          { id: 'a3-09', type: 'ngu-phap', stem: 'This is the bike ___ my father gave me on my birthday.', choices: ['who', 'which', 'whose', 'whom'], answer: 1, explain: '"which" thay cho vật.' },
+          { id: 'a3-10', type: 'ngu-phap', stem: 'My little brother is afraid ___ the dark.', choices: ['of', 'with', 'on', 'about'], answer: 0, explain: 'be afraid of.' },
+          { id: 'a3-11', type: 'ngu-phap', stem: 'She enjoys ___ traditional music in her free time.', choices: ['to listen', 'listen', 'listening to', 'listened'], answer: 2, explain: 'enjoy + V-ing; listen to.' },
+          { id: 'a3-12', type: 'ngu-phap', stem: 'Hà Nội is ___ than Huế in winter.', choices: ['cold', 'colder', 'coldest', 'more cold'], answer: 1, explain: 'So sánh hơn của tính từ ngắn: colder.' },
+          { id: 'a3-13', type: 'ngu-phap', stem: 'Chọn từ gần nghĩa nhất với từ "huge": They live in a huge house near the river.', choices: ['tiny', 'very big', 'old', 'cheap'], answer: 1, explain: '"huge" = rất to.' },
+          { id: 'a3-14', type: 'ngu-phap', stem: 'Chọn từ trái nghĩa với từ "noisy": The street outside my house is very noisy.', choices: ['loud', 'busy', 'quiet', 'crowded'], answer: 2, explain: '"noisy" (ồn ào) trái nghĩa với "quiet" (yên tĩnh).' },
+        ],
+      },
+      {
+        title: 'Sắp xếp câu', note: ARR_NOTE,
+        items: [
+          { id: 'a3-15', type: 'sap-xep', stem: 'a. "Yes, I\'d love to. What time does it start?"\nb. "Would you like to see a film with me tonight?"\nc. "At 7:30. I\'ll pick you up at 7."', choices: ['a – b – c', 'b – a – c', 'c – b – a', 'b – c – a'], answer: 1, explain: 'Lời mời (b), nhận lời và hỏi giờ (a), trả lời (c).' },
+          { id: 'a3-16', type: 'sap-xep', stem: 'a. "Sorry, I\'m late. The bus broke down."\nb. "That\'s OK. Come in and sit down."\nc. "Good morning, teacher. May I come in?"', choices: ['c – a – b', 'a – c – b', 'b – c – a', 'c – b – a'], answer: 0, explain: 'Xin vào lớp (c), xin lỗi, giải thích (a), cô cho vào (b).' },
+          { id: 'a3-17', type: 'sap-xep', stem: 'a. Next, we put up our tents near the lake.\nb. Last weekend, my class went camping in the mountains.\nc. In the evening, we sang songs around the campfire.\nd. When we arrived, we first had a short rest.', choices: ['b – a – d – c', 'b – d – a – c', 'd – b – a – c', 'b – c – d – a'], answer: 1, explain: 'Giới thiệu (b), khi đến nơi (d), tiếp theo (a), buổi tối (c).' },
+          { id: 'a3-18', type: 'sap-xep', stem: 'a. Therefore, we should turn off lights when we leave a room.\nb. Saving electricity is important for our planet.\nc. Most electricity is made by burning coal, which pollutes the air.\nd. Using less electricity means less pollution.', choices: ['b – a – c – d', 'c – b – d – a', 'b – c – d – a', 'b – d – a – c'], answer: 2, explain: 'Câu chủ đề (b), lí do (c), hệ quả (d), lời khuyên Therefore (a).' },
+        ],
+      },
+      {
+        title: 'Viết câu',
+        items: [
+          { id: 'a3-19', type: 'viet-cau', stem: 'Chọn câu nối đúng: He was tired. He finished his homework.', choices: ['Because he was tired, he finished his homework.', 'Although he was tired, he finished his homework.', 'He was so tired that he finished his homework.', 'If he was tired, he would finish his homework.'], answer: 1, explain: 'Hai ý trái ngược: Although.' },
+          { id: 'a3-20', type: 'viet-cau', stem: 'Chọn câu nối đúng: This is the teacher. She taught me English last year.', choices: ['This is the teacher who taught me English last year.', 'This is the teacher which taught me English last year.', 'This is the teacher whose taught me English last year.', 'This is the teacher where taught me English last year.'], answer: 0, explain: '"who" thay cho người, làm chủ ngữ.' },
+          { id: 'a3-21', type: 'viet-cau', stem: 'Chọn câu gần nghĩa nhất: I don\'t have a bike.', choices: ['I wish I have a bike.', 'I wish I had a bike.', 'I wish I didn\'t have a bike.', 'I wish I will have a bike.'], answer: 1, explain: 'Ước điều trái với hiện tại: wish + quá khứ đơn.' },
+          { id: 'a3-22', type: 'viet-cau', stem: 'Chọn câu gần nghĩa nhất: "I am going to the library," said Nam.', choices: ['Nam said that he is going to the library.', 'Nam said that I was going to the library.', 'Nam said that he was going to the library.', 'Nam said that he goes to the library.'], answer: 2, explain: 'Câu tường thuật: lùi thì, đổi ngôi "I" → "he".' },
+          { id: 'a3-23', type: 'viet-cau', stem: 'Chọn câu gần nghĩa nhất: People grow rice in the Mekong Delta.', choices: ['Rice grows people in the Mekong Delta.', 'Rice is grown in the Mekong Delta.', 'Rice was grown by the Mekong Delta.', 'Rice is growing in the Mekong Delta by people.'], answer: 1, explain: 'Bị động hiện tại đơn: is grown.' },
+          { id: 'a3-24', type: 'viet-cau', stem: 'Chọn câu gần nghĩa nhất: It took me two hours to finish the project.', choices: ['I spent two hours finishing the project.', 'I spent two hours to finish the project.', 'I finished the project two hours ago.', 'The project finished me in two hours.'], answer: 0, explain: 'It took sb + time + to V = sb spent + time + V-ing.' },
+          { id: 'a3-25', type: 'viet-cau', stem: 'Tìm lỗi sai: My sister (A) has (B) lived in Đà Nẵng (C) for (D) 2020.', choices: ['A', 'B', 'C', 'D'], answer: 3, explain: 'Mốc thời gian 2020 dùng "since", không dùng "for".' },
+          { id: 'a3-26', type: 'viet-cau', stem: 'Tìm lỗi sai: The film was (A) so (B) interesting (C) that we (D) watch it twice.', choices: ['A', 'B', 'C', 'D'], answer: 3, explain: 'Câu ở quá khứ: "watched", không phải "watch".' },
+        ],
+      },
+      {
+        title: 'Đọc thông báo',
+        passage: 'NOTICE: SCHOOL TRIP TO HẠ LONG BAY\nDate: Sunday, 20th April\nMeeting point: school gate at 6 a.m. The bus will leave (27) ___ time, so please do not be late.\nPlease bring a hat, sun cream and (28) ___ water.\nStudents must hand in the permission form, (29) ___ by their parents, before Friday.',
+        items: [
+          { id: 'a3-27', type: 'doc', stem: 'Chỗ trống (27)', choices: ['in', 'at', 'on', 'by'], answer: 2, explain: '"on time" = đúng giờ.' },
+          { id: 'a3-28', type: 'doc', stem: 'Chỗ trống (28)', choices: ['enough', 'a few', 'many', 'few'], answer: 0, explain: '"water" không đếm được: enough water.' },
+          { id: 'a3-29', type: 'doc', stem: 'Chỗ trống (29)', choices: ['sign', 'signing', 'signed', 'to sign'], answer: 2, explain: 'Rút gọn mệnh đề quan hệ bị động: (which is) signed by their parents.' },
+        ],
+      },
+      {
+        title: 'Đọc hiểu',
+        passage: 'Nam is a fourteen-year-old student from a small village in Nghệ An. Every morning, he cycles six kilometres to school along a narrow road between rice fields. Last year, Nam noticed that many children in his village could not swim, even though there was a river nearby. Every summer, people worried about accidents.\n\nNam talked to his PE teacher, who used to be a swimming coach. Together, they started free swimming lessons for village children on Sunday mornings. They used a safe, shallow part of the river and always had two adults watching. At first, only five children came. However, after parents saw how quickly their children learned, more and more families joined.\n\nNow, more than forty children can swim. The local youth union has given Nam a certificate of merit, and a nearby town plans to copy his idea. Nam says the best reward is seeing younger children play safely in the water.',
+        items: [
+          { id: 'a3-30', type: 'doc', stem: 'How does Nam go to school?', choices: ['by bus', 'on foot', 'by bike', 'by motorbike'], answer: 2, explain: '"he cycles six kilometres to school".' },
+          { id: 'a3-31', type: 'doc', stem: 'What problem did Nam notice in his village?', choices: ['There was no school.', 'Many children could not swim.', 'The river was polluted.', 'The road was too long.'], answer: 1, explain: '"many children in his village could not swim".' },
+          { id: 'a3-32', type: 'doc', stem: 'Who helped Nam start the lessons?', choices: ['his parents', 'his PE teacher', 'a doctor', 'the youth union'], answer: 1, explain: '"Nam talked to his PE teacher, who used to be a swimming coach".' },
+          { id: 'a3-33', type: 'doc', stem: 'How did they keep the lessons safe?', choices: ['They swam in the sea.', 'They used a shallow part of the river and had two adults watching.', 'They only swam at night.', 'They did not go into the water.'], answer: 1, explain: '"a safe, shallow part of the river and always had two adults watching".' },
+          { id: 'a3-34', type: 'doc', stem: 'The word "merit" in paragraph 3 is closest in meaning to', choices: ['praise for good work', 'a punishment', 'a swimming pool', 'a school subject'], answer: 0, explain: '"certificate of merit" = giấy khen.' },
+          { id: 'a3-35', type: 'doc', stem: 'What does Nam think is the best reward?', choices: ['the certificate', 'money from the town', 'seeing younger children play safely in the water', 'becoming a swimming coach'], answer: 2, explain: 'Câu cuối bài.' },
+        ],
+      },
+      {
+        title: 'Đọc điền từ',
+        passage: 'Many students feel stressed before important exams. A little stress can help you focus, (36) ___ too much stress can make you tired and forgetful. To reduce stress, you should make a study plan and follow it every day. It is also important to sleep (37) ___ at least eight hours a night. Short breaks between study sessions help your brain (38) ___ information better. Talking to your family or friends can make you feel (39) ___. Finally, remember that an exam is (40) ___ one step in your long journey of learning.',
+        items: [
+          { id: 'a3-36', type: 'doc', stem: 'Chỗ trống (36)', choices: ['so', 'because', 'but', 'or'], answer: 2, explain: 'Hai ý trái ngược: but.' },
+          { id: 'a3-37', type: 'doc', stem: 'Chỗ trống (37)', choices: ['for', 'in', 'at', 'on'], answer: 0, explain: '"sleep for eight hours".' },
+          { id: 'a3-38', type: 'doc', stem: 'Chỗ trống (38)', choices: ['remembers', 'remember', 'remembering', 'remembered'], answer: 1, explain: 'help + O + V (nguyên mẫu).' },
+          { id: 'a3-39', type: 'doc', stem: 'Chỗ trống (39)', choices: ['worse', 'better', 'best', 'good'], answer: 1, explain: '"feel better" = thấy dễ chịu hơn.' },
+          { id: 'a3-40', type: 'doc', stem: 'Chỗ trống (40)', choices: ['only', 'never', 'always', 'already'], answer: 0, explain: '"only one step" = chỉ là một bước.' },
+        ],
+      },
+    ],
+  });
+
   const EXAMS = { toan: TOAN, van: VAN, anh: ANH };
 
   // Mọi phần tự luận (Toán, Ngữ văn) của một đề, theo thứ tự.
@@ -679,5 +935,21 @@
     return list.flatMap((e) => e.questions.flatMap((q) => q.parts.filter((p) => p.topic === topicId).map((p) => ({ part: p, question: q, exam: e }))));
   }
 
-  return { EXAMS, essayParts, mcqItems, maxPoints, scoreMcq, scoreSelf, practice };
+  // Đề trộn: phần thứ k (Tiếng Anh) hoặc bài thứ k (Toán) lấy nguyên từ một đề cùng môn có cùng dạng (TT = ThiThu).
+  // Ngữ văn không trộn vì câu viết đoạn văn bám vào văn bản ở phần Đọc hiểu.
+  const MIXABLE = ['toan', 'anh'];
+  function mixed(subjectId, TT, rng) {
+    const list = EXAMS[subjectId] || [];
+    if (!TT || !MIXABLE.includes(subjectId) || list.length < 2) return null;
+    const base = list[0];
+    const head = { id: `${subjectId}-tron`, title: `${base.title.split(' · ')[0]} · Đề trộn ngẫu nhiên`, minutes: base.minutes, mixed: true };
+    if (subjectId === 'anh') {
+      const sig = (sec) => `${sec.title}|${sec.items.map((it) => it.type).join(',')}`;
+      return Object.assign(head, { sections: TT.mixBlocks(list.map((e) => e.sections), sig, rng) });
+    }
+    const sig = (q) => `${q.label}|${q.parts.map((p) => p.points).join(',')}`;
+    return Object.assign(head, { questions: TT.mixBlocks(list.map((e) => e.questions), sig, rng) });
+  }
+
+  return { EXAMS, essayParts, mcqItems, maxPoints, scoreMcq, scoreSelf, practice, mixed, MIXABLE };
 });
