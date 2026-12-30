@@ -109,3 +109,22 @@ test('trang nạp nội dung và đề trước màn hình, màn hình trước 
   const app = fs.readFileSync(path.join(root, 'renderer/app.js'), 'utf8');
   assert.match(app, /window\.Vao10\.open\(/);
 });
+
+test('mỗi môn có 3 đề; đề trộn Toán, Tiếng Anh giữ đúng cấu trúc và thang điểm, Ngữ văn không trộn', () => {
+  const TT = require('../renderer/thi-thu.js');
+  for (const id of ['toan', 'van', 'anh']) assert.ok(D.EXAMS[id].length >= 3, id);
+  let seed = 3;
+  const rng = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  for (let r = 0; r < 6; r++) {
+    const a = D.mixed('anh', TT, rng);
+    assert.equal(a.id, 'anh-tron');
+    assert.deepEqual(a.sections.map((s) => s.title), D.EXAMS.anh[0].sections.map((s) => s.title));
+    assert.equal(D.mcqItems(a).length, 40);
+    assert.equal(new Set(D.mcqItems(a).map((it) => it.id)).size, 40);
+    assert.equal(r2(D.maxPoints(a)), 10);
+    const t = D.mixed('toan', TT, rng);
+    assert.deepEqual(t.questions.map((q) => q.label), D.EXAMS.toan[0].questions.map((q) => q.label));
+    assert.equal(r2(D.maxPoints(t)), 10);
+  }
+  assert.equal(D.mixed('van', TT, rng), null);
+});
