@@ -1,8 +1,11 @@
 ## Bản mới
-- Giao diện mới kiểu góc học tập: nền giấy ấm, nút Vào học nổi bật, ô chọn lớp và môn học to rõ, ô môn học tô màu theo môn
+- Thi thử như thi thật: đồng hồ chạy theo giờ thật, tắt app giữa chừng mở lại làm tiếp, bảng câu và đánh dấu câu cần xem lại, đề trộn ngẫu nhiên, kết quả thi thử theo môn
+- Ôn thi THPT: 33 đề thi thử, thêm Tin học (chọn ICT hoặc CS), Công nghệ công nghiệp, Công nghệ nông nghiệp và đề số 3 các môn; Ôn thi vào lớp 10: thêm đề số 3 Toán, Ngữ văn, Tiếng Anh
 - Android: bản này yêu cầu cài apk mới
 
 ## Các bản trước
+- Giao diện mới kiểu góc học tập: nền giấy ấm, nút Vào học nổi bật, ô chọn lớp và môn học to rõ, ô môn học tô màu theo môn
+- Android: bản này yêu cầu cài apk mới
 - Ôn thi THPT: bảng cấu trúc đề và các bảng khác xuống dòng gọn trong khung, không còn chữ tràn ra ngoài
 - Android: bản này yêu cầu cài apk mới
 - Khóa Ôn thi THPT bán riêng (555.000 đ), có trong Mua khóa học; bộ đề thi thử riêng của khóa cho 9 môn, làm thử miễn phí đề Toán số 1 và Ngữ văn số 1
